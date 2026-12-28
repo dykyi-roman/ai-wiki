@@ -30,7 +30,7 @@
     <main id="main-content" class="page">
         <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
         <h1>MCP, A2A and ACP compared</h1>
-        <p class="lead">The three protocols join different pairs of programs. Model Context Protocol (MCP) connects an AI application to tools and data,<a class="cite" href="#s1" data-f="F1">1</a> Agent2Agent (A2A) connects one <span data-wiki="what-is-an-agent.html">agent</span> to another,<a class="cite" href="#s2" data-f="F16">2</a> and Agent Client Protocol (ACP) connects a code editor to a coding agent.<a class="cite" href="#s3" data-f="F30">3</a> Two questions pick the protocol: is the other side a tool or an agent, and if it is an agent, do you drive it turn by turn or hand the task over?<a class="cite" href="#s4" data-f="F68">4</a> Some pairs need none of the three.</p>
+        <p class="lead">The three protocols join different pairs of programs. Model Context Protocol (MCP) connects an AI application to tools and data,<a class="cite" href="#s1" data-f="F1">1</a> Agent2Agent (A2A) connects one <a href="what-is-an-agent.html">agent</a> to another,<a class="cite" href="#s2" data-f="F16">2</a> and Agent Client Protocol (ACP) connects a code editor to a coding agent.<a class="cite" href="#s3" data-f="F30">3</a> Two questions pick the protocol: is the other side a tool or an agent, and if it is an agent, do you drive it turn by turn or hand the task over?<a class="cite" href="#s4" data-f="F68">4</a> Some pairs need none of the three.</p>
 
         <aside class="before">
             <p class="label">Before you read</p>
@@ -124,7 +124,7 @@
                 <li><strong>Take MCP</strong> when an AI application needs tools or data that a separate server provides.<a class="cite" href="#s1" data-f="F1">1</a> The order service offers <code>get_order</code> once, and both agents call it.</li>
                 <li><strong>Take A2A</strong> when you hand a task to another agent, which handles it on its own<a class="cite" href="#s4" data-f="F68">4</a> and whose inside you may not see.<a class="cite" href="#s2" data-f="F16">2</a></li>
                 <li><strong>Take ACP</strong> when you build an editor, or another program that drives a coding agent and stays involved in each turn.<a class="cite" href="#s4" data-f="F68">4</a> That program may itself be an agent.<a class="cite" href="#s4" data-f="F32">4</a></li>
-                <li><strong>Take none</strong> when the tool lives inside your own application. With <span data-wiki="tool-calling.html">tool calling</span> the model asks, your code runs the function and returns the result.<a class="cite" href="#s39" data-f="F90">39</a><a class="cite" href="#s40" data-f="F92">40</a></li>
+                <li><strong>Take none</strong> when the tool lives inside your own application. With <a href="tool-calling.html">tool calling</a> the model asks, your code runs the function and returns the result.<a class="cite" href="#s39" data-f="F90">39</a><a class="cite" href="#s40" data-f="F92">40</a></li>
             </ul>
             <p>The line between MCP and A2A is not sharp. If the parcel question is one well-defined lookup, the partner may offer it over MCP.<a class="cite" href="#s41" data-f="F69">41</a> If its agent has to work out by itself what to do, take A2A.<a class="cite" href="#s4" data-f="F68">4</a> A long task alone does not require A2A: MCP has an optional extension for it.<a class="cite" href="#s18" data-f="F13">18</a></p>
         </section>
@@ -234,7 +234,7 @@ A2A-Version: 1.0
                 <li><a href="mcp.html">Model Context Protocol (MCP)</a>: a working server in PHP</li>
                 <li><span data-wiki="a2a.html">Agent2Agent protocol (A2A)</span>: the Agent Card and the life of a task</li>
                 <li><span data-wiki="acp.html">Agent Client Protocol (ACP)</span>: a session in detail</li>
-                <li><span data-wiki="tool-calling.html">Tool calling</span>: for tools inside your application</li>
+                <li><a href="tool-calling.html">Tool calling</a>: for tools inside your application</li>
                 <li><span data-wiki="multi-agent-systems.html">Multi-agent systems</span>: when a second agent pays off</li>
                 <li><span data-wiki="agent-identity.html">Agent identity and authorization</span>: on whose behalf an agent acts</li>
             </ul>

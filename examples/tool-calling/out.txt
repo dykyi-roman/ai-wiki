@@ -1,0 +1,15 @@
+toolu_1 get_order {"order_id":"A-1042"}
+  ok: Order A-1042: status shipped, total 59.90 EUR.
+toolu_2 get_order {"order_id":"A-1043"}
+  error: This customer has no order A-1043. Ask for the number again.
+toolu_3 get_order {"customer":"ben"}
+  error: Send only order_id, like A-1042. Ask the customer for it.
+toolu_4 cancel_order {"order_id":"A-1042"}
+  error: There is no tool cancel_order. Use get_order or refund_order.
+toolu_5 refund_order {"order_id":"A-1042"}
+  error: Not run: staff must approve the refund of A-1042 first.
+--- a member of staff approves the refund of A-1042
+toolu_6 refund_order {"order_id":"A-1042"}
+  ok: Order A-1042 is refunded.
+toolu_7 refund_order {"order_id":"A-1042"}
+  error: Order A-1042 is already refunded. Do not refund it again.

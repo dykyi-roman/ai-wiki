@@ -104,7 +104,7 @@
                     <tr><th scope="row">Prompt</th><td>the user, for example with a slash command<a class="cite" href="#s4" data-f="F17">4</a></td><td><code>prompts/list</code>, <code>prompts/get</code><a class="cite" href="#s7" data-f="F23">7</a></td><td>"Draft a reply about a late parcel"</td></tr>
                 </tbody>
             </table></div>
-            <p>A tool is the usual first step. The way a model requests one is called <span data-wiki="tool-calling.html">tool calling</span>.</p>
+            <p>A tool is the usual first step. The way a model requests one is called <a href="tool-calling.html">tool calling</a>.</p>
 
             <h3>Two transports</h3>
             <p>With <strong>stdio</strong> the client starts the server as a subprocess,<a class="cite" href="#s8" data-f="F73">8</a> and each message is one line of JSON.<a class="cite" href="#s8" data-f="F74">8</a> With <strong>Streamable HTTP</strong> the server has one endpoint, and the client sends each request as its own POST.<a class="cite" href="#s9" data-f="F76">9</a> Take stdio for a server on the user's machine, HTTP when many people share one server.<a class="cite" href="#s10" data-f="F15">10</a></p>
@@ -313,7 +313,7 @@ exit($server-&gt;run(new StdioTransport()));</code></pre></figure>
             <ul>
                 <li>Two or more AI applications need the same system.</li>
                 <li>The application belongs to somebody else, such as ChatGPT or Claude, and MCP is its way in.</li>
-                <li>The team that owns the system should also own what an <span data-wiki="what-is-an-agent.html">agent</span> may do with it.</li>
+                <li>The team that owns the system should also own what an <a href="what-is-an-agent.html">agent</a> may do with it.</li>
             </ul>
             <p>Choose something simpler in these cases:</p>
             <ul>

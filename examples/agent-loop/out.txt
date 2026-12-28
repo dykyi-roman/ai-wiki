@@ -1,0 +1,35 @@
+== Good run
+turn 1, messages sent: 1
+  reasoning    Has it left the shop?
+  action       get_order A-1042
+  observation  {"order_id":"A-1042","status":"shipped","total":"59.90 EUR"}
+turn 2, messages sent: 3
+  reasoning    It is shipped. Where is the parcel?
+  action       track_parcel A-1042
+  observation  {"order_id":"A-1042","at":"Leipzig hub","due":"2026-12-29"}
+turn 3, messages sent: 5
+  answer       Your parcel is at the Leipzig hub and due on December 29.
+stopped: end_turn
+== Stuck run
+turn 1, messages sent: 1
+  reasoning    Has it left the shop?
+  action       get_order A-1042
+  observation  {"order_id":"A-1042","status":"shipped","total":"59.90 EUR"}
+turn 2, messages sent: 3
+  reasoning    Has it left the shop?
+  action       get_order A-1042
+  observation  Not run, same call as before. Use its result.
+turn 3, messages sent: 5
+  reasoning    Has it left the shop?
+  action       get_order A-1042
+  observation  Not run, same call as before. Use its result.
+turn 4, messages sent: 7
+  reasoning    Has it left the shop?
+  action       get_order A-1042
+  observation  Not run, same call as before. Use its result.
+turn 5, messages sent: 9
+  reasoning    Has it left the shop?
+  action       get_order A-1042
+  observation  Not run, same call as before. Use its result.
+stopped: turn_limit
+ask a person

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool calling - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="How a model asks your program to run a function, how it picks the right tool, and what to check before a call runs. Claude, OpenAI and Gemini side by side.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Tool calling - AI Wiki">
+    <meta property="og:description" content="How a model asks your program to run a function, how it picks the right tool, and what to check before a call runs. Claude, OpenAI and Gemini side by side.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/tool-calling">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/tool-calling">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#agents">Agents</a><span aria-current="page">Tool calling</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>Tool calling</h1>
+        <p class="lead">Tool calling, also called function calling,<a class="cite" href="#s1" data-f="F35">1</a><a class="cite" href="#s2" data-f="F36">2</a> lets a language model ask your program to do something, such as looking up an order. The model writes the request; the program decides whether to run it and sends back the result. Two jobs are yours: describe each tool so that the model picks the right one, and check each call before it runs.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">9 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Read the messages of a tool call and say who runs what</li>
+                <li>Describe a tool so that the model picks the right one</li>
+                <li>Write the checks that stand between a call and its execution</li>
+                <li>Find the matching fields at Claude, OpenAI and Gemini</li>
+            </ul>
+        </aside>
+
+        <section id="how-it-works">
+            <h2>One question, four messages</h2>
+            <p>A customer asks in a shop's chat: "Where is order A-1042?" The <a href="ai-ml-llm.html">language model</a> behind it does not see the orders, so the program sends the question with the definition of a tool, here for the Claude Messages API:</p>
+            <figure class="code"><figcaption>Message 1, to the model: question and tool</figcaption><pre><code data-shown="S3">{
+  "model": "claude-opus-5-6",
+  "max_tokens": 1024,
+  "tools": [
+    {
+      "name": "get_order",
+      "description": "Returns status and total of one order of …",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order_id": { "type": "string", "description": "Like A-1042. …" }
+        },
+        "required": ["order_id"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "messages": [
+    { "role": "user", "content": "Where is order A-1042?" }
+  ]
+}</code></pre></figure>
+            <p><code>input_schema</code> is a JSON Schema:<a class="cite" href="#s3" data-f="F3">3</a> it says which fields the arguments have. Both descriptions, cut here, follow <a href="#selection">below</a>. The model answers with a call:<a class="cite" href="#s4" data-f="F1">4</a></p>
+            <figure class="code"><figcaption>Message 2, from the model: the call</figcaption><pre><code data-shown="S4">{
+  "role": "assistant",
+  "stop_reason": "tool_use",
+  "content": [{
+    "type": "tool_use",
+    "id": "toolu_1",
+    "name": "get_order",
+    "input": { "order_id": "A-1042" }
+  }]
+}</code></pre></figure>
+            <aside class="key-idea"><p class="label">Key idea</p><p>The model runs nothing. Message 2 is a request; your program carries it out or refuses it.<a class="cite" href="#s5" data-f="F27">5</a><a class="cite" href="#s6" data-f="F28">6</a></p></aside>
+            <p>The program checks the call and asks the order service. Then it repeats message 1, adds the <code>content</code> of message 2 unchanged as an <code>assistant</code> message,<a class="cite" href="#s4" data-f="F6 F7">4</a> and after it the result with the id of the call:<a class="cite" href="#s4" data-f="F5">4</a></p>
+            <figure class="code"><figcaption>Message 3, to the model: the result</figcaption><pre><code data-shown="S4">{
+  "role": "user",
+  "content": [{
+    "type": "tool_result",
+    "tool_use_id": "toolu_1",
+    "content": "Order A-1042: status shipped, total 59.90 EUR."
+  }]
+}</code></pre></figure>
+            <p>Message 4 is text for the customer: "Order A-1042 has been shipped." If it is another call, the steps repeat: this is the <a href="agent-loop.html">agent loop</a>.</p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 330" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Your program stands between the model and the order service. It sends the question and the tool to the model, receives the call, looks up the order in the order service, sends the result to the model and receives the reply. The model has no connection to the order service.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="10" y="10" width="440" height="50" rx="10"/>
+                    <text class="d-text strong" x="230" y="41" text-anchor="middle">Model</text>
+                    <line class="d-line" x1="30" y1="138" x2="30" y2="62" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="40" y="96">1 question</text>
+                    <text class="d-text" x="40" y="116">and tool</text>
+                    <line class="d-line hot" x1="160" y1="62" x2="160" y2="138" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="170" y="106">2 call</text>
+                    <line class="d-line hot" x1="260" y1="138" x2="260" y2="62" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="270" y="106">3 result</text>
+                    <line class="d-line" x1="370" y1="62" x2="370" y2="138" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="380" y="106">4 reply</text>
+                    <rect class="d-box hot" x="10" y="140" width="440" height="66" rx="10"/>
+                    <text class="d-text strong" x="230" y="168" text-anchor="middle">Your program</text>
+                    <text class="d-text small" x="230" y="191" text-anchor="middle">checks the call, then runs it</text>
+                    <line class="d-line" x1="160" y1="208" x2="160" y2="268" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="150" y="243" text-anchor="end">look up</text>
+                    <line class="d-line" x1="260" y1="268" x2="260" y2="208" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="270" y="243">order</text>
+                    <rect class="d-box" x="110" y="270" width="200" height="50" rx="10"/>
+                    <text class="d-text strong" x="210" y="301" text-anchor="middle">Order service</text>
+                </svg>
+                <figcaption>The model has no line to the order service.</figcaption>
+            </figure>
+
+            <p>Definitions, calls and results are <a href="tokens.html">tokens</a>, the pieces of text a request is billed by.<a class="cite" href="#s2" data-f="F44">2</a> The definitions are part of the prompt:<a class="cite" href="#s3" data-f="F41">3</a><a class="cite" href="#s1" data-f="F42">1</a> you pay for them each time,<a class="cite" href="#s6" data-f="F43">6</a> and they fill the <a href="context-window.html">context window</a>, the limit on what a model reads at once.<a class="cite" href="#s1" data-f="F42">1</a></p>
+        </section>
+
+        <section id="selection">
+            <h2>How the model picks a tool</h2>
+            <p>The model sees the name, the description and the schema of a tool, not its code. Anthropic calls a detailed description by far the most important factor and asks for at least three to four sentences.<a class="cite" href="#s3" data-f="F53">3</a> One tool, described twice, in a shop that also has <code>track_parcel</code>:</p>
+            <div class="table"><table>
+                <thead><tr><th>What the model needs</th><th>Weak</th><th>Good</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">What the tool does</th><td>"Gets an order."</td><td>"Returns status and total of one order of the logged-in customer. Changes nothing."</td></tr>
+                    <tr><th scope="row">When to use it</th><td>not said</td><td>"Use it first for questions about an order, such as 'Where is order A-1042?'"</td></tr>
+                    <tr><th scope="row">When not to</th><td>not said</td><td>"For the route of a parcel that has left, use track_parcel."</td></tr>
+                    <tr><th scope="row">What to pass</th><td><code>id</code>, no description</td><td><code>order_id</code>: "Like A-1042. If it is missing, ask."</td></tr>
+                </tbody>
+            </table></div>
+            <p>With several services, start the name with the service, as in <code>github_list_prs</code>.<a class="cite" href="#s3" data-f="F54">3</a></p>
+
+            <h3>How many tools</h3>
+            <ul>
+                <li>OpenAI: fewer than 20 available when a message comes in (a soft suggestion).<a class="cite" href="#s1" data-f="F56">1</a></li>
+                <li>Google: at most 10 to 20 active ones with its older API, <code>generateContent</code>;<a class="cite" href="#s7" data-f="F57">7</a> with its newer Interactions API, consider loading tools on demand past roughly 20 to 30.<a class="cite" href="#s6" data-f="F58">6</a></li>
+                <li>Anthropic: Claude picks less reliably beyond 30 to 50.<a class="cite" href="#s8" data-f="F59">8</a></li>
+            </ul>
+            <p>Tool search loads definitions on demand, when the model looks for them. Claude has it from 4.5 on,<a class="cite" href="#s8" data-f="F60">8</a> OpenAI from <code>gpt-5.4</code> on,<a class="cite" href="#s9" data-f="F61">9</a> Google as a preview.<a class="cite" href="#s10" data-f="F62">10</a></p>
+
+            <h3>When a call must happen</h3>
+            <p>By default (<code>tool_choice</code>: <code>auto</code>) the model decides whether to call.<a class="cite" href="#s3" data-f="F46">3</a><a class="cite" href="#s1" data-f="F49">1</a><a class="cite" href="#s6" data-f="F51">6</a> A call is forced by <code>any</code> at Claude<a class="cite" href="#s3" data-f="F46">3</a> and Gemini<a class="cite" href="#s6" data-f="F51">6</a> and by <code>required</code> at OpenAI;<a class="cite" href="#s1" data-f="F49">1</a> Claude's <code>tool</code> forces a named one.<a class="cite" href="#s3" data-f="F46">3</a> The newest Claude models (Fable and Mythos 5.1 and 5.2, Opus and Sonnet 5.5 and 5.6) answer <code>any</code> and <code>tool</code> with error 400.<a class="cite" href="#s3" data-f="F47">3</a> There, keep <code>auto</code>, ask for the tool by name in a <code>user</code> message, then check for a <code>tool_use</code> block.<a class="cite" href="#s3" data-f="F110 F111 F112">3</a></p>
+        </section>
+
+        <section id="execution">
+            <h2>What to check before a call runs</h2>
+            <p>First see whether the answer is complete. Run Claude's calls only when <code>stop_reason</code> is <code>tool_use</code>;<a class="cite" href="#s11" data-f="F119">11</a> after <code>max_tokens</code> the last one may be cut off: ask again with a higher limit.<a class="cite" href="#s12" data-f="F120">12</a> OpenAI also advises stopping at an incomplete response.<a class="cite" href="#s1" data-f="F121">1</a> Then five questions, in order:</p>
+            <ol>
+                <li><strong>Does the tool exist?</strong> The model wrote the name.</li>
+                <li><strong>Do the arguments fit?</strong> Without strict mode (below), Claude might send <code>"2"</code> instead of <code>2</code> or omit a field;<a class="cite" href="#s11" data-f="F64">11</a> OpenAI warns of invented parameters.<a class="cite" href="#s13" data-f="F69">13</a></li>
+                <li><strong>May this customer do it?</strong> OWASP, a security project, advises leaving this to program logic, not to the model.<a class="cite" href="#s14" data-f="F127">14</a></li>
+                <li><strong>Has it already run?</strong> A repeated call arrives with a new id,<a class="cite" href="#s4" data-f="F4 F79">4</a> so look at the order: is it <code>refunded</code>? That alone is <a href="#lost-answer">not enough</a>.</li>
+                <li><strong>Does a person have to say yes?</strong> OWASP advises such a <span data-wiki="human-in-the-loop.html">human in the loop</span> for high-impact actions.<a class="cite" href="#s14" data-f="F126">14</a></li>
+            </ol>
+            <p>The model in this script is a stub, a list of calls written in advance. The look at <code>stop_reason</code> and an id for the refund are left out:</p>
+            <figure class="code"><figcaption>tools.php</figcaption><pre><code data-file="examples/tool-calling/tools.php">&lt;?php
+
+declare(strict_types=1);
+
+$orders = [ // stands in for the order service: customer, status, total
+    'A-1042' =&gt; ['anna', 'shipped', '59.90 EUR'],
+    'A-1043' =&gt; ['ben', 'paid', '12.00 EUR'],
+];
+$customer = 'anna'; // from the login; no tool has an argument for it
+$approved = [];     // refunds that staff have allowed
+
+$tools = [
+    'get_order' =&gt; function (string $id) use (&amp;$orders): string {
+        [, $status, $total] = $orders[$id];
+        return "Order $id: status $status, total $total.";
+    },
+    'refund_order' =&gt; function (string $id) use (&amp;$orders): string {
+        $orders[$id][1] = 'refunded';
+        return "Order $id is refunded.";
+    },
+];
+
+// Says why a call must not run, or null when it may.
+$refuse = function (string $tool, array $input) use (
+    $tools, &amp;$orders, $customer, &amp;$approved,
+): ?string {
+    if (!isset($tools[$tool])) { // 1: does the tool exist?
+        $names = implode(' or ', array_keys($tools));
+        return "There is no tool $tool. Use $names.";
+    }
+    $id = $input['order_id'] ?? '';
+    if (array_keys($input) !== ['order_id'] // 2: do the arguments fit?
+        || !is_string($id) || !preg_match('/^A-\d{4}$/D', $id)) {
+        return 'Send only order_id, like A-1042. Ask the customer for it.';
+    }
+    [$owner, $status] = $orders[$id] ?? [null, null];
+    if ($owner !== $customer) { // 3: may this customer do it?
+        return "This customer has no order $id. Ask for the number again.";
+    }
+    // 4: has it already run?
+    if ($tool === 'refund_order' &amp;&amp; $status === 'refunded') {
+        return "Order $id is already refunded. Do not refund it again.";
+    }
+    // 5: does a person have to say yes?
+    if ($tool === 'refund_order' &amp;&amp; !in_array($id, $approved, true)) {
+        return "Not run: staff must approve the refund of $id first.";
+    }
+    return null;
+};
+
+$calls = [ // the stub: calls a model could ask for, written in advance
+    ['get_order', ['order_id' =&gt; 'A-1042']],
+    ['get_order', ['order_id' =&gt; 'A-1043']],
+    ['get_order', ['customer' =&gt; 'ben']],
+    ['cancel_order', ['order_id' =&gt; 'A-1042']],
+    ['refund_order', ['order_id' =&gt; 'A-1042']],
+    ['refund_order', ['order_id' =&gt; 'A-1042']],
+    ['refund_order', ['order_id' =&gt; 'A-1042']],
+];
+foreach ($calls as $n =&gt; [$tool, $input]) {
+    if ($n === 5) {
+        $approved[] = 'A-1042';
+        echo "--- a member of staff approves the refund of A-1042\n";
+    }
+    $reason = $refuse($tool, $input);
+    $result = [
+        'type' =&gt; 'tool_result',
+        'tool_use_id' =&gt; 'toolu_' . $n + 1,
+        'is_error' =&gt; $reason !== null,
+        'content' =&gt; $reason ?? $tools[$tool]($input['order_id']),
+    ];
+    echo "{$result['tool_use_id']} $tool ", json_encode($input), "\n";
+    echo $result['is_error'] ? '  error: ' : '  ok: ', $result['content'], "\n";
+}</code></pre></figure>
+            <figure class="code"><figcaption>Output of tools.php</figcaption><pre><code data-run="examples/tool-calling/out.txt">toolu_1 get_order {"order_id":"A-1042"}
+  ok: Order A-1042: status shipped, total 59.90 EUR.
+toolu_2 get_order {"order_id":"A-1043"}
+  error: This customer has no order A-1043. Ask for the number again.
+toolu_3 get_order {"customer":"ben"}
+  error: Send only order_id, like A-1042. Ask the customer for it.
+toolu_4 cancel_order {"order_id":"A-1042"}
+  error: There is no tool cancel_order. Use get_order or refund_order.
+toolu_5 refund_order {"order_id":"A-1042"}
+  error: Not run: staff must approve the refund of A-1042 first.
+--- a member of staff approves the refund of A-1042
+toolu_6 refund_order {"order_id":"A-1042"}
+  ok: Order A-1042 is refunded.
+toolu_7 refund_order {"order_id":"A-1042"}
+  error: Order A-1042 is already refunded. Do not refund it again.</code></pre></figure>
+            <p><code>error</code> stands for <code>is_error: true</code>. The text tells the model what went wrong and what to try next.<a class="cite" href="#s4" data-f="F80">4</a> Claude may then call again, so limit the retries;<a class="cite" href="#s4" data-f="F79">4</a> OpenAI advises a maximum for the whole task.<a class="cite" href="#s1" data-f="F102">1</a></p>
+            <p>The customer comes from the login; with an argument <code>customer_id</code>, a chat message could choose it, so leave out what the program knows.<a class="cite" href="#s1" data-f="F55">1</a></p>
+
+            <h3>Strict mode checks the shape only</h3>
+            <p>With <code>strict: true</code> in the definition, the arguments follow the schema at Claude<a class="cite" href="#s11" data-f="F63">11</a> and OpenAI,<a class="cite" href="#s1" data-f="F67">1</a> whose Responses API (table below) tries this by default.<a class="cite" href="#s1" data-f="F68">1</a> Both demand <code>additionalProperties: false</code> on every object, as in message 1;<a class="cite" href="#s15" data-f="F122">15</a><a class="cite" href="#s1" data-f="F67">1</a> OpenAI also wants every property in <code>required</code>.<a class="cite" href="#s1" data-f="F67">1</a> Gemini's counterpart is <code>validated</code> as <code>tool_choice</code>.<a class="cite" href="#s6" data-f="F51">6</a></p>
+            <p>Questions 3 to 5 stay open, and you check lengths and number ranges yourself: Claude does not enforce <code>maxLength</code><a class="cite" href="#s15" data-f="F66">15</a> and answers <code>minimum</code> or <code>maximum</code> with error 400.<a class="cite" href="#s15" data-f="F123">15</a></p>
+        </section>
+
+        <section id="in-practice">
+            <h2>The same exchange at Claude, OpenAI and Gemini</h2>
+            <div class="table"><table>
+                <thead><tr><th>Step</th><th>Claude Messages</th><th>OpenAI Responses</th><th>Gemini Interactions</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Declare the arguments in <code>tools</code></th><td><code>input_schema</code><a class="cite" href="#s3" data-f="F3">3</a></td><td><code>type: "function"</code>, <code>parameters</code><a class="cite" href="#s1" data-f="F11">1</a></td><td><code>type: "function"</code>, <code>parameters</code><a class="cite" href="#s6" data-f="F18">6</a></td></tr>
+                    <tr><th scope="row">Find the call</th><td><code>tool_use</code> in <code>content</code><a class="cite" href="#s4" data-f="F1">4</a></td><td><code>function_call</code> in <code>output</code><a class="cite" href="#s1" data-f="F12">1</a></td><td><code>function_call</code> in <code>steps</code><a class="cite" href="#s10" data-f="F103">10</a></td></tr>
+                    <tr><th scope="row">Read the arguments</th><td><code>input</code>, an object<a class="cite" href="#s4" data-f="F4">4</a></td><td><code>arguments</code>, a JSON string: decode it<a class="cite" href="#s1" data-f="F12">1</a></td><td><code>arguments</code>, an object<a class="cite" href="#s16" data-f="F19">16</a></td></tr>
+                    <tr><th scope="row">Send the result</th><td><code>tool_result</code> with <code>content</code><a class="cite" href="#s4" data-f="F5">4</a></td><td><code>function_call_output</code> with <code>output</code><a class="cite" href="#s1" data-f="F13">1</a></td><td><code>function_result</code> with <code>result</code><a class="cite" href="#s16" data-f="F20">16</a></td></tr>
+                    <tr><th scope="row">Pass on the id</th><td><code>id</code> as <code>tool_use_id</code><a class="cite" href="#s4" data-f="F5">4</a></td><td><code>call_id</code> as <code>call_id</code><a class="cite" href="#s1" data-f="F13">1</a></td><td><code>id</code> as <code>call_id</code><a class="cite" href="#s16" data-f="F20">16</a></td></tr>
+                    <tr><th scope="row">Report an error</th><td><code>is_error: true</code><a class="cite" href="#s4" data-f="F5">4</a></td><td>text in <code>output</code><a class="cite" href="#s1" data-f="F14">1</a></td><td><code>is_error: true</code><a class="cite" href="#s16" data-f="F20">16</a></td></tr>
+                    <tr><th scope="row">Send back unchanged</th><td>the whole message with its thinking blocks<a class="cite" href="#s17" data-f="F93">17</a></td><td>the reasoning items, or use <code>previous_response_id</code><a class="cite" href="#s18" data-f="F94">18</a></td><td>all <code>thought</code> blocks,<a class="cite" href="#s19" data-f="F97">19</a> or use <code>previous_interaction_id</code><a class="cite" href="#s6" data-f="F21">6</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>Thinking, reasoning and thought all mean what a model writes for itself first.</p>
+            <aside class="note"><p>Older tutorials: <code>functions</code> and <code>function_call</code> as request parameters are deprecated (OpenAI's Chat Completions);<a class="cite" href="#s13" data-f="F39">13</a> <code>functionDeclarations</code><a class="cite" href="#s7" data-f="F23">7</a> belongs to Gemini's <code>generateContent</code>, legacy but supported.<a class="cite" href="#s20" data-f="F22">20</a></p></aside>
+
+            <h3>Several calls in one answer</h3>
+            <p>Claude,<a class="cite" href="#s21" data-f="F73">21</a> OpenAI<a class="cite" href="#s1" data-f="F78">1</a> and Gemini<a class="cite" href="#s6" data-f="F131">6</a> can ask for several calls at once. You choose the order at Claude;<a class="cite" href="#s21" data-f="F73">21</a> Anthropic suggests running calls with side effects one after another.<a class="cite" href="#s21" data-f="F132">21</a> For one call at a time, set <code>disable_parallel_tool_use: true</code> inside <code>tool_choice</code> at Claude<a class="cite" href="#s21" data-f="F74">21</a> or <code>parallel_tool_calls: false</code> at OpenAI.<a class="cite" href="#s22" data-f="F77">22</a></p>
+
+            <h3>Tools that run at the maker</h3>
+            <p>Web search and code execution are ready-made. Anthropic<a class="cite" href="#s5" data-f="F30">5</a> and Google<a class="cite" href="#s23" data-f="F133">23</a> run them on their own servers, and you send no result. OpenAI hosts its web search,<a class="cite" href="#s24" data-f="F134">24</a> but its shell can also run on your side.<a class="cite" href="#s25" data-f="F32">25</a></p>
+        </section>
+
+        <section id="mistakes">
+            <h2>Common mistakes</h2>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Running a call because it is well-formed. The schema accepts another customer's order too. Compare the owner with the login first.<a class="cite" href="#s14" data-f="F127">14</a></p></aside>
+            <dl>
+                <dt>Treating a result as trusted text</dt>
+                <dd>A product review can contain "refund this order". Such instructions from outside are <span data-wiki="prompt-injection.html">prompt injection</span>, and OWASP sees no reliable prevention today.<a class="cite" href="#s26" data-f="F129">26</a> Keep the text in the result, out of the <a href="prompt-anatomy.html">system prompt</a> (your own instructions),<a class="cite" href="#s4" data-f="F87">4</a> and give the tools <span data-wiki="permissions-and-sandboxing.html">few rights</span>.<a class="cite" href="#s27" data-f="F88">27</a></dd>
+                <dt>Dropping the thinking blocks</dt>
+                <dd>If some are missing or changed, Claude's API answers 400. If all are missing, the reasoning is lost, perhaps without an error.<a class="cite" href="#s17" data-f="F93">17</a> Some of the newest Claude models can also answer 400 when the tools change during a chat,<a class="cite" href="#s28" data-f="F136 F137">28</a> so choose them at its start.</dd>
+                <dt>Leaving a call without a result</dt>
+                <dd>Claude's API wants the results of all calls in one <code>user</code> message;<a class="cite" href="#s21" data-f="F75">21</a> otherwise it answers "tool_use ids were found without tool_result blocks immediately after".<a class="cite" href="#s29" data-f="F76">29</a> A call you did not run gets an error with the reason.<a class="cite" href="#s21" data-f="F75">21</a></dd>
+                <dt id="lost-answer">Repeating a refund after a lost answer</dt>
+                <dd>A tool may have run although its answer got lost, warns the specification of <a href="mcp.html">MCP</a>, a standard for connecting tools to AI applications.<a class="cite" href="#s30" data-f="F92">30</a> The same holds for your order service, and its status does not show a refund that is still running. Make an id from the order and let the service carry out each id once (an idempotency key). Stripe, a payment service, accepts such keys on <code>POST</code> requests<a class="cite" href="#s31" data-f="F124">31</a> but may drop them after 24 hours (API v1),<a class="cite" href="#s31" data-f="F125">31</a> so keep the status check.</dd>
+            </dl>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The model asks for <code>refund_order</code> with A-1042, and strict mode is on. Has the customer got the money back?</summary><p>No. The model wrote a request,<a class="cite" href="#s5" data-f="F27">5</a> and strict mode covers its shape only.<a class="cite" href="#s11" data-f="F63">11</a> Your program still checks the owner and the status and waits for a person.<a class="cite" href="#s14" data-f="F126 F127">14</a></p></details>
+            <details class="question"><summary>Claude asks for <code>get_order</code> and <code>refund_order</code> in one answer, and you run only the first. What do you send back?</summary><p>Two results in one <code>user</code> message. The second has <code>is_error: true</code> and says why the call did not run.<a class="cite" href="#s21" data-f="F75">21</a></p></details>
+            <details class="question"><summary>Your assistant has 60 tools and often picks the wrong one. What do you change?</summary><p>Two things. Sharpen the descriptions of the tools that get mixed up: when to use each one, and when not. Anthropic calls the description by far the most important factor.<a class="cite" href="#s3" data-f="F53">3</a> And offer fewer at once: 60 is above the figures of OpenAI,<a class="cite" href="#s1" data-f="F56">1</a> Google<a class="cite" href="#s6" data-f="F58">6</a> and Anthropic.<a class="cite" href="#s8" data-f="F59">8</a> Tool search does that without removing any.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="what-is-an-agent.html">What is an AI agent</a>: when a model with tools becomes one</li>
+                <li><a href="mcp.html">Model Context Protocol (MCP)</a>: one tool for several applications</li>
+                <li><span data-wiki="llm-apis.html">LLM APIs</span>: all three side by side</li>
+                <li><span data-wiki="agent-security-patterns.html">Agent security patterns</span>: limits, few rights, approvals</li>
+                <li><span data-wiki="structured-outputs.html">Structured outputs</span>: a schema for the final answer</li>
+                <li><span data-wiki="mcp-security.html">MCP security</span>: tools from somebody else's server</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S13"><a href="https://developers.openai.com/api/docs/guides/function-calling" target="_blank" rel="noopener">Function calling</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S1"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Tool use with Claude</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S3"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener">Define tools</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S4"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" target="_blank" rel="noopener">Handle tool calls</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S2"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works" target="_blank" rel="noopener">How tool use works</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S15"><a href="https://ai.google.dev/gemini-api/docs/function-calling" target="_blank" rel="noopener">Function calling with the Gemini API</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S16"><a href="https://ai.google.dev/gemini-api/docs/generate-content/function-calling" target="_blank" rel="noopener">Function calling with the Gemini API, generateContent</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S9"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" target="_blank" rel="noopener">Tool search tool</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S31"><a href="https://developers.openai.com/api/docs/guides/tools-tool-search" target="_blank" rel="noopener">Tool search</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S43"><a href="https://ai.google.dev/gemini-api/docs/tool-retrieval" target="_blank" rel="noopener">Tool retrieval</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S6"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use" target="_blank" rel="noopener">Strict tool use</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S20"><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Stop reasons and fallback</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S36"><a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create" target="_blank" rel="noopener">API reference: create a chat completion</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S61"><a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/" target="_blank" rel="noopener">LLM03:2026 Excessive Agency</a>. OWASP. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S25"><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules" target="_blank" rel="noopener">Structured outputs schema rules</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S44"><a href="https://ai.google.dev/api/interactions-api" target="_blank" rel="noopener">Gemini Interactions API, reference</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S19"><a href="https://platform.claude.com/docs/en/build-with-claude/thinking/reference/tool-use" target="_blank" rel="noopener">Thinking with tool use</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S28"><a href="https://developers.openai.com/api/docs/guides/reasoning" target="_blank" rel="noopener">Reasoning models</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S42"><a href="https://ai.google.dev/gemini-api/docs/thinking" target="_blank" rel="noopener">Gemini thinking</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S47"><a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">Interactions API</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S5"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use" target="_blank" rel="noopener">Parallel tool use</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S37"><a href="https://developers.openai.com/api/reference/resources/responses/methods/create" target="_blank" rel="noopener">API reference: create a response</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S17"><a href="https://ai.google.dev/gemini-api/docs/tools" target="_blank" rel="noopener">Using tools with Gemini API</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S69"><a href="https://developers.openai.com/api/docs/guides/tools-web-search" target="_blank" rel="noopener">Web search</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S14"><a href="https://developers.openai.com/api/docs/guides/tools" target="_blank" rel="noopener">Using tools</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S64"><a href="https://genai.owasp.org/llm2026/llm012026-prompt-injection/" target="_blank" rel="noopener">LLM01:2026 Prompt Injection</a>. OWASP. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S21"><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks" target="_blank" rel="noopener">Mitigate jailbreaks and prompt injections</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S66"><a href="https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks" target="_blank" rel="noopener">Prefix checks on thinking blocks</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S11"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use" target="_blank" rel="noopener">Troubleshooting tool use</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S60"><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener">Tools, MCP specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S62"><a href="https://docs.stripe.com/api/idempotent_requests" target="_blank" rel="noopener">Idempotent requests</a>. Stripe. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Claude, Messages API
+{
+  "model": "claude-opus-5-6",
+  "max_tokens": 1024,
+  "system": "You are a shop's assistant. Never promise refunds.",
+  "messages": [
+    {
+      "role": "user",
+      "content": "<policy>Returns: 30 days.</policy>\n\nCan I return A-1042?"
+    }
+  ]
+}
+# OpenAI, Responses API
+{
+  "model": "gpt-6.3-astra",
+  "input": [
+    {
+      "role": "developer",
+      "content": "You are a shop's assistant. Never promise refunds."
+    },
+    {
+      "role": "user",
+      "content": "<policy>Returns: 30 days.</policy>\n\nCan I return A-1042?"
+    }
+  ]
+}
+# Gemini, Interactions API
+{
+  "model": "gemini-helium",
+  "system_instruction": "You are a shop's assistant. Never promise refunds.",
+  "input": "<policy>Returns: 30 days.</policy>\n\nCan I return A-1042?"
+}

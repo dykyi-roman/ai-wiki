@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The agent loop - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="How an AI agent works through a task turn by turn: the loop in PHP, the trace of a run, the reasons to stop, limits and their defaults, what to save.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="The agent loop - AI Wiki">
+    <meta property="og:description" content="How an AI agent works through a task turn by turn: the loop in PHP, the trace of a run, the reasons to stop, limits and their defaults, what to save.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/agent-loop">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/agent-loop">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#agents">Agents</a><span aria-current="page">The agent loop</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>The agent loop</h1>
+        <p class="lead">The agent loop lets a model work in several steps: it asks for a tool, the program runs this function and sends the result back, until an answer comes without a call.<a class="cite" href="#s1" data-f="F4">1</a> Claude Code<a class="cite" href="#s2" data-f="F5">2</a> and Codex<a class="cite" href="#s3" data-f="F8">3</a> are built around it. Whoever writes such a loop decides when it stops and what survives between its steps.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">9 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Write an agent loop and read the trace of a run</li>
+                <li>Handle each reason for which a model stops</li>
+                <li>Set a limit in the SDK you use, and know its default</li>
+                <li>Save what a run needs to go on after a crash</li>
+            </ul>
+        </aside>
+
+        <section id="how-it-works">
+            <h2>One question, three turns</h2>
+            <p>A customer writes: "Order A-1042 has not arrived. Where is it?" The program offers the model two <a href="tool-calling.html">tools</a>, functions that it runs on request: <code>get_order</code> and <code>track_parcel</code>.</p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 350" role="img" aria-labelledby="d1t">
+                    <title id="d1t">A loop of three boxes. All messages go to the model. The model sends its reasoning and a call to the program. The program runs the tool and adds the observation to the messages. Two of the ways out of the program are shown: an answer when there is no call, and a stop when the limit is reached.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="20" y="20" width="150" height="64" rx="10"/>
+                    <text class="d-text strong" x="95" y="48" text-anchor="middle">Messages</text>
+                    <text class="d-text small" x="95" y="70" text-anchor="middle">the history</text>
+                    <rect class="d-box" x="290" y="20" width="150" height="64" rx="10"/>
+                    <text class="d-text strong" x="365" y="48" text-anchor="middle">Model</text>
+                    <text class="d-text small" x="365" y="70" text-anchor="middle">picks a step</text>
+                    <rect class="d-box hot" x="290" y="170" width="150" height="64" rx="10"/>
+                    <text class="d-text strong" x="365" y="198" text-anchor="middle">Program</text>
+                    <text class="d-text small" x="365" y="220" text-anchor="middle">runs the tool</text>
+                    <rect class="d-box soft" x="290" y="290" width="150" height="44" rx="10"/>
+                    <text class="d-text" x="365" y="317" text-anchor="middle">Answer</text>
+                    <rect class="d-box soft" x="20" y="290" width="150" height="44" rx="10"/>
+                    <text class="d-text" x="95" y="317" text-anchor="middle">Stopped</text>
+                    <line class="d-line hot" x1="172" y1="52" x2="288" y2="52" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="230" y="42" text-anchor="middle">all of them</text>
+                    <line class="d-line hot" x1="365" y1="86" x2="365" y2="168" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="353" y="132" text-anchor="end">reasoning, call</text>
+                    <path class="d-line hot" d="M288 196 H95 V86" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="192" y="186" text-anchor="middle">observation</text>
+                    <line class="d-line" x1="365" y1="236" x2="365" y2="288" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="353" y="268" text-anchor="end">no call</text>
+                    <path class="d-line dash" d="M288 218 H95 V288" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="192" y="240" text-anchor="middle">limit reached</text>
+                </svg>
+                <figcaption>The program closes the loop and decides on every way out, two of which are shown.</figcaption>
+            </figure>
+
+            <div class="table"><table>
+                <thead><tr><th>Turn</th><th>Model: reasoning and call</th><th>Program</th><th>Observation</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">1</th><td>"Has it left the shop?"<br><code>get_order</code></td><td>Asks the order service</td><td><code>shipped</code>, 59.90 EUR</td></tr>
+                    <tr><th scope="row">2</th><td>"It is shipped. Where is the parcel?"<br><code>track_parcel</code></td><td>Asks the shipping service</td><td>Leipzig hub, due on December 29</td></tr>
+                    <tr><th scope="row">3</th><td>"Your parcel is at the Leipzig hub and due on December 29."<br>No call</td><td>Sends the answer to the customer</td><td>None</td></tr>
+                </tbody>
+            </table></div>
+
+            <p><span data-wiki="reasoning-models.html">Reasoning</span> is text that a model writes for itself first. The call is the action, its result the observation. The observation decides what comes next: with the status <code>packed</code> there would be no parcel to track.</p>
+            <aside class="key-idea"><p class="label">Key idea</p><p>The model picks the next step. The program decides whether it happens and when the loop ends.</p></aside>
+            <p>A <strong>turn</strong> here is one answer of the model with the tool runs it asks for. The limit <code>max_turns</code> counts these in OpenAI's Agents SDK<a class="cite" href="#s4" data-f="F109">4</a> and in the Claude Agent SDK, Anthropic's library for agents.<a class="cite" href="#s1" data-f="F43">1</a> One turn of Codex can hold many of them.<a class="cite" href="#s3" data-f="F9">3</a></p>
+        </section>
+
+        <section id="code">
+            <h2>The loop in code</h2>
+            <p>The model here is a stub with answers written in advance, in the form of the Claude API; the loop is real. It runs each call unchecked: <a href="tool-calling.html">tool calling</a> has the checks that belong before it.</p>
+            <figure class="code"><figcaption>agent.php</figcaption><pre><code data-file="examples/agent-loop/agent.php">&lt;?php
+declare(strict_types=1);
+const MAX_TURNS = 5; // one turn: one answer of the model and its tool calls
+
+function callTool(string $name, array $input): string
+{
+    $order = ['order_id' =&gt; $input['order_id']];
+    return json_encode($order + match ($name) {
+        'get_order' =&gt; ['status' =&gt; 'shipped', 'total' =&gt; '59.90 EUR'],
+        'track_parcel' =&gt; ['at' =&gt; 'Leipzig hub', 'due' =&gt; '2026-12-29'],
+    });
+}
+
+function run(callable $model, string $question): array
+{
+    $messages = [['role' =&gt; 'user', 'content' =&gt; $question]];
+    $before = []; // the calls of the previous turn
+    for ($turn = 1; $turn &lt;= MAX_TURNS; $turn++) {
+        printf("turn %d, messages sent: %d\n", $turn, count($messages));
+        $answer = $model($messages);
+        $blocks = $answer['content'];
+        $messages[] = ['role' =&gt; 'assistant', 'content' =&gt; $blocks];
+        array_map(show(...), $blocks);
+        if ($answer['stop_reason'] !== 'tool_use') {
+            return [$answer['stop_reason'], $messages];
+        }
+        $results = $now = [];
+        foreach ($blocks as $block) {
+            if ($block['type'] !== 'tool_use') {
+                continue;
+            }
+            $now[] = $call = [$block['name'], $block['input']];
+            $again = in_array($call, $before, true);
+            $text = $again ? 'Not run, same call as before. Use its result.'
+                : callTool(...$call);
+            $results[] = $result = ['type' =&gt; 'tool_result', 'content' =&gt; $text,
+                'tool_use_id' =&gt; $block['id'], 'is_error' =&gt; $again];
+            show($result);
+        }
+        $messages[] = ['role' =&gt; 'user', 'content' =&gt; $results];
+        $before = $now;
+    }
+    return ['turn_limit', $messages];
+}
+
+function show(array $block): void
+{
+    printf("  %-12s %s\n", ...match ($block['type']) {
+        'thinking' =&gt; ['reasoning', $block['thinking']],
+        'text' =&gt; ['answer', $block['text']],
+        'tool_use' =&gt; ['action', "$block[name] {$block['input']['order_id']}"],
+        'tool_result' =&gt; ['observation', $block['content']],
+    });
+}
+
+// The stub. Its answers are written in advance, in the form of the Claude API.
+function ask(string $thought, string $tool, int $n): array
+{
+    return ['stop_reason' =&gt; 'tool_use', 'content' =&gt; [
+        ['type' =&gt; 'thinking', 'thinking' =&gt; $thought],
+        ['type' =&gt; 'tool_use', 'id' =&gt; "id_$n", 'name' =&gt; $tool,
+            'input' =&gt; ['order_id' =&gt; 'A-1042']],
+    ]];
+}
+$reply = 'Your parcel is at the Leipzig hub and due on December 29.';
+$recorded = [
+    ask('Has it left the shop?', 'get_order', 1),
+    ask('It is shipped. Where is the parcel?', 'track_parcel', 2),
+    ['stop_reason' =&gt; 'end_turn',
+        'content' =&gt; [['type' =&gt; 'text', 'text' =&gt; $reply]]],
+];
+$good = fn(array $m) =&gt; $recorded[intdiv(count($m), 2)];
+$stuck = fn(array $m) =&gt; ask('Has it left the shop?', 'get_order', count($m));
+
+foreach (['Good' =&gt; $good, 'Stuck' =&gt; $stuck] as $title =&gt; $model) {
+    echo "== $title run\n";
+    [$why] = run($model, 'Order A-1042 has not arrived. Where is it?');
+    echo "stopped: $why\n", $why === 'end_turn' ? '' : "ask a person\n";
+}</code></pre></figure>
+            <figure class="code"><figcaption>The trace of both runs, shortened</figcaption><pre><code data-run="examples/agent-loop/out.txt">== Good run
+turn 1, messages sent: 1
+  reasoning    Has it left the shop?
+  action       get_order A-1042
+  observation  {"order_id":"A-1042","status":"shipped","total":"59.90 EUR"}
+turn 2, messages sent: 3
+  reasoning    It is shipped. Where is the parcel?
+  action       track_parcel A-1042
+  observation  {"order_id":"A-1042","at":"Leipzig hub","due":"2026-12-29"}
+turn 3, messages sent: 5
+  answer       Your parcel is at the Leipzig hub and due on December 29.
+stopped: end_turn
+== Stuck run
+turn 1, messages sent: 1
+  reasoning    Has it left the shop?
+  action       get_order A-1042
+  observation  {"order_id":"A-1042","status":"shipped","total":"59.90 EUR"}
+turn 2, messages sent: 3
+  reasoning    Has it left the shop?
+  action       get_order A-1042
+  observation  Not run, same call as before. Use its result.
+…
+turn 5, messages sent: 9
+  reasoning    Has it left the shop?
+  action       get_order A-1042
+  observation  Not run, same call as before. Use its result.
+stopped: turn_limit
+ask a person</code></pre></figure>
+            <p>Each request carries the whole history. A call from the turn before is not run again (a failed one may deserve a second try). Older ones may be: a test has to run again after an edit. Two calls that alternate slip past this check, so the limit is still needed. For a real model, put a request to an <span data-wiki="llm-apis.html">LLM API</span> in place of <code>$model</code>. The reasoning lines may then be missing<a class="cite" href="#s5" data-f="F27">5</a> or empty: current Claude models hide this text by default<a class="cite" href="#s6" data-f="F112">6</a> and show at most a summary, with <code>display: "summarized"</code>.<a class="cite" href="#s6" data-f="F113">6</a></p>
+        </section>
+
+        <section id="react">
+            <h2>Where the words come from: ReAct</h2>
+            <p>Thought, action, observation: the words come from ReAct (reasoning and acting), a paper of October 2022.<a class="cite" href="#s7" data-f="F13">7</a> The model, PaLM-540B, saw a few worked examples<a class="cite" href="#s8" data-f="F15">8</a> and wrote thoughts and actions as text.<a class="cite" href="#s8" data-f="F16">8</a> In the game ALFWorld this beat actions alone, 71% of the tasks against 45% in the best runs;<a class="cite" href="#s8" data-f="F20">8</a> on HotpotQA questions it lost to a prompt without thoughts and actions, 27.4% right against 28.7%.<a class="cite" href="#s8" data-f="F18">8</a></p>
+            <p>Today the action is a structured request,<a class="cite" href="#s9" data-f="F3">9</a> and models such as GPT-6 Sol<a class="cite" href="#s10" data-f="F32">10</a> and Gemini 4<a class="cite" href="#s11" data-f="F33">11</a> reason by default. The program returns the reasoning with the results;<a class="cite" href="#s10" data-f="F31">10</a> Claude needs it unchanged.<a class="cite" href="#s6" data-f="F29">6</a></p>
+        </section>
+
+        <section id="stop">
+            <h2>When the loop ends</h2>
+            <p>The script does less than a loop for real use: it ends at any stop reason other than <code>tool_use</code><a class="cite" href="#s9" data-f="F2">9</a> and leaves the rest to its caller. Not every end is a finished answer. With the Claude API, your loop has this to do:</p>
+            <div class="table"><table>
+                <thead><tr><th><code>stop_reason</code></th><th>What happened</th><th>What your loop does</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row"><code>tool_use</code></th><td>The model asks for tools</td><td>Runs them, returns all results in one message<a class="cite" href="#s12" data-f="F103">12</a></td></tr>
+                    <tr><th scope="row"><code>end_turn</code>, <code>stop_sequence</code></th><td>The answer is complete, or reached <a href="sampling.html#output-length">an end mark you chose</a></td><td><a href="#in-practice">Checks the result</a>; ends if it is right, goes on if not</td></tr>
+                    <tr><th scope="row"><code>max_tokens</code></th><td>Your output limit cut the answer, maybe inside a call<a class="cite" href="#s13" data-f="F58">13</a></td><td>Runs no call,<a class="cite" href="#s14" data-f="F47">14</a> asks again with a higher limit<a class="cite" href="#s13" data-f="F58">13</a></td></tr>
+                    <tr><th scope="row"><code>model_context_window_exceeded</code></th><td>The space for request and answer is full<a class="cite" href="#s15" data-f="F60">15</a></td><td>Runs no call;<a class="cite" href="#s14" data-f="F47">14</a> <a href="context-window.html#before-full">what to remove</a></td></tr>
+                    <tr><th scope="row"><code>pause_turn</code></th><td>Tools on Anthropic's servers reached their limit, 10 rounds by default<a class="cite" href="#s13" data-f="F57">13</a></td><td>Sends the answer back unchanged to continue<a class="cite" href="#s13" data-f="F57">13</a></td></tr>
+                    <tr><th scope="row"><code>refusal</code></th><td>A safety filter declined, with HTTP 200<a class="cite" href="#s13" data-f="F59">13</a></td><td>Asks another Claude model<a class="cite" href="#s13" data-f="F124">13</a> or ends without an answer</td></tr>
+                    <tr><th scope="row">Any other</th><td>For example <code>schema_enforcement_failed</code>, an output in the wrong format<a class="cite" href="#s13" data-f="F56">13</a></td><td>Ends, runs no call<a class="cite" href="#s14" data-f="F47">14</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>OpenAI's Responses API marks a cut answer with the status <code>incomplete</code><a class="cite" href="#s10" data-f="F62">10</a> and a refusal with an item of type <code>refusal</code>;<a class="cite" href="#s16" data-f="F63">16</a> Gemini's <code>generateContent</code> names the reason in <code>finishReason</code>: <code>MAX_TOKENS</code> for a cut answer, <code>SAFETY</code> for a flagged one, <code>MALFORMED_FUNCTION_CALL</code> for an invalid call.<a class="cite" href="#s17" data-f="F125 F126 F127">17</a> In OpenAI's Agents SDK an answer without a call may be a progress report (<code>end_turn=False</code>); the model is then called again.<a class="cite" href="#s18" data-f="F7">18</a></p>
+
+            <h3 id="limits">Limits and their defaults</h3>
+            <p>Only a limit stops a model that keeps asking. A July 2026 preprint searched the code of 6,549 agent repositories and confirmed 68 loops without a working limit, in 47 projects.<a class="cite" href="#s19" data-f="F94">19</a> Not all <span data-wiki="agent-frameworks.html">agent frameworks</span>, libraries that bring the loop along, set one:</p>
+            <div class="table"><table>
+                <thead><tr><th>Library</th><th>Limit</th><th>Default (source code, main branch, Dec 2026)</th><th>When it is reached</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Claude Agent SDK, Python 0.2.205</th><td><code>max_turns</code>, <code>max_budget_usd</code> in <code>ClaudeAgentOptions</code><a class="cite" href="#s1" data-f="F117">1</a></td><td>None for both<a class="cite" href="#s1" data-f="F40">1</a><a class="cite" href="#s20" data-f="F41">20</a></td><td>Result <code>error_max_turns</code> or <code>error_max_budget_usd</code>, no final text; a single <code>query()</code> then raises an error too<a class="cite" href="#s1" data-f="F42">1</a></td></tr>
+                    <tr><th scope="row">Claude API, Tool Runner, Python 2.25.0</th><td><code>max_iterations</code> of <code>tool_runner()</code><a class="cite" href="#s21" data-f="F118">21</a></td><td>None<a class="cite" href="#s14" data-f="F46">14</a></td><td>The loop ends<a class="cite" href="#s21" data-f="F45">21</a></td></tr>
+                    <tr><th scope="row">OpenAI Agents SDK, Python 0.30.0</th><td><code>max_turns</code> of <code>Runner.run()</code><a class="cite" href="#s18" data-f="F119">18</a></td><td>10<a class="cite" href="#s22" data-f="F48">22</a></td><td>Exception <code>MaxTurnsExceeded</code>,<a class="cite" href="#s18" data-f="F49">18</a> or your own answer from <code>error_handlers</code><a class="cite" href="#s18" data-f="F50">18</a></td></tr>
+                    <tr><th scope="row">Google Agent Development Kit (ADK), Python 2.17.1</th><td><code>max_llm_calls</code> in <code>RunConfig</code><a class="cite" href="#s23" data-f="F120">23</a></td><td>500; 0 or less: none<a class="cite" href="#s24" data-f="F123 F52">24</a></td><td>Exception <code>LlmCallsLimitExceededError</code><a class="cite" href="#s25" data-f="F53">25</a></td></tr>
+                    <tr><th scope="row">LangGraph 1.3.6</th><td><code>recursion_limit</code> in the config of <code>invoke()</code><a class="cite" href="#s26" data-f="F121">26</a></td><td>10,007 steps of the graph<a class="cite" href="#s27" data-f="F55">27</a></td><td>Exception <code>GraphRecursionError</code><a class="cite" href="#s28" data-f="F122">28</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>For <code>max_turns</code>, count the turns with tool calls, add one for the answer<a class="cite" href="#s1" data-f="F43">1</a> and leave some room: the question about A-1042 needs three.</p>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Starting the Claude Agent SDK with its default settings. Nothing limits turns or money then,<a class="cite" href="#s1" data-f="F40">1</a> and a stuck model goes on at your cost. Set both first.</p></aside>
+        </section>
+
+        <section id="state">
+            <h2>What has to survive between the steps</h2>
+            <p>The state of an agent is what its next step needs from the earlier ones, in the script <code>$messages</code>, <code>$turn</code> and <code>$before</code>:</p>
+            <ul>
+                <li><strong>The history.</strong> By default Claude's Messages API keeps none, and the client sends all of it.<a class="cite" href="#s29" data-f="F67">29</a> OpenAI<a class="cite" href="#s30" data-f="F68">30</a> and Gemini<a class="cite" href="#s31" data-f="F71">31</a> can store it, but OpenAI still bills the earlier tokens when <code>previous_response_id</code> links the answers.<a class="cite" href="#s30" data-f="F69">30</a></li>
+                <li><strong>The counters.</strong> Turns, money, the last calls. In OpenAI's Agents SDK a stored session cannot restore the number of turns, a saved <code>RunState</code> can.<a class="cite" href="#s18" data-f="F73">18</a></li>
+                <li><strong>Notes in files.</strong> A progress file and the git history can tell a new conversation where the work stands<a class="cite" href="#s32" data-f="F76">32</a> (<span data-wiki="agent-memory.html">agent memory</span>).</li>
+            </ul>
+            <p>Save after each turn, on disk or in a database. After a crash between a tool run and saving its result, the resumed run may call the tool again, Google's ADK warns.<a class="cite" href="#s33" data-f="F79">33</a> A tool like <code>refund_order</code> must first look whether the order is already <code>refunded</code>. For long runs, <span data-wiki="durable-agents.html">durable execution</span> records each finished step.</p>
+            <p>The prompt grows with each turn.<a class="cite" href="#s3" data-f="F80">3</a> Providers can reuse an unchanged beginning (<span data-wiki="caching.html">prompt caching</span>), until you change the tools, for example.<a class="cite" href="#s3" data-f="F83">3</a></p>
+        </section>
+
+        <section id="in-practice">
+            <h2>Check the work inside the loop</h2>
+            <p>Without a check it can run, Claude Code stops when the work looks done.<a class="cite" href="#s34" data-f="F99">34</a> So give the loop a rule that a program tests. After <code>refund_order</code>, read the order again. If it is not <code>refunded</code>, the loop goes on, and the model gets the reason as its next message; Anthropic calls this the best feedback.<a class="cite" href="#s35" data-f="F97">35</a></p>
+            <p>In Claude Code a <code>Stop</code> <span data-wiki="hooks.html">hook</span>, a script that runs when Claude tries to finish, can test the rule and send Claude back to work.<a class="cite" href="#s34" data-f="F100">34</a></p>
+            <p>Before a refund, the loop has to wait for a person's yes (<span data-wiki="human-in-the-loop.html">human in the loop</span>).</p>
+        </section>
+
+        <section id="mistakes">
+            <h2>Common mistakes</h2>
+            <dl>
+                <dt>Taking "no more calls" for "done"</dt>
+                <dd>The loop ends when the model stops asking, whatever the order service says. In a June 2026 preprint, 75.8% of the failed runs of coding agents that reported their own status claimed success. In a second benchmark it was 45% and 48% in two areas and 3% in a third, where a simulated user could check the state.<a class="cite" href="#s36" data-f="F91">36</a> Check the claim against the order service.</dd>
+                <dt>Letting the model repeat itself</dt>
+                <dd>Coding agents may get stuck and make nearly the same edit again and again, says a 2025 study with Claude 3.5 Sonnet.<a class="cite" href="#s37" data-f="F89">37</a> Refuse a call that has just succeeded, say why in the result, and limit the retries of a failed one.<a class="cite" href="#s38" data-f="F61">38</a></dd>
+                <dt>Reading the reasoning as the true reason</dt>
+                <dd>In an April 2025 test, models used a hint to the answer of a multiple-choice question. Claude 3.7 Sonnet said so 25% of the time, DeepSeek R1 39%.<a class="cite" href="#s39" data-f="F36">39</a> A summary of the reasoning can help to find an error; as proof, take the recorded calls and results.</dd>
+            </dl>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>An answer has the stop reason <code>max_tokens</code> and contains a call to <code>refund_order</code>. Do you run it?</summary><p>No. The call may be incomplete.<a class="cite" href="#s13" data-f="F58">13</a> Repeat the request with a higher <code>max_tokens</code> and run the call from the complete answer.</p></details>
+            <details class="question"><summary>You set <code>max_turns</code> to 2 in the Claude Agent SDK. Does the customer learn where A-1042 is?</summary><p>No. Two turns go to the two tools, and the answer needs a third.<a class="cite" href="#s1" data-f="F43">1</a> The run ends with <code>error_max_turns</code> and without a final text.<a class="cite" href="#s1" data-f="F42">1</a></p></details>
+            <details class="question"><summary>The server restarts after <code>refund_order</code> has run, but before its result is saved. What does the resumed run have to do first?</summary><p>Look whether the order is already <code>refunded</code>. On resume a tool may run a second time,<a class="cite" href="#s33" data-f="F79">33</a> and the history does not show that the first one worked.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="what-is-an-agent.html">What is an AI agent</a>: whether a task needs this loop</li>
+                <li><span data-wiki="planning.html">Planning</span>: splitting a big task into steps</li>
+                <li><span data-wiki="agent-harness.html">The agent harness</span>: what else surrounds the model</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S2"><a href="https://code.claude.com/docs/en/agent-sdk/agent-loop" target="_blank" rel="noopener">How the agent loop works</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S3"><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener">How Claude Code works</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S5"><a href="https://openai.com/index/unrolling-the-codex-agent-loop/" target="_blank" rel="noopener">Unrolling the Codex agent loop</a>. OpenAI, January 2026. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S44"><a href="https://github.com/openai/openai-agents-python/blob/main/src/agents/run.py" target="_blank" rel="noopener">openai-agents-python, run.py</a>. OpenAI, GitHub. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S16"><a href="https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive" target="_blank" rel="noopener">Adaptive thinking</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S17"><a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Thinking</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S9"><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct: Synergizing Reasoning and Acting in Language Models</a>. arXiv, 2022. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S10"><a href="https://arxiv.org/html/2210.03629" target="_blank" rel="noopener">ReAct, full text</a>. arXiv, 2023. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S1"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works" target="_blank" rel="noopener">How tool use works</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S21"><a href="https://developers.openai.com/api/docs/guides/reasoning" target="_blank" rel="noopener">Reasoning models</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S26"><a href="https://ai.google.dev/gemini-api/docs/thinking" target="_blank" rel="noopener">Gemini thinking</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S20"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use" target="_blank" rel="noopener">Parallel tool use</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S11"><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Stop reasons and fallback</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S35"><a href="https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/lib/tools/_beta_runner.py" target="_blank" rel="noopener">anthropic-sdk-python, _beta_runner.py</a>. Anthropic, GitHub. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S58"><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows" target="_blank" rel="noopener">Context windows</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S24"><a href="https://developers.openai.com/api/reference/resources/responses/methods/create" target="_blank" rel="noopener">Create a model response</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S28"><a href="https://ai.google.dev/api/generate-content" target="_blank" rel="noopener">Generating content</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S6"><a href="https://openai.github.io/openai-agents-python/running_agents/" target="_blank" rel="noopener">Running agents, Agents SDK for Python</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S41"><a href="https://arxiv.org/html/2607.01641" target="_blank" rel="noopener">When Agents Do Not Stop: Uncovering Infinite Agentic Loops in LLM Agents</a>. arXiv, 2026. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S32"><a href="https://github.com/anthropics/claude-agent-sdk-python/blob/main/src/claude_agent_sdk/types.py" target="_blank" rel="noopener">claude-agent-sdk-python, types.py</a>. Anthropic, GitHub. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S19"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner" target="_blank" rel="noopener">Tool runner (SDK)</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S31"><a href="https://github.com/openai/openai-agents-python/blob/main/src/agents/run_config.py" target="_blank" rel="noopener">openai-agents-python, run_config.py</a>. OpenAI, GitHub. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S8"><a href="https://adk.dev/runtime/runconfig/" target="_blank" rel="noopener">Runtime Config, Agent Development Kit</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S33"><a href="https://github.com/google/adk-python/blob/main/src/google/adk/agents/run_config.py" target="_blank" rel="noopener">adk-python, run_config.py</a>. Google, GitHub. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S57"><a href="https://github.com/google/adk-python/blob/main/src/google/adk/agents/invocation_context.py" target="_blank" rel="noopener">adk-python, invocation_context.py</a>. Google, GitHub. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S13"><a href="https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT" target="_blank" rel="noopener">GRAPH_RECURSION_LIMIT</a>. LangChain. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S34"><a href="https://github.com/langchain-ai/langgraph/blob/main/libs/langgraph/langgraph/_internal/_config.py" target="_blank" rel="noopener">langgraph, _config.py</a>. LangChain, GitHub. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S67"><a href="https://github.com/langchain-ai/langgraph/blob/main/libs/langgraph/langgraph/errors.py" target="_blank" rel="noopener">langgraph, errors.py</a>. LangChain, GitHub. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S54"><a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages" target="_blank" rel="noopener">Using the Messages API</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S22"><a href="https://developers.openai.com/api/docs/guides/conversation-state" target="_blank" rel="noopener">Conversation state</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S27"><a href="https://ai.google.dev/gemini-api/docs/interactions" target="_blank" rel="noopener">Interactions API</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S55"><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener">Effective harnesses for long-running agents</a>. Anthropic, 2025. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S47"><a href="https://adk.dev/runtime/resume/" target="_blank" rel="noopener">Resume Agents, Agent Development Kit</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s34" data-s="S37"><a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s35" data-s="S56"><a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk" target="_blank" rel="noopener">Building agents with the Claude Agent SDK</a>. Anthropic, 2025. Read Dec 28, 2026.</li>
+                <li id="s36" data-s="S40"><a href="https://arxiv.org/html/2606.09863" target="_blank" rel="noopener">From Confident Closing to Silent Failure: Characterizing False Success in LLM Agents</a>. arXiv, 2026. Read Dec 28, 2026.</li>
+                <li id="s37" data-s="S39"><a href="https://arxiv.org/html/2509.13941v1" target="_blank" rel="noopener">An Empirical Study on Failures in Automated Issue Solving</a>. arXiv, 2025. Read Dec 28, 2026.</li>
+                <li id="s38" data-s="S52"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" target="_blank" rel="noopener">Handle tool calls</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s39" data-s="S15"><a href="https://www.anthropic.com/research/reasoning-models-dont-say-think" target="_blank" rel="noopener">Reasoning models don't always say what they think</a>. Anthropic, 2025. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

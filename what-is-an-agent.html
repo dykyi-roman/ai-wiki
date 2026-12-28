@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What is an AI agent - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="What makes a program an AI agent, how it differs from a chatbot, a single model call and a workflow, and when a task needs none.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="What is an AI agent - AI Wiki">
+    <meta property="og:description" content="What makes a program an AI agent, how it differs from a chatbot, a single model call and a workflow, and when a task needs none.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/what-is-an-agent">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/what-is-an-agent">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#agents">Agents</a><span aria-current="page">What is an AI agent</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>What is an AI agent</h1>
+        <p class="lead">An AI agent is software in which a <a href="ai-ml-llm.html">large language model (LLM)</a> works toward a goal and chooses the next step itself,<a class="cite" href="#s1" data-f="F3">1</a> while a program runs the <a href="tool-calling.html">tools</a> it asks for, functions such as an order look-up.<a class="cite" href="#s2" data-f="F30">2</a> That helps when the steps cannot be listed in advance;<a class="cite" href="#s1" data-f="F82">1</a> otherwise simpler software may do.<a class="cite" href="#s3" data-f="F84">3</a></p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">9 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Tell an agent from a chatbot, a single model call and a workflow</li>
+                <li>Choose how much an agent may do without you</li>
+                <li>Decide whether your task needs an agent</li>
+                <li>Check a product called "agent" with four questions</li>
+            </ul>
+        </aside>
+
+        <section id="how-it-works">
+            <h2>One request, four programs</h2>
+            <p>A customer writes to a small online shop: "My order A-1042 has not arrived. Where is it, and can I get my money back?" Four kinds of program could answer:</p>
+            <ol>
+                <li><strong>A bare model</strong>, the core of a simple chatbot, knows nothing of the order and can look nothing up: without tools, a model such as Claude can only respond with text.<a class="cite" href="#s4" data-f="F35">4</a></li>
+                <li><strong>One model call in a fixed program.</strong> The code adds the order to the request and mails the model's reply. The refund stays open.</li>
+                <li><strong>A workflow.</strong> The code prescribes several steps: load the order, ask the carrier, let a model write the reply, queue the refund for an employee.</li>
+                <li><strong>An agent.</strong> The model gets the goal and three tools: <code>get_order</code>, <code>track_parcel</code> and <code>refund_order</code>. It may look up the order, then the parcel, then ask for the refund, which the program holds until an employee approves. If the order is still <code>packed</code>, it can skip the parcel.</li>
+            </ol>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 356" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Four programs and who chooses the next step. A bare model has no next step. In one call in a program and in a workflow the code chooses. Below a dashed line stands the agent: there the model chooses.</title>
+                    <text class="d-text small" x="24" y="22">Program</text>
+                    <text class="d-text small" x="436" y="22" text-anchor="end">Who chooses the next step</text>
+                    <rect class="d-box" x="8" y="34" width="444" height="62" rx="12"/>
+                    <text class="d-text strong" x="24" y="60">Bare model</text>
+                    <text class="d-text small" x="24" y="81">Text only</text>
+                    <text class="d-text" x="436" y="70" text-anchor="end">No next step</text>
+                    <rect class="d-box" x="8" y="106" width="444" height="62" rx="12"/>
+                    <text class="d-text strong" x="24" y="132">One call in a program</text>
+                    <text class="d-text small" x="24" y="153">Order, reply</text>
+                    <text class="d-text" x="436" y="142" text-anchor="end">The code</text>
+                    <rect class="d-box" x="8" y="178" width="444" height="62" rx="12"/>
+                    <text class="d-text strong" x="24" y="204">Workflow</text>
+                    <text class="d-text small" x="24" y="225">Order, carrier, reply, queue</text>
+                    <text class="d-text" x="436" y="214" text-anchor="end">The code</text>
+                    <line class="d-line hot dash" x1="8" y1="260" x2="452" y2="260"/>
+                    <rect class="d-box hot" x="8" y="280" width="444" height="62" rx="12"/>
+                    <text class="d-text strong" x="24" y="306">Agent</text>
+                    <text class="d-text small" x="24" y="327">A goal and tools</text>
+                    <text class="d-text strong" x="436" y="316" text-anchor="end">The model</text>
+                </svg>
+                <figcaption>Below the dashed line, the model chooses the next step.</figcaption>
+            </figure>
+
+            <p>There is no agreed definition of an agent, Anthropic wrote in February 2026.<a class="cite" href="#s5" data-f="F7">5</a> This page uses one test: who chooses the next step? In Anthropic's terms, a workflow follows code paths written in advance; in an agent, the model directs its own process and use of tools.<a class="cite" href="#s1" data-f="F2 F3">1</a> OpenAI's guide excludes programs whose model does not control the sequence of steps, such as simple chatbots and single model calls.<a class="cite" href="#s3" data-f="F9">3</a></p>
+            <p>OpenAI's guide names three parts of an agent: the model (here the LLM), tools and <a href="prompt-anatomy.html">instructions</a>.<a class="cite" href="#s3" data-f="F10">3</a> Around them runs a <a href="agent-loop.html">loop</a>: the model <a href="tool-calling.html">asks for a tool</a>, the program runs it and returns the result, the model continues.<a class="cite" href="#s2" data-f="F31">2</a></p>
+        </section>
+
+        <section id="words">
+            <h2>Assistant, autonomous, agentic: what the words leave open</h2>
+            <div class="table"><table>
+                <thead><tr><th>Word</th><th>Who means what</th><th>What it leaves open</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">AI assistant</th><td>Google Cloud: an agent that works with its user; it can act under supervision, the user decides<a class="cite" href="#s6" data-f="F36 F38">6</a></td><td>Where an assistant ends: OpenClaw, an open-source program, calls itself one<a class="cite" href="#s7" data-f="F39 F75">7</a> and by default runs shell commands without asking<a class="cite" href="#s8" data-f="F109">8</a></td></tr>
+                    <tr><th scope="row">AI agent</th><td>AWS: people set the goals, the agent chooses the actions<a class="cite" href="#s9" data-f="F19">9</a></td><td>Whether it has tools: in Google's Agent Development Kit they are optional<a class="cite" href="#s10" data-f="F15">10</a></td></tr>
+                    <tr><th scope="row">Autonomous agent</th><td>Feng, McDonald and Zhang (2025): it is designed to act without its user, to some extent<a class="cite" href="#s11" data-f="F43">11</a></td><td>To what extent</td></tr>
+                    <tr><th scope="row">Goal-oriented agent</th><td>Russell and Norvig's textbook, as "goal-based": it chooses actions that achieve its goal.<a class="cite" href="#s12" data-f="F23">12</a> Wooldridge and Jennings (1995) expect every agent to pursue goals on its own initiative<a class="cite" href="#s13" data-f="F28">13</a></td><td>Whether an LLM is inside: the textbook counts anything that perceives its environment and acts on it<a class="cite" href="#s12" data-f="F21">12</a></td></tr>
+                    <tr><th scope="row">Agentic AI</th><td>Andrew Ng (2024): agent-like to some degree.<a class="cite" href="#s14" data-f="F57">14</a> Google Cloud: the coordinated use of agents<a class="cite" href="#s15" data-f="F59">15</a></td><td>Which of the two is meant</td></tr>
+                    <tr><th scope="row">Personal AI agent</th><td>Google of its Gemini Spark (May 2026): at work around the clock, designed to ask before high-stakes actions<a class="cite" href="#s16" data-f="F73">16</a></td><td>What it does without asking</td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="autonomy">
+            <h2>Autonomy is a setting</h2>
+            <p>Feng, McDonald and Zhang argue that autonomy can be decided separately from capability.<a class="cite" href="#s11" data-f="F45">11</a> Their five levels are named after the role left to you:<a class="cite" href="#s11" data-f="F44">11</a></p>
+            <ol>
+                <li><strong>Operator.</strong> You plan, the agent helps on demand. Suits high-stakes expert work.<a class="cite" href="#s11" data-f="F118 F119">11</a></li>
+                <li><strong>Collaborator.</strong> Both plan and work; you can take over anytime.<a class="cite" href="#s11" data-f="F120">11</a></li>
+                <li><strong>Consultant.</strong> The agent plans and works, you give feedback and direction.<a class="cite" href="#s11" data-f="F121">11</a></li>
+                <li><strong>Approver.</strong> You step in when the agent is stuck or an action needs your approval. Suits many low-risk decisions.<a class="cite" href="#s11" data-f="F122 F123">11</a></li>
+                <li><strong>Observer.</strong> You can only read the logs and switch the agent off. The risks may outweigh the benefits in most cases.<a class="cite" href="#s11" data-f="F124">11</a></li>
+            </ol>
+            <p>So start from the cost of a wrong action. The shop's agent works at the fourth level: look-ups carry little risk, an employee approves refunds.</p>
+            <p>The code around the model limits the agent in three ways:</p>
+            <ul>
+                <li><strong>Rights.</strong> Without <code>refund_order</code>, the agent has no way to pay out. <span data-wiki="permissions-and-sandboxing.html">Permissions and sandboxing</span> limit what its tools may touch.</li>
+                <li><strong>Stop conditions.</strong> The expected output, an error, a maximum number of turns (rounds of the loop)<a class="cite" href="#s3" data-f="F52">3</a> or a budget.<a class="cite" href="#s17" data-f="F54">17</a></li>
+                <li><strong>Approval.</strong> OpenAI's guide brings in <span data-wiki="human-in-the-loop.html">a person</span> after repeated failures and before high-risk actions,<a class="cite" href="#s3" data-f="F53">3</a> such as irreversible ones.<a class="cite" href="#s3" data-f="F102">3</a></li>
+            </ul>
+        </section>
+
+        <section id="in-practice">
+            <h2>Does your task need an agent?</h2>
+            <p>Stop at the first yes:</p>
+            <ol class="flow">
+                <li data-icon="terminal"><strong>Can you write a function for it?</strong><p>Then write it, says Microsoft.<a class="cite" href="#s18" data-f="F86">18</a></p><p class="gist">Plain code</p></li>
+                <li data-icon="message-square"><strong>Is one model call with the right data enough?</strong><p>For many applications it usually is.<a class="cite" href="#s1" data-f="F81">1</a></p><p class="gist">One model call</p></li>
+                <li data-icon="route"><strong>Can you list the steps, branches included?</strong><p>Keep their order in code.<a class="cite" href="#s1" data-f="F2">1</a></p><p class="gist">Workflow</p></li>
+                <li data-icon="repeat"><strong>Are the steps unpredictable, and do you trust the model to choose?</strong><p>Then let it choose.<a class="cite" href="#s1" data-f="F82">1</a></p><p class="gist">Agent</p></li>
+            </ol>
+            <p>Four times no: the task stays with a person. If only single actions such as refunds worry you, hold those for approval.</p>
+            <p>The message about A-1042 stops at the third question: its steps can be listed. An agent starts to pay when each message needs another path: "One of three parcels came, the lamp is broken, I move on Friday."</p>
+            <p>An agent often costs more time and money.<a class="cite" href="#s1" data-f="F80">1</a> In Anthropic's data of June 2025, agents typically used about four times the <a href="tokens.html">tokens</a> of chats, systems of <span data-wiki="multi-agent-systems.html">several agents</span> about 15 times.<a class="cite" href="#s19" data-f="F87">19</a> Errors can build on one another, so test away from real orders first.<a class="cite" href="#s1" data-f="F83">1</a></p>
+        </section>
+
+        <section id="four-questions">
+            <h2>Is a product called "agent" one?</h2>
+            <p>"Agent washing" is Gartner's name for rebranding assistants and chatbots that lack an agent's abilities. In June 2025 it estimated that only about 130 of thousands of vendors were real, Reuters reported.<a class="cite" href="#s20" data-f="F63">20</a> Ask four questions:</p>
+            <ol>
+                <li><strong>Who chooses the next step after a result?</strong> There is none: a simple chatbot. The code: one model call or a workflow. The model proposes and you decide: an assistant, for Google Cloud a kind of agent.<a class="cite" href="#s6" data-f="F36 F38">6</a> The model: an agent. Judge the feature, not the name: from its message box, ChatGPT can complete steps in a cloud browser, if you have access.<a class="cite" href="#s21" data-f="F136">21</a></li>
+                <li><strong>Which actions can it take?</strong> Ask for its tools. Without any, you get text.</li>
+                <li><strong>What stops it?</strong> Look for a limit on turns or money. "When it is done" is no limit.</li>
+                <li><strong>What does it ask a person for?</strong> Ask which actions wait for a yes and who can change that.</li>
+            </ol>
+            <p>By the first question, Anthropic's Claude Code<a class="cite" href="#s4" data-f="F106">4</a> and OpenAI's Codex CLI<a class="cite" href="#s22" data-f="F107">22</a> are agents: the model decides each step after seeing the last result.</p>
+            <p>Personal agents work with one person's mail, calendar and files. State on December 28, 2026:</p>
+            <div class="table"><table>
+                <thead><tr><th>Product</th><th>What it is</th><th>Where it runs</th><th>When it asks</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">dots (OpenAI)</th><td>Always-on agents in ChatGPT<a class="cite" href="#s23" data-f="F64">23</a></td><td>On their own cloud computer<a class="cite" href="#s23" data-f="F64">23</a></td><td>Before important actions;<a class="cite" href="#s24" data-f="F130">24</a> your rules can allow, hold or block single actions<a class="cite" href="#s23" data-f="F128">23</a> within OpenAI's safety requirements;<a class="cite" href="#s23" data-f="F129">23</a> password changes stay with you<a class="cite" href="#s23" data-f="F66">23</a></td></tr>
+                    <tr><th scope="row">Claude Duet (Anthropic)</th><td>Agent app, not yet in the EEA, UK and Switzerland<a class="cite" href="#s25" data-f="F68">25</a></td><td>Its own cloud computer<a class="cite" href="#s25" data-f="F69">25</a></td><td>By design before higher-risk actions such as payments and deletions;<a class="cite" href="#s25" data-f="F116">25</a> scheduled tasks may run without asking,<a class="cite" href="#s26" data-f="F70">26</a> a standing rule can allow single things, such as posts in one Slack channel<a class="cite" href="#s25" data-f="F115">25</a></td></tr>
+                    <tr><th scope="row">Gemini agent (Google)</th><td>Runs errands in Gmail, Calendar and the web, also calls businesses<a class="cite" href="#s27" data-f="F131">27</a> and, in the US, pays for purchases,<a class="cite" href="#s28" data-f="F132">28</a> rolling out in the US, Canada, Australia, South Korea<a class="cite" href="#s28" data-f="F72">28</a></td><td>Background web work in Google Cloud;<a class="cite" href="#s27" data-f="F112">27</a> rest not stated</td><td>Before it acts;<a class="cite" href="#s28" data-f="F71">28</a> Google names important actions such as sending messages<a class="cite" href="#s27" data-f="F113">27</a></td></tr>
+                    <tr><th scope="row">OpenClaw</th><td>Open-source program you reach through chat apps<a class="cite" href="#s7" data-f="F75">7</a></td><td>On your own computer,<a class="cite" href="#s7" data-f="F75">7</a> sandbox off by default<a class="cite" href="#s8" data-f="F110">8</a></td><td>Documented for shell commands: not by default;<a class="cite" href="#s8" data-f="F109">8</a> in mode <code>ask</code>, before each one not on the allowlist<a class="cite" href="#s8" data-f="F111">8</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>OpenClaw's documentation warns of <span data-wiki="prompt-injection.html">prompt injection</span>: text in mail, documents or web pages that tricks the model into something unsafe.<a class="cite" href="#s29" data-f="F76">29</a> No model is immune, so rely on narrow rights, approvals and a sandbox.<a class="cite" href="#s29" data-f="F135">29</a></p>
+        </section>
+
+        <section id="mistakes">
+            <h2>Common mistakes</h2>
+            <dl>
+                <dt>An agent for steps that are known</dt>
+                <dd>A return within the deadline takes the same steps each time, but an agent may vary them. Write the steps in code.</dd>
+                <dt>An agent without a limit</dt>
+                <dd>In the Claude Agent SDK, Anthropic's library for agents, turns and budget have no limit by default, and an open-ended prompt can run long.<a class="cite" href="#s17" data-f="F54">17</a> Set both.</dd>
+                <dt>A time horizon read as working time</dt>
+                <dd>METR, which measures agents mainly on software, machine learning and security tasks,<a class="cite" href="#s30" data-f="F90">30</a> put GPT-6 Astra's time horizon at 40 hours in November 2026 (95% interval: 13 to 2,645).<a class="cite" href="#s31" data-f="F93">31</a> The number measures difficulty, not working time: a human expert needs that long for tasks the agent is predicted to solve half the time.<a class="cite" href="#s30" data-f="F88 F89">30</a></dd>
+            </dl>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>Customers type an order number and expect the status with a tracking link. Do you build an agent?</summary><p>No. A function can look up both, so the first question already says yes: write the function.<a class="cite" href="#s18" data-f="F86">18</a> If customers write free text instead, one model call can find the order number in it.</p></details>
+            <details class="question"><summary>A vendor's "support agent" sorts each mail into one of five classes and sends the template of that class. Is it an agent?</summary><p>Not by the test of this page: the code fixes what follows each class. OpenAI's guide does not count single model calls as agents either.<a class="cite" href="#s3" data-f="F9">3</a> It may still be the right product for this job.</p></details>
+            <details class="question"><summary>The shop moves its agent to a more capable model. Can the approval before refunds go?</summary><p>Not for that reason: how much an agent may do can be decided separately from how capable it is.<a class="cite" href="#s11" data-f="F45">11</a> OpenAI's guide keeps a person in front of irreversible actions until confidence in the agent's reliability has grown,<a class="cite" href="#s3" data-f="F102">3</a> so compare its proposed refunds with the employees' decisions first.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="agent-loop.html">The agent loop</a>: one task traced step by step</li>
+                <li><span data-wiki="workflows-and-agents.html">Workflow or agent</span>: the comparison in depth</li>
+                <li><span data-wiki="agent-harness.html">The agent harness</span>: the program around the model</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S14"><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective AI agents</a>. Anthropic, December 2024. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S11"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works" target="_blank" rel="noopener">How tool use works</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S1"><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" target="_blank" rel="noopener">A practical guide to building agents</a>, PDF. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S13"><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener">How Claude Code works</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S19"><a href="https://www.anthropic.com/research/measuring-agent-autonomy" target="_blank" rel="noopener">Measuring AI agent autonomy in practice</a>. Anthropic, February 2026. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S5"><a href="https://cloud.google.com/discover/what-are-ai-agents" target="_blank" rel="noopener">What are AI agents?</a> Google Cloud. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S27"><a href="https://github.com/openclaw/openclaw" target="_blank" rel="noopener">openclaw/openclaw</a>, README. OpenClaw. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S61"><a href="https://docs.openclaw.ai/tools/exec" target="_blank" rel="noopener">Exec tool</a>. OpenClaw. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S8"><a href="https://aws.amazon.com/what-is/ai-agents/" target="_blank" rel="noopener">What are AI Agents?</a> AWS. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S6"><a href="https://adk.dev/agents/" target="_blank" rel="noopener">Agents</a>, Agent Development Kit. Google. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S17"><a href="https://arxiv.org/html/2506.12469" target="_blank" rel="noopener">Levels of Autonomy for AI Agents</a>. Feng, McDonald, Zhang, Knight First Amendment Institute, 2025. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S22"><a href="https://aima.cs.berkeley.edu/4th-ed/pdfs/newchap02.pdf" target="_blank" rel="noopener">Artificial Intelligence: A Modern Approach, chapter 2</a>, 4th edition, PDF. Russell, Norvig. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S58"><a href="https://maxapress.com/data/article/ker/preview/pdf/S0269888900008122.pdf" target="_blank" rel="noopener">Intelligent agents: theory and practice</a>, PDF. Wooldridge, Jennings, The Knowledge Engineering Review 10(2), 1995. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S40"><a href="https://www.deeplearning.ai/the-batch/welcoming-diverse-approaches-keeps-machine-learning-strong" target="_blank" rel="noopener">Welcoming Diverse Approaches Keeps Machine Learning Strong</a>. Andrew Ng, The Batch, June 2024. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S29"><a href="https://cloud.google.com/discover/what-is-agentic-ai" target="_blank" rel="noopener">What is agentic AI?</a> Google Cloud. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S39"><a href="https://blog.google/innovation-and-ai/products/gemini-app/next-evolution-gemini-app/" target="_blank" rel="noopener">The Gemini app becomes more agentic</a>. Google, May 2026. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S50"><a href="https://platform.claude.com/docs/en/agent-sdk/agent-loop" target="_blank" rel="noopener">How the agent loop works</a>, Claude Agent SDK. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S7"><a href="https://learn.microsoft.com/en-us/agent-framework/overview/" target="_blank" rel="noopener">Microsoft Agent Framework Overview</a>. Microsoft. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S45"><a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a>. Anthropic, June 2025. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S15"><a href="https://www.thestar.com.my/tech/tech-news/2025/06/25/over-40-of-agentic-ai-projects-will-be-scrapped-by-2027-gartner-says" target="_blank" rel="noopener">Over 40% of agentic AI projects will be scrapped by 2027, Gartner says</a>. Reuters in The Star, June 2025. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S46"><a href="https://help.openai.com/en/articles/11752874-chatgpt-agent" target="_blank" rel="noopener">Agentic tools in ChatGPT</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S59"><a href="https://openai.com/index/unrolling-the-codex-agent-loop/" target="_blank" rel="noopener">Unrolling the Codex agent loop</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S32"><a href="https://openai.com/index/introducing-dots/" target="_blank" rel="noopener">Introducing dots</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S33"><a href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/" target="_blank" rel="noopener">Bringing dots to more people in ChatGPT</a>. OpenAI, December 2026. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S37"><a href="https://claude.com/resources/articles/claude-duet-waitlist-lifted" target="_blank" rel="noopener">Work has a new rhythm with Claude Duet</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S35"><a href="https://claude.com/resources/articles/claude-duet" target="_blank" rel="noopener">Introducing Claude Duet</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S62"><a href="https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/" target="_blank" rel="noopener">Google introduces the new proactive Gemini agent</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S38"><a href="https://support.google.com/gemini/answer/17171264" target="_blank" rel="noopener">Gemini Apps' release updates and improvements</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S55"><a href="https://docs.openclaw.ai/gateway/security/prompt-injection" target="_blank" rel="noopener">Prompt injection</a>. OpenClaw. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S20"><a href="https://metr.org/time-horizons/" target="_blank" rel="noopener">Task-Completion Time Horizons of Frontier AI Models</a>. METR. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S31"><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener">AI R&amp;D-relevant model capabilities are improving rapidly and are getting harder to measure</a>. METR, November 2026. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>
