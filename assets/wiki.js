@@ -1,4 +1,4 @@
-// AI Wiki: theme, top bar, contents, search, "On this page", icons, copy buttons, colors in code.
+// AI Wiki: theme, top bar, contents, search, "On this page", the chats on the home page, icons, copy buttons, colors in code.
 // Loaded in <head>: the theme is set before the first paint, the rest waits for the document.
 (() => {
     const root = document.documentElement;
@@ -277,6 +277,79 @@
         const USUAL = { '.facts > :first-child': 'calendar', '.before .pill': 'clock', '.before li': 'check', '.key-idea > .label': 'idea', '.mistake > .label': 'alert' };
         for (const [where, name] of Object.entries(USUAL)) main.querySelectorAll(where).forEach((n) => { n.dataset.icon ||= name; });
         main.querySelectorAll('[data-level]').forEach((n) => { n.dataset.icon = `level-${n.dataset.level}`; });
+
+        /* ---------- home: the chats fly around a nucleus like electrons ---------- */
+        const chats = main.querySelector('.chats');
+        if (chats) {
+            const rad = Math.PI / 180;
+            const TILT = [-14 * rad, 46 * rad, 106 * rad]; // three orbits
+            // Orbit, direction and starting angle of each chat: with these angles two logos never come closer than 80 of 356 units.
+            const FLIGHT = [[0, 1, 28], [1, -1, 240], [2, 1, 194], [0, 1, 196], [1, -1, 69]];
+            const [LONG, SHORT, TURN, TAIL] = [150, 50, 22, 80 * rad]; // half axes, seconds for one turn, length of the trail
+            const wide = matchMedia('(min-width: 1000px)');
+            const still = matchMedia('(prefers-reduced-motion: reduce)');
+            const canvas = el('canvas', { 'aria-hidden': 'true' });
+            const pen = canvas.getContext('2d');
+            const links = [...chats.querySelectorAll('a')];
+            let [size, angle, speed, last, frame, seen, hues, line] = [0, 0, 1, 0, 0, false, [], ''];
+            chats.prepend(canvas);
+
+            const paint = () => {
+                const unit = size / 356;
+                pen.setTransform(1, 0, 0, 1, 0, 0);
+                pen.clearRect(0, 0, canvas.width, canvas.height);
+                pen.setTransform(canvas.width / 356, 0, 0, canvas.width / 356, canvas.width / 2, canvas.width / 2);
+                pen.globalAlpha = 0.55;
+                pen.strokeStyle = line;
+                pen.lineWidth = 1;
+                TILT.forEach((tilt) => { pen.beginPath(); pen.ellipse(0, 0, LONG, SHORT, tilt, 0, 2 * Math.PI); pen.stroke(); });
+                links.forEach((link, i) => {
+                    const [orbit, way, start] = FLIGHT[i];
+                    const at = start * rad + way * angle;
+                    const [cos, sin] = [Math.cos(TILT[orbit]), Math.sin(TILT[orbit])];
+                    const [x, y] = [LONG * Math.cos(at), SHORT * Math.sin(at)];
+                    pen.strokeStyle = hues[i];
+                    for (let n = 0, steps = 32; n < steps; n++) { // the trail grows brighter and thicker towards the logo
+                        const [from, to] = [at - way * TAIL * (1 - n / steps), at - way * TAIL * (1 - (n + 1) / steps)];
+                        pen.globalAlpha = 0.9 * ((n + 1) / steps) ** 2;
+                        pen.lineWidth = 0.6 + 2.6 * (n / steps);
+                        pen.beginPath();
+                        pen.ellipse(0, 0, LONG, SHORT, TILT[orbit], from, to, way < 0);
+                        pen.stroke();
+                    }
+                    const near = Math.sin(at); // 1 in front of the nucleus, -1 behind it
+                    const style = link.parentElement.style;
+                    style.setProperty('--x', `${((x * cos - y * sin) * unit).toFixed(2)}px`);
+                    style.setProperty('--y', `${((x * sin + y * cos) * unit).toFixed(2)}px`);
+                    style.setProperty('--s', ((0.86 + 0.14 * near) * Math.max(unit, 0.8)).toFixed(3));
+                    style.setProperty('--z', near < 0 ? 1 : 3);
+                });
+            };
+            const fly = (now) => {
+                const passed = Math.min(now - last, 50) / 1000;
+                const wish = chats.querySelector('a:hover, a:focus-visible') ? 0 : chats.matches(':hover') ? 0.35 : 1; // a logo waits for the click
+                last = now;
+                speed += (wish - speed) * Math.min(1, passed * 7);
+                angle = (angle + speed * passed * 2 * Math.PI / TURN) % (2 * Math.PI);
+                paint();
+                frame = requestAnimationFrame(fly);
+            };
+            const refresh = () => { // the size, the theme or the wish for less motion has changed
+                cancelAnimationFrame(frame);
+                if (!wide.matches) return;
+                size = chats.clientWidth;
+                canvas.width = canvas.height = Math.round(size * Math.min(devicePixelRatio, 2));
+                hues = links.map((link) => getComputedStyle(link).color);
+                line = getComputedStyle(canvas).color;
+                paint();
+                chats.classList.add('ready');
+                if (seen && !still.matches) { last = performance.now(); frame = requestAnimationFrame(fly); }
+            };
+            new ResizeObserver(refresh).observe(chats);
+            new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; refresh(); }).observe(chats);
+            new MutationObserver(refresh).observe(root, { attributeFilter: ['data-theme'] });
+            still.addEventListener('change', refresh);
+        }
 
         /* ---------- home: the list of pages by level ---------- */
         const catalog = main.querySelector('.parts');

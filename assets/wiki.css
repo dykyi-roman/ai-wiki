@@ -227,6 +227,37 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .home .menu { display: none; }
 .home h1 { max-width: 21ch; font-size: clamp(2.2rem, 1.4rem + 3.2vw, 3.7rem); line-height: 1.06; letter-spacing: -.025em; }
 .home h2 { margin-top: 72px; font-size: 1.9rem; }
+/* the chats: a row of logos; on a wide screen wiki.js flies them around a nucleus like electrons */
+.page .hero .lead { max-width: 43rem; }
+.page .chats ul { display: flex; gap: 6px; margin: 0 0 0 -8px; padding: 0; list-style: none; }
+.page .chats li { flex: 0 1 72px; margin: 0; }
+.chats a { --hue: var(--heading); display: grid; justify-items: center; gap: 6px; color: var(--hue); font-size: .82rem; line-height: 1.3; text-decoration: none; }
+.chats a:hover { color: var(--hue); }
+.chats [data-chat="claude"] { --hue: #d97757; }
+.chats [data-chat="gemini"] { --hue: #3186ff; }
+.chats [data-chat="grok"] { --hue: var(--muted); }
+.chats [data-chat="deepseek"] { --hue: #4d6bfe; }
+.chats svg { width: 52px; height: 52px; padding: 12px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); }
+.chats [data-chat="grok"] svg { color: var(--heading); }
+.chats a:hover svg { border-color: var(--hue); }
+.chats span { color: var(--muted); }
+.chats canvas { display: none; }
+@media (min-width: 1000px) {
+    .home .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; }
+    .js .chats { position: relative; width: clamp(256px, 100vw - 744px, 356px); aspect-ratio: 1; margin: -8px 0 -120px; opacity: 0; } /* reaches into the empty space beside the next heading */
+    .js .chats.ready { opacity: 1; }
+    .js .chats canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; color: var(--edge); } /* the color of the orbits */
+    .js .chats::before { content: ""; position: absolute; z-index: 2; inset: 0; width: 11%; height: 11%; margin: auto; border-radius: 27%; background: var(--accent); box-shadow: 0 0 56px 10px color-mix(in srgb, var(--accent) 45%, transparent); }
+    .js .page .chats li { position: absolute; z-index: var(--z, 1); left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; transform: translate(var(--x, 0), var(--y, 0)) scale(var(--s, 1)); }
+    .js .page .chats li:is(:hover, :focus-within) { z-index: 4; }
+    .js .chats a { display: block; height: 100%; border-radius: 50%; }
+    .js .chats a:focus-visible { border-radius: 50%; }
+    .js .chats svg { display: block; width: 100%; height: 100%; padding: 13px; border-color: var(--edge); }
+    .js .chats a:is(:hover, :focus-visible) svg { border-color: var(--hue); box-shadow: 0 0 28px color-mix(in srgb, var(--hue) 55%, transparent); }
+    .js .chats span { position: absolute; top: calc(100% + 8px); left: 50%; padding: 3px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); font-size: .88rem; color: var(--heading); white-space: nowrap; translate: -50%; opacity: 0; pointer-events: none; }
+    .js .chats a:is(:hover, :focus-visible) span { opacity: 1; }
+}
+
 .map { display: grid; gap: 12px 20px; }
 .map ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .map li { display: grid; gap: 1px; margin: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--line); overflow: hidden; }
@@ -364,9 +395,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
     .turn { transition: rotate .15s; }
+    .js .chats { transition: opacity .8s; }
+    .chats :is(svg, span) { transition: opacity .15s, border-color .15s, box-shadow .15s; }
 }
 @media print {
     :root, :root[data-theme] { color-scheme: light; }
-    .top, .menu, .toc, .copy, .skip { display: none; }
+    .top, .menu, .toc, .copy, .skip, .chats { display: none; }
     .layout, body:not(.home) .layout { display: block; padding: 0; }
 }
