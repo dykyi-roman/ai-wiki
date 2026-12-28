@@ -345,6 +345,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .foot p { margin: 0; }
 .foot nav { display: flex; gap: 20px; }
 .foot a { color: var(--muted); }
+.foot button { margin-left: 16px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+.foot button:hover { color: var(--heading); }
+
+/* The question about cookies stands at the bottom until it is answered.
+   Accept and Decline look the same on purpose: a no has to be as easy as a yes. */
+.consent { position: sticky; bottom: 0; z-index: 9; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto auto; align-items: end; gap: 12px; max-height: 80vh; padding: 14px max(24px, calc((100vw - 1440px) / 2 + 24px)); border-top: 1px solid var(--line); background: var(--card); font-size: .94rem; line-height: 1.5; }
+.consent > div { max-height: calc(100% + 10px); margin: -5px; padding: 5px; overflow-y: auto; } /* long details scroll, the buttons stay in sight */
+.consent :is(p, dl, dd) { margin: 0; }
+.consent :is(summary, a) { width: fit-content; color: var(--muted); }
+.consent summary { cursor: pointer; }
+.consent :is(summary, a):hover { color: var(--heading); }
+.consent dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 20px; max-width: 58rem; padding: 10px 0; }
+.consent dt { font-weight: 600; color: var(--heading); }
+.consent dd { color: var(--muted); overflow-wrap: anywhere; }
+.consent button { min-width: 112px; height: 40px; border: 1px solid var(--edge); border-radius: 99px; background: none; color: var(--heading); }
+.consent button:hover { background: var(--raise); }
+.consent button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); color: var(--accent); }
+:root:has(.consent:not([hidden])) { scroll-padding-bottom: 110px; } /* a link reached with Tab is not hidden behind it */
 
 /* ---------- widths ---------- */
 @media (min-width: 1180px) {
@@ -391,6 +409,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
     .page table:has(tr > :nth-child(3)) { min-width: 32rem; }
     .page table:has(tr > :nth-child(4)) { min-width: 46rem; }
     .page table:has(tr > :nth-child(3)) tr > :first-child { position: sticky; left: 0; width: 8.5rem; border-right: 1px solid var(--line); background: var(--card); }
+    .consent { padding: 12px 16px; }
+}
+@media (max-width: 560px) {
+    .consent { grid-template: minmax(0, 1fr) auto / 1fr 1fr; }
+    .consent > div { grid-column: 1 / -1; }
+    .consent dl { display: block; }
+    .consent dd { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
@@ -400,6 +425,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 @media print {
     :root, :root[data-theme] { color-scheme: light; }
-    .top, .menu, .toc, .copy, .skip, .chats { display: none; }
+    .top, .menu, .toc, .copy, .skip, .chats, .consent, .foot button { display: none; }
     .layout, body:not(.home) .layout { display: block; padding: 0; }
 }

@@ -1,4 +1,4 @@
-// AI Wiki: theme, top bar, contents, search, "On this page", the chats on the home page, icons, copy buttons, colors in code.
+// AI Wiki: theme, top bar, contents, search, "On this page", the chats on the home page, icons, copy buttons, colors in code, the question about cookies.
 // Loaded in <head>: the theme is set before the first paint, the rest waits for the document.
 (() => {
     const root = document.documentElement;
@@ -15,6 +15,16 @@
             searchStart: 'Type a word, for example MCP. Arrow keys move through the list, Enter opens a page.',
             basic: 'Basic', intermediate: 'Intermediate', advanced: 'Advanced', all: 'All', showLevel: 'Show the pages of one level', searching: 'Searching the text of the pages…',
             nothing: (q) => `Nothing found for “${q}”. Try one word, or a more general term.`, broken: 'The search index did not load. Reload the page to try again.',
+            cookies: 'Cookies', accept: 'Accept', decline: 'Decline', details: 'Details', googleUse: 'How Google uses this data',
+            mayCount: 'May this wiki count your visit? Google Analytics would set cookies and tell Google which pages you open here. No ads.',
+            aboutCookies: ([reader, visit]) => [
+                ['Purpose', 'To see which pages are read and where readers come from.'],
+                ['Cookies', `${reader} tells one reader from another, ${visit} keeps track of a visit. Each lasts up to two years.`],
+                ['Sent to Google', 'The pages you open, how far you scroll, the links you follow, the site you came from, your browser, device and approximate location.'],
+                ['Kept', 'Google deletes the data about a single reader after 14 months at the latest.'],
+                ['Your choice', 'This browser remembers it for up to two years. To change it, press Cookies at the bottom of any page. Decline also deletes the cookies named here.'],
+                ['Your data', 'Dykyi Roman, the author of this wiki, sees it in Google Analytics. To ask about it or have it deleted, use the Email link at the bottom of the page. You can also complain to a data protection authority.'],
+            ],
         },
     };
     const LANGUAGES = { en: 'English', ru: 'Русский' }; // the switch in the top bar, in this order
@@ -407,6 +417,57 @@
         }
         dated.forEach((node) => node.replaceWith(...node.data.split(/(\d{4}-\d\d-\d\d)/)
             .map((part, i) => (i % 2 ? el('span', { className: 'whole', textContent: part }) : part))));
+
+        /* ---------- cookies: a visit is counted only after a yes ---------- */
+        const counter = window.wikiCounter; // from analytics.js; without it there is nothing to ask
+        if (counter) {
+            const recall = () => {
+                const [word, day] = (saved('wiki-cookies') || '').split(' ');
+                return Date.now() - day < 730 * 864e5 ? word : ''; // two years later the question comes back
+            };
+            let choice = recall();
+            const apply = () => {
+                choice === 'yes' ? counter.start() : counter.stop();
+                yes.setAttribute('aria-pressed', choice === 'yes');
+                no.setAttribute('aria-pressed', choice === 'no');
+            };
+            const show = (open) => { card.hidden = !open; again.setAttribute('aria-expanded', open); };
+            const choose = (answer) => () => {
+                const reopened = Boolean(choice);
+                choice = answer;
+                save('wiki-cookies', `${choice} ${Date.now()}`);
+                apply();
+                show(false);
+                if (reopened) again.focus();
+            };
+            const no = el('button', { type: 'button', textContent: t.decline, onclick: choose('no') });
+            const yes = el('button', { type: 'button', textContent: t.accept, onclick: choose('yes') });
+            const more = el('details', {}, el('summary', { textContent: t.details }),
+                el('dl', {}, ...t.aboutCookies(counter.cookies).flatMap(([name, text]) => [el('dt', { textContent: name }), el('dd', { textContent: text })])),
+                el('a', { href: 'https://policies.google.com/technologies/partner-sites', target: '_blank', rel: 'noopener', textContent: t.googleUse }));
+            const card = el('section', { className: 'consent', 'aria-label': t.cookies }, el('div', {}, el('p', { textContent: t.mayCount }), more), no, yes);
+            const again = el('button', { type: 'button', textContent: t.cookies, onclick: () => {
+                if (choice && !card.hidden) return show(false);
+                show(true);
+                more.open = true;
+                (choice === 'yes' ? yes : no).focus();
+                scrollTo(0, root.scrollHeight); // the bar stands under the footer, not over it
+            } });
+            document.querySelector('.foot p').append(again);
+            document.body.append(card);
+            others.push(card);
+            show(!choice);
+            if (choice) apply();
+            const follow = () => { // an answer given in another tab, or on a later page before the Back button, counts here too
+                const now = recall();
+                if (!now || now === choice) return;
+                choice = now;
+                apply();
+                show(false);
+            };
+            addEventListener('storage', follow);
+            addEventListener('pageshow', follow);
+        }
 
         document.querySelectorAll('.current-year').forEach((n) => { n.textContent = new Date().getFullYear(); });
     });
