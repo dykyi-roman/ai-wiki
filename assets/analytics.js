@@ -1,6 +1,6 @@
 // Google Analytics (gtag.js). Nothing loads and no cookie is set until the reader agrees: wiki.js asks, then calls start() or stop().
 window.wikiCounter = (() => {
-    const id = 'G-Z784DG1ZCC';
+    const id = 'G-7QW9Z8F442';
     const off = `ga-disable-${id}`; // Google's own switch: while it is true, the tag sends nothing and sets no cookie
     return {
         cookies: ['_ga', `_ga_${id.slice(2)}`],
