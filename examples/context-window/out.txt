@@ -1,0 +1,14 @@
+Before: 9296 of 8000 tokens
+  tool definitions       702    8.8%
+  instructions           600    7.5%
+  return policy         1504   18.8%
+  conversation           912   11.4%
+  tool results          4578   57.2%
+  room for the answer   1000   12.5%
+After: 5531 of 8000 tokens
+  tool definitions       702    8.8%
+  instructions           600    7.5%
+  return policy         1504   18.8%
+  conversation           912   11.4%
+  tool results           813   10.2%
+  room for the answer   1000   12.5%

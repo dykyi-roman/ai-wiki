@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP, A2A and ACP compared - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="MCP connects an AI application to tools, A2A an agent to another agent, ACP an editor to a coding agent. How to choose, and which ACP an article means.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="MCP, A2A and ACP compared - AI Wiki">
+    <meta property="og:description" content="MCP connects an AI application to tools, A2A an agent to another agent, ACP an editor to a coding agent. How to choose, and which ACP an article means.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/mcp-a2a-acp">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/mcp-a2a-acp">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#protocols">Protocols</a><span aria-current="page">MCP, A2A and ACP compared</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>MCP, A2A and ACP compared</h1>
+        <p class="lead">The three protocols join different pairs of programs. Model Context Protocol (MCP) connects an AI application to tools and data,<a class="cite" href="#s1" data-f="F1">1</a> Agent2Agent (A2A) connects one <span data-wiki="what-is-an-agent.html">agent</span> to another,<a class="cite" href="#s2" data-f="F16">2</a> and Agent Client Protocol (ACP) connects a code editor to a coding agent.<a class="cite" href="#s3" data-f="F30">3</a> Two questions pick the protocol: is the other side a tool or an agent, and if it is an agent, do you drive it turn by turn or hand the task over?<a class="cite" href="#s4" data-f="F68">4</a> Some pairs need none of the three.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">8 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Pick MCP, A2A, ACP or none of them for two parts of your system</li>
+                <li>Read the request that each protocol sends about the same order</li>
+                <li>Tell which of the five ACPs an article means</li>
+            </ul>
+        </aside>
+
+        <section id="short-answer">
+            <h2>Which two parts does each one connect?</h2>
+            <p>In a small online shop, a developer works in an editor with a coding agent. An AI support agent answers customers about their orders. Both agents look orders up in the order service. The shipping partner runs its own agent for parcels.</p>
+
+            <figure class="diagram">
+                <svg viewBox="0 0 720 276" role="img" aria-labelledby="d1t">
+                    <title id="d1t">An editor talks to a coding agent over ACP. The coding agent and the support agent of the shop each talk to the order service over MCP. The support agent talks to the shipping agent of the partner over A2A.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box soft" x="8" y="8" width="449" height="112" rx="12"/>
+                    <text class="d-text small" x="22" y="31">Developer's machine</text>
+                    <rect class="d-box soft" x="8" y="152" width="194" height="112" rx="12"/>
+                    <text class="d-text small" x="22" y="175">Shipping partner</text>
+                    <rect class="d-box soft" x="263" y="152" width="449" height="112" rx="12"/>
+                    <text class="d-text small" x="277" y="175">Shop</text>
+
+                    <rect class="d-box" x="20" y="42" width="170" height="64" rx="10"/>
+                    <text class="d-text strong" x="105" y="69" text-anchor="middle">Editor</text>
+                    <text class="d-text small" x="105" y="92" text-anchor="middle">ACP client</text>
+                    <rect class="d-box" x="275" y="42" width="170" height="64" rx="10"/>
+                    <text class="d-text strong" x="360" y="69" text-anchor="middle">Coding agent</text>
+                    <text class="d-text small" x="360" y="92" text-anchor="middle">MCP client</text>
+                    <rect class="d-box" x="20" y="186" width="170" height="64" rx="10"/>
+                    <text class="d-text strong" x="105" y="213" text-anchor="middle">Shipping agent</text>
+                    <text class="d-text small" x="105" y="236" text-anchor="middle">A2A server</text>
+                    <rect class="d-box" x="275" y="186" width="170" height="64" rx="10"/>
+                    <text class="d-text strong" x="360" y="213" text-anchor="middle">Support agent</text>
+                    <text class="d-text small" x="360" y="236" text-anchor="middle">MCP, A2A client</text>
+                    <rect class="d-box" x="530" y="186" width="170" height="64" rx="10"/>
+                    <text class="d-text strong" x="615" y="213" text-anchor="middle">Order service</text>
+                    <text class="d-text small" x="615" y="236" text-anchor="middle">MCP server</text>
+
+                    <line class="d-line hot" x1="191" y1="74" x2="273" y2="74" marker-end="url(#arrow)"/>
+                    <text class="d-text strong" x="232" y="64" text-anchor="middle">ACP</text>
+                    <path class="d-line hot" d="M446 74 H615 V184" marker-end="url(#arrow)"/>
+                    <text class="d-text strong" x="536" y="64" text-anchor="middle">MCP</text>
+                    <line class="d-line hot" x1="446" y1="218" x2="528" y2="218" marker-end="url(#arrow)"/>
+                    <text class="d-text strong" x="487" y="208" text-anchor="middle">MCP</text>
+                    <line class="d-line hot" x1="274" y1="218" x2="192" y2="218" marker-end="url(#arrow)"/>
+                    <text class="d-text strong" x="233" y="208" text-anchor="middle">A2A</text>
+                </svg>
+                <figcaption>Each arrow starts at the side that asks; one agent can speak two protocols.</figcaption>
+            </figure>
+
+            <aside class="note"><p>At least four other protocols are also called ACP; <a href="#confusions">the table below</a> tells them apart.<a class="cite" href="#s4" data-f="F48">4</a><a class="cite" href="#s5" data-f="F55">5</a><a class="cite" href="#s6" data-f="F60">6</a><a class="cite" href="#s7" data-f="F61">7</a></p></aside>
+        </section>
+
+        <section id="side-by-side">
+            <h2>How do they differ?</h2>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Question</th><th scope="col">MCP</th><th scope="col">A2A</th><th scope="col">ACP</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Who is on each side?</th><td>A client inside an AI application, and one server with tools or data<a class="cite" href="#s1" data-f="F1">1</a><a class="cite" href="#s8" data-f="F2">8</a></td><td>An application or agent, and a remote agent<a class="cite" href="#s2" data-f="F15 F16">2</a></td><td>An editor or another client, and a coding agent<a class="cite" href="#s3" data-f="F30">3</a><a class="cite" href="#s4" data-f="F32">4</a></td></tr>
+                    <tr><th scope="row">How does one side learn what the other can do?</th><td><code>tools/list</code> returns the tools; <code>server/discover</code> returns versions and capabilities, the features it supports<a class="cite" href="#s9" data-f="F10">9</a><a class="cite" href="#s10" data-f="F11">10</a></td><td>The Agent Card, a JSON document with skills and endpoint, for example at <code>/.well-known/agent-card.json</code><a class="cite" href="#s2" data-f="F24 F25">2</a></td><td>Both sides state their capabilities in <code>initialize</code><a class="cite" href="#s11" data-f="F40">11</a></td></tr>
+                    <tr><th scope="row">What travels on the wire?</th><td>JSON-RPC 2.0, a small format for remote calls,<a class="cite" href="#s12" data-f="F64">12</a> over HTTP or stdio, the standard input and output of a local process<a class="cite" href="#s1" data-f="F7">1</a><a class="cite" href="#s13" data-f="F8">13</a><a class="cite" href="#s14" data-f="F14">14</a></td><td>JSON-RPC, gRPC or HTTP with JSON<a class="cite" href="#s2" data-f="F21">2</a></td><td>JSON-RPC 2.0 over stdio;<a class="cite" href="#s15" data-f="F39">15</a><a class="cite" href="#s16" data-f="F38">16</a> a remote transport is still a proposal<a class="cite" href="#s16" data-f="F38">16</a></td></tr>
+                    <tr><th scope="row">Who holds the state of long work?</th><td>The server, if it needs any: it returns an identifier, which the client passes back as a tool argument,<a class="cite" href="#s17" data-f="F97">17</a> or, with the optional Tasks extension, keeps a task that the client polls<a class="cite" href="#s18" data-f="F13">18</a></td><td>The remote agent, in a task with a status and results<a class="cite" href="#s2" data-f="F26">2</a></td><td>The coding agent, in a session with its history<a class="cite" href="#s19" data-f="F41">19</a></td></tr>
+                    <tr><th scope="row">How does the caller prove who it is?</th><td>Optional; OAuth 2.1 over HTTP, credentials from the environment over stdio<a class="cite" href="#s14" data-f="F14">14</a></td><td>With every request, by a scheme named in the Agent Card<a class="cite" href="#s2" data-f="F28">2</a></td><td>The agent offers methods such as a terminal login, and the client runs one<a class="cite" href="#s20" data-f="F44">20</a></td></tr>
+                    <tr><th scope="row">Which version is current?</th><td>2026-07-28<a class="cite" href="#s21" data-f="F3">21</a></td><td>1.0<a class="cite" href="#s22" data-f="F17">22</a></td><td>1; version 2 in preview since November 20, 2026<a class="cite" href="#s23" data-f="F34">23</a><a class="cite" href="#s24" data-f="F35">24</a></td></tr>
+                    <tr><th scope="row">Who decides about changes?</th><td>Lead maintainers have the final decision<a class="cite" href="#s25" data-f="F4">25</a></td><td>A committee of nine companies<a class="cite" href="#s26" data-f="F19">26</a></td><td>Zed and JetBrains, as an interim model<a class="cite" href="#s27" data-f="F36">27</a></td></tr>
+                    <tr><th scope="row">Is there an official PHP SDK?</th><td>Yes,<a class="cite" href="#s28" data-f="F74">28</a> experimental until its first major release<a class="cite" href="#s29" data-f="F102">29</a></td><td>No;<a class="cite" href="#s30" data-f="F76">30</a> community packages such as <code>neuron-core/a2a</code><a class="cite" href="#s31" data-f="F77">31</a></td><td>No;<a class="cite" href="#s23" data-f="F78">23</a> a community preview for Windows, <code>particle-academy/prism-acp</code><a class="cite" href="#s32" data-f="F79">32</a></td></tr>
+                    <tr><th scope="row">Which products have it?</th><td>OpenAI's API;<a class="cite" href="#s33" data-f="F80">33</a> Anthropic's API in beta, only for tool calls to public HTTP servers<a class="cite" href="#s34" data-f="F81">34</a></td><td>Microsoft Foundry Agent Service,<a class="cite" href="#s35" data-f="F84">35</a> Amazon Bedrock AgentCore Runtime<a class="cite" href="#s36" data-f="F85">36</a></td><td>Editors: Zed, JetBrains IDEs.<a class="cite" href="#s37" data-f="F87">37</a> Agents: GitHub Copilot CLI (preview) and Grok Build (<code>grok agent stdio</code>) directly;<a class="cite" href="#s38" data-f="F86 F101 F109">38</a> Claude Agent SDK and Codex CLI through adapters<a class="cite" href="#s38" data-f="F100">38</a></td></tr>
+                </tbody>
+            </table></div>
+            <aside class="key-idea"><p class="label">Key idea</p><p>All three can use JSON-RPC. The unit of work tells them apart: a tool call in MCP, a task in A2A,<a class="cite" href="#s2" data-f="F26">2</a> and in ACP version 1 a turn, which is one prompt and the work that follows.<a class="cite" href="#s15" data-f="F43">15</a></p></aside>
+        </section>
+
+        <section id="choose">
+            <h2>Which one belongs between your two parts?</h2>
+            <ol class="flow">
+                <li data-icon="brain"><strong>Does a model take part?</strong><p>Two services can talk without one.</p><p class="gist">No: an HTTP API</p></li>
+                <li data-icon="wrench"><strong>Is it a tool inside your application?</strong><p>Then your own code runs it.</p><p class="gist">Yes: tool calling</p></li>
+                <li data-icon="database"><strong>Tool or agent?</strong><p>A separate server can provide tools and data.</p><p class="gist">Tools, data: MCP</p></li>
+                <li data-icon="users"><strong>Who stays involved?</strong><p>You drive the agent turn by turn, or hand the task over.</p><p class="gist">Turns: ACP. Handover: A2A</p></li>
+            </ol>
+            <ul>
+                <li><strong>Take MCP</strong> when an AI application needs tools or data that a separate server provides.<a class="cite" href="#s1" data-f="F1">1</a> The order service offers <code>get_order</code> once, and both agents call it.</li>
+                <li><strong>Take A2A</strong> when you hand a task to another agent, which handles it on its own<a class="cite" href="#s4" data-f="F68">4</a> and whose inside you may not see.<a class="cite" href="#s2" data-f="F16">2</a></li>
+                <li><strong>Take ACP</strong> when you build an editor, or another program that drives a coding agent and stays involved in each turn.<a class="cite" href="#s4" data-f="F68">4</a> That program may itself be an agent.<a class="cite" href="#s4" data-f="F32">4</a></li>
+                <li><strong>Take none</strong> when the tool lives inside your own application. With <span data-wiki="tool-calling.html">tool calling</span> the model asks, your code runs the function and returns the result.<a class="cite" href="#s39" data-f="F90">39</a><a class="cite" href="#s40" data-f="F92">40</a></li>
+            </ul>
+            <p>The line between MCP and A2A is not sharp. If the parcel question is one well-defined lookup, the partner may offer it over MCP.<a class="cite" href="#s41" data-f="F69">41</a> If its agent has to work out by itself what to do, take A2A.<a class="cite" href="#s4" data-f="F68">4</a> A long task alone does not require A2A: MCP has an optional extension for it.<a class="cite" href="#s18" data-f="F13">18</a></p>
+        </section>
+
+        <section id="together">
+            <h2>How do they work in one system?</h2>
+            <p>They are layers: an agent reached over ACP<a class="cite" href="#s4" data-f="F54">4</a> or A2A<a class="cite" href="#s41" data-f="F52">41</a> can use MCP for its own tools. The requests below leave out login headers.</p>
+
+            <h3>The developer asks the coding agent: ACP</h3>
+            <p>The editor opens a session and passes the configured MCP servers along; the agent connects to them directly.<a class="cite" href="#s4" data-f="F67">4</a> During the turn, progress arrives as <code>session/update</code> notifications, and the editor can cancel.<a class="cite" href="#s15" data-f="F43">15</a> On the wire the message below is a single line.<a class="cite" href="#s16" data-f="F124">16</a></p>
+            <figure class="code"><figcaption>editor to coding agent, over stdio</figcaption><pre><code data-shown="S33">{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "session/prompt",
+  "params": {
+    "sessionId": "sess_abc123",
+    "prompt": [
+      {"type": "text", "text": "Why did order A-1042 skip the status packed?"}
+    ]
+  }
+}</code></pre></figure>
+
+            <h3>The coding agent reads the order: MCP</h3>
+            <p>There is no handshake, so every request carries the protocol version and the client's capabilities.<a class="cite" href="#s17" data-f="F9">17</a> Over HTTP the call below needs <code>Mcp-Method</code>, <code>Mcp-Name</code> and <code>MCP-Protocol-Version</code>. A server that supports clients older than version 2025-06-18 may accept it without the last.<a class="cite" href="#s42" data-f="F96 F118">42</a></p>
+            <figure class="code"><figcaption>coding agent to order service, over HTTP</figcaption><pre><code data-shown="S17">POST /mcp HTTP/1.1
+Host: orders.shop.example
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: get_order
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "get_order",
+    "arguments": {"order_id": "A-1042"},
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "coding-agent",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}</code></pre></figure>
+
+            <h3>The support agent hands over the parcel question: A2A</h3>
+            <p>The support agent has read the order too: the status is <code>shipped</code>, and the partner knows the rest. The request, unlike the MCP call, names no function. The shipping agent answers with a message or a task.<a class="cite" href="#s2" data-f="F132">2</a> The call below waits until the task ends or needs input.<a class="cite" href="#s2" data-f="F131">2</a> With <code>params.configuration.returnImmediately</code> set to true it returns at once, and the support agent follows the task by polling, streaming or webhook calls.<a class="cite" href="#s2" data-f="F131 F23 F27">2</a></p>
+            <p>Send the <code>A2A-Version</code> header with each request: without it an agent assumes version 0.3.<a class="cite" href="#s2" data-f="F94 F95">2</a> <code>ROLE_USER</code> marks a message from the client to the server, also when the client is an agent.<a class="cite" href="#s2" data-f="F99">2</a></p>
+            <figure class="code"><figcaption>support agent to shipping agent, JSON-RPC over HTTP</figcaption><pre><code data-shown="S5">POST /rpc HTTP/1.1
+Host: agent.shipping.example
+Content-Type: application/json
+A2A-Version: 1.0
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "SendMessage",
+  "params": {
+    "message": {
+      "messageId": "msg-1042",
+      "role": "ROLE_USER",
+      "parts": [{"text": "Where is the parcel of order A-1042?"}]
+    }
+  }
+}</code></pre></figure>
+
+            <aside class="note warn"><p>ACP assumes a model you trust: the editor gives the agent access to local files.<a class="cite" href="#s43" data-f="F66">43</a> The agent may ask the user before a tool call, but need not.<a class="cite" href="#s44" data-f="F116">44</a> In MCP authorization is optional,<a class="cite" href="#s14" data-f="F14">14</a> so protecting the order service is your decision. The shop also has to check on whose behalf the support agent acts (<span data-wiki="agent-identity.html">agent identity</span>) and whether this customer may see <code>A-1042</code>.</p></aside>
+        </section>
+
+        <section id="confusions">
+            <h2>What gets mixed up?</h2>
+            <h3>Which ACP does the article mean?</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Full name</th><th scope="col">Words that give it away</th><th scope="col">What it is</th><th scope="col">State</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Agent Client Protocol</th><td>Zed, JetBrains, editor, coding agent</td><td>Sessions between an editor and a coding agent<a class="cite" href="#s3" data-f="F30">3</a></td><td>In use, version 1<a class="cite" href="#s23" data-f="F34">23</a></td></tr>
+                    <tr><th scope="row">Agent Communication Protocol</th><td>IBM, BeeAI, agent-to-agent messages<a class="cite" href="#s4" data-f="F48">4</a></td><td>REST API for running agents<a class="cite" href="#s45" data-f="F49">45</a></td><td>Merged into A2A in August 2025,<a class="cite" href="#s46" data-f="F46">46</a> repository archived<a class="cite" href="#s47" data-f="F47">47</a></td></tr>
+                    <tr><th scope="row">Agentic Commerce Protocol</th><td>OpenAI, Stripe, checkout</td><td>Purchases through a buyer's agent<a class="cite" href="#s5" data-f="F55">5</a></td><td>Beta<a class="cite" href="#s5" data-f="F55">5</a></td></tr>
+                    <tr><th scope="row">Agent Connect Protocol</th><td>AGNTCY</td><td>Interface to call and configure remote agents<a class="cite" href="#s48" data-f="F103">48</a></td><td>Repository archived<a class="cite" href="#s6" data-f="F60">6</a></td></tr>
+                    <tr><th scope="row">Agent Commerce Protocol</th><td>Virtuals, on-chain, escrow</td><td>Commerce between agents on a blockchain<a class="cite" href="#s7" data-f="F61">7</a></td><td>In use, according to Virtuals<a class="cite" href="#s49" data-f="F104">49</a></td></tr>
+                </tbody>
+            </table></div>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Relying on a comparison of MCP, A2A and IBM's ACP. It is out of date: the third has merged into the second.<a class="cite" href="#s46" data-f="F46">46</a></p></aside>
+
+            <h3>Is OpenAPI an alternative to MCP?</h3>
+            <p>No. OpenAPI describes an HTTP API;<a class="cite" href="#s50" data-f="F71">50</a> MCP is the conversation between an AI application and a server. The tool FastMCP generates an MCP server from an OpenAPI file, by default with one tool per endpoint.<a class="cite" href="#s51" data-f="F72">51</a> Its makers say, without a measurement, that models do significantly better when the tools are selected and designed with care.<a class="cite" href="#s51" data-f="F73">51</a></p>
+
+            <h3>Is MCP a protocol with sessions?</h3>
+            <p>Not since version 2026-07-28, which removed protocol-level sessions and the <code>initialize</code> handshake.<a class="cite" href="#s17" data-f="F98 F9">17</a> ACP has a method of that name,<a class="cite" href="#s11" data-f="F40">11</a><a class="cite" href="#s24" data-f="F133">24</a> so <code>initialize</code> in a log may belong to ACP or to an MCP connection in an older version, which new servers may still support.<a class="cite" href="#s21" data-f="F120 F122">21</a></p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The partner's agent answers parcel questions with one well-defined lookup. Is A2A required?</summary><p>No, the partner may offer that lookup over MCP.<a class="cite" href="#s41" data-f="F69">41</a> A2A fits when that agent has to work out by itself what to do.<a class="cite" href="#s4" data-f="F68">4</a></p></details>
+            <details class="question"><summary>A log shows the method <code>initialize</code>. Which of the three protocols can it come from?</summary><p>ACP,<a class="cite" href="#s11" data-f="F40">11</a><a class="cite" href="#s24" data-f="F133">24</a> or an MCP connection in a version older than 2026-07-28, which removed that handshake.<a class="cite" href="#s17" data-f="F98 F9">17</a> The server itself may be new and still support old clients.<a class="cite" href="#s21" data-f="F120 F122">21</a></p></details>
+            <details class="question"><summary>Two services of the shop exchange orders and no model takes part. Which of the three do you take?</summary><p>None of them. An ordinary HTTP API will do.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><span data-wiki="mcp.html">Model Context Protocol (MCP)</span>: a working server in PHP</li>
+                <li><span data-wiki="a2a.html">Agent2Agent protocol (A2A)</span>: the Agent Card and the life of a task</li>
+                <li><span data-wiki="acp.html">Agent Client Protocol (ACP)</span>: a session in detail</li>
+                <li><span data-wiki="tool-calling.html">Tool calling</span>: for tools inside your application</li>
+                <li><span data-wiki="multi-agent-systems.html">Multi-agent systems</span>: when a second agent pays off</li>
+                <li><span data-wiki="agent-identity.html">Agent identity and authorization</span>: on whose behalf an agent acts</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S2"><a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener">Specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S5"><a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">Agent2Agent (A2A) Protocol Specification</a>. A2A Protocol. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S25"><a href="https://agentclientprotocol.com/get-started/introduction" target="_blank" rel="noopener">Introduction</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S27"><a href="https://agentclientprotocol.com/get-started/related-protocols" target="_blank" rel="noopener">ACP and other protocols</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S13"><a href="https://github.com/agentic-commerce-protocol/agentic-commerce-protocol" target="_blank" rel="noopener">Agentic Commerce Protocol, README</a>. Agentic Commerce Protocol. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S14"><a href="https://github.com/agntcy/acp-spec" target="_blank" rel="noopener">Repository agntcy/acp-spec</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S90"><a href="https://whitepaper.virtuals.io/about-virtuals/commerce-layer" target="_blank" rel="noopener">Commerce layer</a>. Virtuals Protocol. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S4"><a href="https://modelcontextprotocol.io/specification/2026-07-28/architecture" target="_blank" rel="noopener">Architecture, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S19"><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/discover" target="_blank" rel="noopener">Discovery, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S20"><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener">Tools, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S30"><a href="https://agentclientprotocol.com/protocol/v1/initialization" target="_blank" rel="noopener">Protocol v1: initialization</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S52"><a href="https://www.jsonrpc.org/specification" target="_blank" rel="noopener">JSON-RPC 2.0 Specification</a>. JSON-RPC. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S16"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio" target="_blank" rel="noopener">stdio transport, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S18"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener">Authorization, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S28"><a href="https://agentclientprotocol.com/protocol/v1/overview" target="_blank" rel="noopener">Protocol v1: overview</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S29"><a href="https://agentclientprotocol.com/protocol/v1/transports" target="_blank" rel="noopener">Protocol v1: transports</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S3"><a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" target="_blank" rel="noopener">Key changes, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S21"><a href="https://modelcontextprotocol.io/extensions/tasks/overview" target="_blank" rel="noopener">Tasks extension</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S32"><a href="https://agentclientprotocol.com/protocol/v1/session-setup" target="_blank" rel="noopener">Protocol v1: session setup</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S31"><a href="https://agentclientprotocol.com/protocol/v1/authentication" target="_blank" rel="noopener">Protocol v1: authentication</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S15"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning" target="_blank" rel="noopener">Versioning and compatibility, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S42"><a href="https://github.com/a2aproject/A2A/releases" target="_blank" rel="noopener">Releases of a2aproject/A2A</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S40"><a href="https://github.com/agentclientprotocol/agent-client-protocol" target="_blank" rel="noopener">Agent Client Protocol, README</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S38"><a href="https://agentclientprotocol.com/announcements/acp-v2-preview" target="_blank" rel="noopener">ACP v2 is available in Preview</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S23"><a href="https://modelcontextprotocol.io/community/governance" target="_blank" rel="noopener">Governance and stewardship</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S81"><a href="https://github.com/a2aproject/A2A/blob/HEAD/GOVERNANCE.md" target="_blank" rel="noopener">Repository a2aproject/A2A, file GOVERNANCE.md</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S34"><a href="https://agentclientprotocol.com/community/governance" target="_blank" rel="noopener">Governance</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S22"><a href="https://modelcontextprotocol.io/docs/2026-07-28/sdk" target="_blank" rel="noopener">SDKs</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S57"><a href="https://github.com/modelcontextprotocol/php-sdk" target="_blank" rel="noopener">MCP PHP SDK, README</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S43"><a href="https://a2a-protocol.org/latest/sdk/" target="_blank" rel="noopener">SDKs</a>. A2A Protocol. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S67"><a href="https://packagist.org/packages/neuron-core/a2a" target="_blank" rel="noopener">Package neuron-core/a2a</a>. Packagist. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S75"><a href="https://packagist.org/packages/particle-academy/prism-acp" target="_blank" rel="noopener">Package particle-academy/prism-acp</a>. Packagist. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S58"><a href="https://developers.openai.com/api/docs/guides/tools-connectors-mcp" target="_blank" rel="noopener">MCP servers</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s34" data-s="S59"><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">MCP connector</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s35" data-s="S65"><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent" target="_blank" rel="noopener">Connect to an A2A agent endpoint from Foundry Agent Service</a>. Microsoft. Read Dec 28, 2026.</li>
+                <li id="s36" data-s="S66"><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a.html" target="_blank" rel="noopener">Deploy A2A servers in AgentCore Runtime</a>. Amazon Web Services. Read Dec 28, 2026.</li>
+                <li id="s37" data-s="S36"><a href="https://agentclientprotocol.com/get-started/clients" target="_blank" rel="noopener">Clients</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s38" data-s="S35"><a href="https://agentclientprotocol.com/get-started/agents" target="_blank" rel="noopener">Agents</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s39" data-s="S84"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works" target="_blank" rel="noopener">How tool use works</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s40" data-s="S83"><a href="https://developers.openai.com/api/docs/guides/function-calling" target="_blank" rel="noopener">Function calling</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s41" data-s="S6"><a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/" target="_blank" rel="noopener">A2A and MCP</a>. A2A Protocol. Read Dec 28, 2026.</li>
+                <li id="s42" data-s="S17"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http" target="_blank" rel="noopener">Streamable HTTP transport, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s43" data-s="S26"><a href="https://agentclientprotocol.com/get-started/architecture" target="_blank" rel="noopener">Architecture</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s44" data-s="S100"><a href="https://agentclientprotocol.com/protocol/v1/tool-calls" target="_blank" rel="noopener">Protocol v1: tool calls</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s45" data-s="S80"><a href="https://github.com/i-am-bee/acp/blob/HEAD/docs/spec/openapi.yaml" target="_blank" rel="noopener">Repository i-am-bee/acp, file docs/spec/openapi.yaml</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s46" data-s="S48"><a href="https://lfaidata.foundation/communityblog/2025/08/29/acp-joins-forces-with-a2a-under-the-linux-foundations-lf-ai-data/" target="_blank" rel="noopener">ACP Joins Forces with A2A</a>. LF AI &amp; Data Foundation. Read Dec 28, 2026.</li>
+                <li id="s47" data-s="S12"><a href="https://github.com/i-am-bee/acp" target="_blank" rel="noopener">Repository i-am-bee/acp</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s48" data-s="S55"><a href="https://github.com/agntcy/acp-spec" target="_blank" rel="noopener">Agent Connect Protocol Specification, README</a>. AGNTCY. Read Dec 28, 2026.</li>
+                <li id="s49" data-s="S95"><a href="https://os.virtuals.io/acp/overview" target="_blank" rel="noopener">What is ACP?</a>. Virtuals Protocol. Read Dec 28, 2026.</li>
+                <li id="s50" data-s="S51"><a href="https://spec.openapis.org/oas/latest.html" target="_blank" rel="noopener">OpenAPI Specification v3.2.1</a>. OpenAPI Initiative. Read Dec 28, 2026.</li>
+                <li id="s51" data-s="S70"><a href="https://gofastmcp.com/docs/integrations/openapi" target="_blank" rel="noopener">OpenAPI and FastMCP</a>. FastMCP. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>
