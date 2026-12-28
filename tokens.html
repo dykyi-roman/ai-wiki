@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tokens - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="What a token is, how to count tokens for GPT, Claude and Gemini before you send them, and why the same text costs more in some languages.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Tokens - AI Wiki">
+    <meta property="og:description" content="What a token is, how to count tokens for GPT, Claude and Gemini before you send them, and why the same text costs more in some languages.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/tokens">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/tokens">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#models">Models</a><span aria-current="page">Tokens</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>Tokens</h1>
+        <p class="lead">A token is a short piece of text, a word or a part of one,<a class="cite" href="#s1" data-f="F1 F2">1</a> and a <a href="ai-ml-llm.html">language model</a> reads a text as the numbers of its tokens.<a class="cite" href="#s2" data-f="F4">2</a> Requests are priced by the token,<a class="cite" href="#s3" data-f="F65">3</a> and the same message has a different number of them in another language or for another model. The number of characters gives only a rough guess, so count with the call or library made for your model.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">9 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Find the right count for GPT, Claude, Gemini or a model you host</li>
+                <li>Judge how far a guess from the number of characters can be off</li>
+                <li>Calculate what a question and its answer cost</li>
+                <li>Send the same data in fewer tokens</li>
+            </ul>
+        </aside>
+
+        <section id="how-it-works">
+            <h2>How text becomes tokens</h2>
+            <p>Before a model <a href="how-llms-work.html">produces an answer</a>, a program called a tokenizer cuts the text into tokens and replaces each one with its number in a fixed list, the vocabulary.<a class="cite" href="#s2" data-f="F4">2</a><a class="cite" href="#s4" data-f="F11">4</a> Here is one question to a shop, cut by the tokenizers of two models:</p>
+
+            <figure class="diagram">
+                <svg viewBox="0 0 720 212" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The sentence "Is my order A-1042 still unshipped?" cut by two tokenizers. For GPT-4o to GPT-5 it is 12 tokens: Is, my, order, A, hyphen, 104, 2, still, un, sh, ipped, question mark. For Qwen4 it is 14 tokens, because each digit of 1042 is a token of its own.</title>
+                    <text class="d-text" x="20" y="28">GPT-4o to GPT-5 (o200k_base): 12 tokens and their numbers</text>
+                    <rect class="d-box" x="20" y="44" width="44" height="38" rx="6"/>
+                    <text class="d-text strong" x="42" y="69" text-anchor="middle">Is</text>
+                    <text class="d-text small" x="42" y="104" text-anchor="middle">3031</text>
+                    <rect class="d-box" x="71.5" y="44" width="44" height="38" rx="6"/>
+                    <text class="d-text strong" x="93.5" y="69" text-anchor="middle">·my</text>
+                    <text class="d-text small" x="93.5" y="104" text-anchor="middle">922</text>
+                    <rect class="d-box" x="123" y="44" width="70" height="38" rx="6"/>
+                    <text class="d-text strong" x="158" y="69" text-anchor="middle">·order</text>
+                    <text class="d-text small" x="158" y="104" text-anchor="middle">2569</text>
+                    <rect class="d-box hot" x="200.5" y="44" width="44" height="38" rx="6"/>
+                    <text class="d-text strong" x="222.5" y="69" text-anchor="middle">·A</text>
+                    <text class="d-text small" x="222.5" y="104" text-anchor="middle">355</text>
+                    <rect class="d-box hot" x="252" y="44" width="44" height="38" rx="6"/>
+                    <text class="d-text strong" x="274" y="69" text-anchor="middle">-</text>
+                    <text class="d-text small" x="274" y="104" text-anchor="middle">12</text>
+                    <rect class="d-box hot" x="303.5" y="44" width="44" height="38" rx="6"/>
+                    <text class="d-text strong" x="325.5" y="69" text-anchor="middle">104</text>
+                    <text class="d-text small" x="325.5" y="104" text-anchor="middle">12204</text>
+                    <rect class="d-box hot" x="355" y="44" width="44" height="38" rx="6"/>
+                    <text class="d-text strong" x="377" y="69" text-anchor="middle">2</text>
+                    <text class="d-text small" x="377" y="104" text-anchor="middle">17</text>
+                    <rect class="d-box" x="406.5" y="44" width="70" height="38" rx="6"/>
+                    <text class="d-text strong" x="441.5" y="69" text-anchor="middle">·still</text>
+                    <text class="d-text small" x="441.5" y="104" text-anchor="middle">2928</text>
+                    <rect class="d-box" x="484" y="44" width="44" height="38" rx="6"/>
+                    <text class="d-text strong" x="506" y="69" text-anchor="middle">·un</text>
+                    <text class="d-text small" x="506" y="104" text-anchor="middle">537</text>
+                    <rect class="d-box" x="535.5" y="44" width="44" height="38" rx="6"/>
+                    <text class="d-text strong" x="557.5" y="69" text-anchor="middle">sh</text>
+                    <text class="d-text small" x="557.5" y="104" text-anchor="middle">1116</text>
+                    <rect class="d-box" x="587" y="44" width="61" height="38" rx="6"/>
+                    <text class="d-text strong" x="617.5" y="69" text-anchor="middle">ipped</text>
+                    <text class="d-text small" x="617.5" y="104" text-anchor="middle">8193</text>
+                    <rect class="d-box" x="655.5" y="44" width="44" height="38" rx="6"/>
+                    <text class="d-text strong" x="677.5" y="69" text-anchor="middle">?</text>
+                    <text class="d-text small" x="677.5" y="104" text-anchor="middle">30</text>
+                    <text class="d-text" x="20" y="144">Qwen4-35B-A3B, an open model: 14 tokens</text>
+                    <rect class="d-box" x="20" y="158" width="34" height="38" rx="6"/>
+                    <text class="d-text strong" x="37" y="183" text-anchor="middle">Is</text>
+                    <rect class="d-box" x="60.7" y="158" width="43" height="38" rx="6"/>
+                    <text class="d-text strong" x="82.2" y="183" text-anchor="middle">·my</text>
+                    <rect class="d-box" x="110.4" y="158" width="70" height="38" rx="6"/>
+                    <text class="d-text strong" x="145.4" y="183" text-anchor="middle">·order</text>
+                    <rect class="d-box hot" x="187.1" y="158" width="34" height="38" rx="6"/>
+                    <text class="d-text strong" x="204.1" y="183" text-anchor="middle">·A</text>
+                    <rect class="d-box hot" x="227.8" y="158" width="34" height="38" rx="6"/>
+                    <text class="d-text strong" x="244.8" y="183" text-anchor="middle">-</text>
+                    <rect class="d-box hot" x="268.5" y="158" width="34" height="38" rx="6"/>
+                    <text class="d-text strong" x="285.5" y="183" text-anchor="middle">1</text>
+                    <rect class="d-box hot" x="309.2" y="158" width="34" height="38" rx="6"/>
+                    <text class="d-text strong" x="326.2" y="183" text-anchor="middle">0</text>
+                    <rect class="d-box hot" x="349.9" y="158" width="34" height="38" rx="6"/>
+                    <text class="d-text strong" x="366.9" y="183" text-anchor="middle">4</text>
+                    <rect class="d-box hot" x="390.6" y="158" width="34" height="38" rx="6"/>
+                    <text class="d-text strong" x="407.6" y="183" text-anchor="middle">2</text>
+                    <rect class="d-box" x="431.3" y="158" width="70" height="38" rx="6"/>
+                    <text class="d-text strong" x="466.3" y="183" text-anchor="middle">·still</text>
+                    <rect class="d-box" x="508" y="158" width="43" height="38" rx="6"/>
+                    <text class="d-text strong" x="529.5" y="183" text-anchor="middle">·un</text>
+                    <rect class="d-box" x="557.7" y="158" width="34" height="38" rx="6"/>
+                    <text class="d-text strong" x="574.7" y="183" text-anchor="middle">sh</text>
+                    <rect class="d-box" x="598.4" y="158" width="61" height="38" rx="6"/>
+                    <text class="d-text strong" x="628.9" y="183" text-anchor="middle">ipped</text>
+                    <rect class="d-box" x="666.1" y="158" width="34" height="38" rx="6"/>
+                    <text class="d-text strong" x="683.1" y="183" text-anchor="middle">?</text>
+                </svg>
+                <figcaption>The order id is 4 tokens for one model and 6 for the other. A dot marks a space: it belongs to the token after it.</figcaption>
+            </figure>
+
+            <p>Common words are one token; <code>unshipped</code> takes three. o200k_base, the tokenizer of GPT-4o to GPT-5,<a class="cite" href="#s5" data-f="F41">5</a> cuts digits into groups of at most three;<a class="cite" href="#s6" data-f="F15">6</a> Qwen4 keeps every digit alone.</p>
+
+            <h3>Where the vocabulary comes from</h3>
+            <p>A list of whole words fails on a new word; a list of word parts can build any word.<a class="cite" href="#s7" data-f="F5">7</a> A common way to find the parts is byte pair encoding (BPE). It runs over a training text: cut every word into letters, count the pairs of neighboring parts, join the most frequent pair, repeat.<a class="cite" href="#s7" data-f="F12">7</a> Here the training text is <code>pack</code>, <code>packed</code> and <code>paid</code>, two times each, and <code>tracked</code>, once:</p>
+            <figure class="code"><figcaption>Output of merge.py</figcaption><pre><code data-run="examples/tokens/merge.txt">start: p|a|c|k, p|a|c|k|e|d, p|a|i|d, t|r|a|c|k|e|d
+1: p + a, seen 6 times: pa|c|k, pa|c|k|e|d, pa|i|d, t|r|a|c|k|e|d
+2: c + k, seen 5 times: pa|ck, pa|ck|e|d, pa|i|d, t|r|a|ck|e|d
+3: pa + ck, seen 4 times: pack, pack|e|d, pa|i|d, t|r|a|ck|e|d
+4: e + d, seen 3 times: pack, pack|ed, pa|i|d, t|r|a|ck|ed
+a new word: u|n|pack|ed</code></pre></figure>
+            <p>The new word is <code>unpacked</code>: it is cut into letters, then the learned pairs are joined.<a class="cite" href="#s7" data-f="F14">7</a> Real vocabularies take many more steps:<a class="cite" href="#s7" data-f="F13">7</a> o200k_base has 199,998 tokens for text,<a class="cite" href="#s8" data-f="F6">8</a> and Qwen4-35B-A3B declares 248,320 entries.<a class="cite" href="#s9" data-f="F10">9</a></p>
+
+            <aside class="key-idea"><p class="label">Key idea</p><p>A token count belongs to the model it was made for: with another model, count again.</p></aside>
+        </section>
+
+        <section id="languages">
+            <h2>The same message in other languages</h2>
+            <p>Here is the size of one customer message in six languages. It begins with "Hello, I paid for order A-1042 a week ago". <code>guess</code> is the number of characters divided by four, <code>x1.44</code> means 1.44 times the English count:</p>
+            <figure class="code"><figcaption>Output of count.py</figcaption><pre><code data-run="examples/tokens/out.txt">One message   guess   o200k_base     Qwen4
+  English        54      55  x1.00      57  x1.00
+  German         70      62  x1.13      64  x1.12
+  Russian        57      59  x1.07      59  x1.04
+  Ukrainian      57      79  x1.44      83  x1.46
+  Hindi          58      77  x1.40      99  x1.74
+  Japanese       29      75  x1.36      61  x1.07
+
+The word "page"   o200k_base
+  English                  1   page
+  Russian                  1   странице
+  Ukrainian                3   стор|ін|ці</code></pre></figure>
+            <p>With these two tokenizers the guess fits English and fails for Japanese: 29 instead of 75 or 61. For current Claude models it is too low in English as well: a token there is about 2.5 characters.<a class="cite" href="#s10" data-f="F23">10</a> One short message, translated once, shows a direction and is no benchmark.</p>
+            <p>Most other languages need more tokens because English dominates the texts that vocabularies are learned from: their words are cut into more pieces.<a class="cite" href="#s11" data-f="F92">11</a> How many depends on the language: the word for "page" is one token in the Russian message and three in the Ukrainian one.</p>
+            <p>A newer tokenizer can narrow the gap, but the gap is still there:</p>
+            <ul>
+                <li>2024: o200k_base, new with GPT-4o, shortened OpenAI's example sentence in Hindi from 90 tokens to 31<a class="cite" href="#s12" data-f="F31">12</a> and the English one from 27 to 24.<a class="cite" href="#s12" data-f="F30">12</a></li>
+                <li>September 2026: an unreviewed study measured translated news. The median of 124 translations needed 1.69 to 2.15 times the English count, depending on the tokenizer;<a class="cite" href="#s11" data-f="F34">11</a> Hindi needed 1.61 times with o200k_base and 4.56 times with Qwen3.<a class="cite" href="#s11" data-f="F33">11</a> The author also builds a competing tokenizer.<a class="cite" href="#s11" data-f="F32">11</a></li>
+            </ul>
+            <p>For several languages, count your own texts in each and plan with the most expensive one.</p>
+        </section>
+
+        <section id="in-practice">
+            <h2>Count first, then calculate</h2>
+            <h3>The right count for your model</h3>
+            <p>Each provider has a call that only counts a request, and reports the tokens used with every answer. The output includes thinking, also called reasoning: text that a model writes for itself first.</p>
+            <div class="table"><table>
+                <thead><tr><th>API</th><th>Before sending</th><th>Input used</th><th>Output used</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">OpenAI Responses</th><td><code>POST /v1/responses/input_tokens</code>; exact<a class="cite" href="#s13" data-f="F52">13</a> and free<a class="cite" href="#s14" data-f="F53">14</a></td><td><code>input_tokens</code><a class="cite" href="#s15" data-f="F58">15</a></td><td><code>output_tokens</code><a class="cite" href="#s15" data-f="F58">15</a></td></tr>
+                    <tr><th scope="row">Claude Messages</th><td><code>POST /v1/messages/count_tokens</code>; an estimate,<a class="cite" href="#s16" data-f="F54">16</a> free<a class="cite" href="#s16" data-f="F55">16</a></td><td><code>input_tokens</code> + two cache fields<a class="cite" href="#s17" data-f="F60">17</a></td><td><code>output_tokens</code><a class="cite" href="#s17" data-f="F61">17</a></td></tr>
+                    <tr><th scope="row">Gemini <code>generateContent</code></th><td><code>count_tokens</code>, in REST <code>countTokens</code>;<a class="cite" href="#s18" data-f="F57">18</a> Google's page does not say how exact</td><td><code>promptTokenCount</code><a class="cite" href="#s19" data-f="F62">19</a></td><td><code>candidatesTokenCount</code> + <code>thoughtsTokenCount</code><a class="cite" href="#s19" data-f="F63">19</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>The cache fields of Claude, <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code>, count input that is stored for later requests at a higher price, or read back at a lower one (<span data-wiki="caching.html">prompt caching</span>).<a class="cite" href="#s20" data-f="F66">20</a> Another Google API for Gemini, the Interactions API, has different names, for example <code>total_input_tokens</code>.<a class="cite" href="#s18" data-f="F64">18</a></p>
+            <p>A library counts plain text without a call, but misses what the request adds, for example the role of each message.<a class="cite" href="#s13" data-f="F52">13</a></p>
+            <ul>
+                <li>OpenAI: tiktoken knows the models up to the GPT-5 series, none of GPT-6.<a class="cite" href="#s5" data-f="F41">5</a></li>
+                <li>Gemini: the tokenizer in Google's Python SDK is experimental, for text only,<a class="cite" href="#s21" data-f="F49">21</a> and ends at Gemini 3.5.<a class="cite" href="#s22" data-f="F48">22</a></li>
+                <li>Claude: the current tokenizer is not public, says the study above.<a class="cite" href="#s11" data-f="F47">11</a> Use the call.</li>
+                <li>A model you host: the tokenizer is a file in its repository, as for Qwen4-35B-A3B;<a class="cite" href="#s9" data-f="F50">9</a> the Python library <code>tokenizers</code> of Hugging Face reads it.</li>
+            </ul>
+            <p>This script counts with the packages <code>tiktoken</code> 0.14.0 and <code>tokenizers</code> 1.0.1:</p>
+            <figure class="code"><figcaption>count.py, the part that counts</figcaption><pre><code data-file="examples/tokens/count.py">import tiktoken
+from tokenizers import Tokenizer
+
+OPENAI = tiktoken.get_encoding("o200k_base")  # GPT-4o to GPT-5
+QWEN = Tokenizer.from_file("/cache/qwen4.json").compile()  # Qwen4-35B-A3B
+
+
+def cut(text):
+    """The numbers of the tokens; a marker like &lt;|endoftext|&gt; is plain text."""
+    return (OPENAI.encode(text, disallowed_special=()),
+            QWEN.encode(text, encode_special_tokens=True).ids)
+# …</code></pre></figure>
+            <p>The file <code>qwen4.json</code> is <code>tokenizer-compat/tokenizer.json</code> from that repository.<a class="cite" href="#s9" data-f="F50">9</a> The two extra arguments count a control marker such as <code>&lt;|endoftext|&gt;</code>, which a customer can type, as plain text. Without the first one, tiktoken stops with an error.</p>
+            <p>tiktoken downloads its vocabulary on the first use.<a class="cite" href="#s6" data-f="F43">6</a> For a server without internet access, run the script once elsewhere with <code>TIKTOKEN_CACHE_DIR</code> set to a folder, then copy the folder and set the variable there too.<a class="cite" href="#s4" data-f="F44 F94">4</a></p>
+
+            <h3>What the question and the answer cost</h3>
+            <div class="table"><table>
+                <thead><tr><th>Standard price of 1M tokens, Dec 2026</th><th>Input</th><th>Output</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">GPT-6.2 Sol, up to 272,000 input tokens</th><td>$2.00</td><td>$10.00<a class="cite" href="#s3" data-f="F65">3</a></td></tr>
+                    <tr><th scope="row">Claude Sonnet 5.6</th><td>$2.00</td><td>$10.00<a class="cite" href="#s20" data-f="F66">20</a></td></tr>
+                    <tr><th scope="row">Gemini Helium</th><td>$1.50</td><td>$7.50<a class="cite" href="#s23" data-f="F67">23</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>Here a token of the answer costs five times as much as a token of the question. OpenAI<a class="cite" href="#s14" data-f="F68">14</a> and Anthropic<a class="cite" href="#s24" data-f="F69">24</a> bill thinking as output even when it is not shown; Google bills it too.<a class="cite" href="#s25" data-f="F70">25</a> At OpenAI<a class="cite" href="#s15" data-f="F58">15</a> and Claude,<a class="cite" href="#s17" data-f="F61">17</a> <code>output_tokens_details</code> says how much it was.</p>
+            <p>An example: a support assistant sends 3,000 tokens and gets 1,000 back, 800 of them thinking. At $2 and $10 the input costs $0.006 and the output $0.010: a quarter of the tokens, more than half of the bill. To save money, lower the thinking level and ask for short answers (<a href="sampling.html">Temperature, top-p and output length</a>).</p>
+
+            <h3>What else becomes tokens</h3>
+            <p>Other parts of a request are tokens too, even pictures and sound for models that accept them (<span data-wiki="multimodal-models.html">multimodal models</span>):</p>
+            <ul>
+                <li>Images: 1024 × 1024 pixels are 1,229 tokens for gpt-6-astra with the parameter <code>detail</code> set to <code>high</code>,<a class="cite" href="#s26" data-f="F72">26</a> and 1,369 for Claude, which counts squares of 28 × 28 pixels.<a class="cite" href="#s27" data-f="F73">27</a> Gemini 3 and 4 take about 1,120 per image by default.<a class="cite" href="#s28" data-f="F93">28</a></li>
+                <li>Sound: 25 tokens per second for Gemini 3 and 4.<a class="cite" href="#s28" data-f="F93">28</a></li>
+                <li>Tools, the functions a model may call: Claude counts descriptions, calls and results,<a class="cite" href="#s29" data-f="F79">29</a> plus 285 tokens of hidden instructions on Sonnet 5.6.<a class="cite" href="#s29" data-f="F80">29</a></li>
+            </ul>
+            <p>Google contradicts itself here: another page, which names no model, still gives 258 for a small image<a class="cite" href="#s18" data-f="F74">18</a> and 32 per second of sound,<a class="cite" href="#s18" data-f="F75">18</a> so ask <code>count_tokens</code>.</p>
+
+            <h3 id="shape">The same data in fewer tokens</h3>
+            <p>Brackets, spaces, repeated field names and long ids cost tokens. Five orders with id, status and total:</p>
+            <figure class="code"><figcaption>Output of count.py</figcaption><pre><code data-run="examples/tokens/out.txt">Five orders       o200k_base  Qwen4
+  JSON, indented         155    201
+  JSON, compact           91    111
+  CSV                     62     82
+
+One id            o200k_base  Qwen4
+  A-1042                   4      6
+  UUID                    30     35</code></pre></figure>
+            <p>Remove the indentation first: the data stays the same. Show the model short ids and let your code translate them back to UUIDs. Before you replace JSON, test the answers: in a 2026 benchmark of five open models calling tools, the compact format TRON saved up to 27 percent of the tokens against JSON, with accuracy up to 14 points lower.<a class="cite" href="#s30" data-f="F89">30</a></p>
+        </section>
+
+        <section id="mistakes">
+            <h2>Common mistakes</h2>
+            <dl>
+                <dt>Using four characters per token for everything</dt>
+                <dd>OpenAI gives this estimate for English text only;<a class="cite" href="#s14" data-f="F19 F20">14</a> for current Claude models, 2.5 is closer.<a class="cite" href="#s10" data-f="F23">10</a> Count when a limit or a price depends on the number.</dd>
+                <dt>Keeping old counts after a change of model</dt>
+                <dd>Claude 4.7 and later make about 30 percent more tokens of the same text than earlier models.<a class="cite" href="#s31" data-f="F21">31</a> Old counts then give a wrong bill and a wrong size in the <a href="context-window.html">context window</a>.<a class="cite" href="#s16" data-f="F24">16</a> Count some real requests with the new model first.</dd>
+                <dt>Asking tiktoken for a GPT-6 model</dt>
+                <dd><code>encoding_for_model</code> raises a <code>KeyError</code>.<a class="cite" href="#s5" data-f="F41 F42">5</a> Falling back to o200k_base is a guess: the OpenAI pages cited here do not name the tokenizer of GPT-6. Use the counting call.</dd>
+                <dt>Comparing makers by the price of a token</dt>
+                <dd>In the study above, the same English texts were 84,000 tokens for Claude and 52,000 to 54,000 for the other tokenizers.<a class="cite" href="#s11" data-f="F35">11</a> At the same price per token, the bill is about 1.6 times as high. Compare the price of the same document.<a class="cite" href="#s11" data-f="F36">11</a></dd>
+                <dt>Letting the model count letters</dt>
+                <dd>In a 2025 benchmark, models averaged 50.3 percent accuracy on tasks with single letters;<a class="cite" href="#s32" data-f="F91">32</a> studies disagree on how much of this comes from tokens.<a class="cite" href="#s32" data-f="F82">32</a><a class="cite" href="#s33" data-f="F83">33</a> Leave such jobs to code.</dd>
+            </dl>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>A customer sees an answer of 150 tokens, and the API reports 1,900 output tokens. Is the bill wrong?</summary><p>Probably not. Thinking is billed as output, also when it is not shown.<a class="cite" href="#s24" data-f="F69">24</a> At OpenAI<a class="cite" href="#s15" data-f="F58">15</a> and Claude,<a class="cite" href="#s17" data-f="F61">17</a> the field <code>output_tokens_details</code> says how much it was.</p></details>
+            <details class="question"><summary>A Japanese text has 2,000 characters. Do you plan 500 tokens for it?</summary><p>No, four characters per token is an estimate for English.<a class="cite" href="#s14" data-f="F19">14</a> The Japanese message above needed two to three times the guess, so count this text with your model.</p></details>
+            <details class="question"><summary>Two models cost $2 per million input tokens. Will the same documents cost the same?</summary><p>Only if both make the same number of tokens of them. Count one typical document with each and compare its price.<a class="cite" href="#s11" data-f="F36">11</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="how-llms-work.html">How an LLM produces text</a>: what happens to the tokens inside</li>
+                <li><a href="context-window.html">Context window</a>: how many tokens fit, and what to remove first</li>
+                <li><a href="sampling.html">Temperature, top-p and output length</a>: settings for thinking and for long answers</li>
+                <li><span data-wiki="cost.html">What a request costs</span>: the price of a finished task</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S20"><a href="https://developers.openai.com/api/docs/concepts" target="_blank" rel="noopener">Key concepts</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S1"><a href="https://github.com/openai/tiktoken" target="_blank" rel="noopener">tiktoken</a>. OpenAI, GitHub. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S23"><a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">Pricing</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S4"><a href="https://github.com/openai/tiktoken/blob/main/tiktoken/load.py" target="_blank" rel="noopener">tiktoken/load.py</a>. OpenAI, GitHub. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S2"><a href="https://github.com/openai/tiktoken/blob/main/tiktoken/model.py" target="_blank" rel="noopener">tiktoken/model.py</a>. OpenAI, GitHub. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S3"><a href="https://github.com/openai/tiktoken/blob/main/tiktoken_ext/openai_public.py" target="_blank" rel="noopener">tiktoken_ext/openai_public.py</a>. OpenAI, GitHub. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S7"><a href="https://arxiv.org/html/1508.07909" target="_blank" rel="noopener">Neural Machine Translation of Rare Words with Subword Units, full text</a>. arXiv, 2016. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S58"><a href="https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken" target="_blank" rel="noopener">Vocabulary file o200k_base.tiktoken</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S39 S40"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4-35B-A3B, model page and files</a>. Qwen, Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S53"><a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">Models overview</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S26"><a href="https://arxiv.org/html/2609.39001" target="_blank" rel="noopener">The Invisible Language Tax: Token Premiums of French and Regional Languages in 2026 LLM Tokenizers, and a French-Optimized Prototype, full text</a>. arXiv, 2026. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S28"><a href="https://openai.com/index/hello-gpt-4o/" target="_blank" rel="noopener">Hello GPT-4o</a>. OpenAI, 2024. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S21"><a href="https://developers.openai.com/api/docs/guides/token-counting" target="_blank" rel="noopener">Counting tokens</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S19"><a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them" target="_blank" rel="noopener">Understanding and counting tokens</a>. OpenAI Help Center. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S30"><a href="https://developers.openai.com/api/docs/guides/reasoning" target="_blank" rel="noopener">Reasoning models</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S22"><a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" target="_blank" rel="noopener">Token counting</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S55"><a href="https://platform.claude.com/docs/en/api/messages/create" target="_blank" rel="noopener">Create a Message</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S18"><a href="https://ai.google.dev/gemini-api/docs/tokens" target="_blank" rel="noopener">Understand and count tokens</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S57"><a href="https://ai.google.dev/api/generate-content" target="_blank" rel="noopener">Generating content</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S24"><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Pricing</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S38"><a href="https://github.com/googleapis/python-genai/blob/main/google/genai/local_tokenizer.py" target="_blank" rel="noopener">google/genai/local_tokenizer.py</a>. Google, GitHub. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S37"><a href="https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py" target="_blank" rel="noopener">google/genai/_local_tokenizer_loader.py</a>. Google, GitHub. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S25"><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Gemini Developer API pricing</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S54"><a href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Thinking</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S32"><a href="https://ai.google.dev/gemini-api/docs/thinking" target="_blank" rel="noopener">Gemini thinking</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S33"><a href="https://developers.openai.com/api/docs/guides/images-vision" target="_blank" rel="noopener">Images and vision</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S34"><a href="https://platform.claude.com/docs/en/build-with-claude/vision" target="_blank" rel="noopener">Vision</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S70"><a href="https://ai.google.dev/gemini-api/docs/media-resolution" target="_blank" rel="noopener">Media resolution</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S36"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Tool use with Claude</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S51"><a href="https://arxiv.org/html/2605.29676" target="_blank" rel="noopener">Notation Matters: A Benchmark Study of Token-Optimized Formats in Agentic AI Systems, full text</a>. arXiv, 2026. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S17"><a href="https://platform.claude.com/docs/en/about-claude/glossary" target="_blank" rel="noopener">Glossary</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S65"><a href="https://arxiv.org/html/2508.02591" target="_blank" rel="noopener">CharBench: Evaluating the Role of Tokenization in Character-Level Tasks, full text</a>. arXiv, 2025. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S64"><a href="https://aclanthology.org/2025.emnlp-main.1434/" target="_blank" rel="noopener">The Strawberry Problem: Emergence of Character-level Understanding in Tokenized Language Models</a>. ACL Anthology, 2025. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

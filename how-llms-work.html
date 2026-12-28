@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How an LLM produces text - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="What happens between a request and an answer: tokens, attention, weights, mixture of experts, prefill and decode, and how to read a model card.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="How an LLM produces text - AI Wiki">
+    <meta property="og:description" content="What happens between a request and an answer: tokens, attention, weights, mixture of experts, prefill and decode, and how to read a model card.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/how-llms-work">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/how-llms-work">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#models">Models</a><span aria-current="page">How an LLM produces text</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>How an LLM produces text</h1>
+        <p class="lead">A large language model (LLM) is a big set of learned numbers and a calculation that turns a text into its next small piece, a <a href="tokens.html">token</a>. The answer is this calculation repeated, one token at a time.<a class="cite" href="#s1" data-f="F26">1</a> Knowing the steps helps you predict how long an answer takes, what the model can know about today's orders, and how much memory it needs.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">9 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Explain what attention computes and why it looks backwards</li>
+                <li>Estimate how much memory a model needs from its card, the description by its maker</li>
+                <li>Predict what a longer prompt and a longer answer do to the waiting time</li>
+                <li>Tell what a model can know about your data and your chats</li>
+            </ul>
+        </aside>
+
+        <section id="how-it-works">
+            <h2>From a request to the next word</h2>
+            <p>A customer asks a shop's assistant about an order. The shop's program has put the status into the request. Simplified, the model continues this text:</p>
+            <figure class="code"><figcaption>Request</figcaption><pre><code data-shown="own">Order A-1042: shipped on December 27.
+Customer: Where is my order?
+Assistant: Your order is</code></pre></figure>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 420" role="img" aria-labelledby="d1t">
+                    <title id="d1t">A loop of five steps: the text becomes tokens, the tokens become vectors, the vectors pass through the layers, the result is a score for each token of the vocabulary, one token is picked and added to the text. Then the loop starts again, until the answer ends.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="60" y="10" width="140" height="50" rx="10"/>
+                    <text class="d-text strong" x="130" y="41" text-anchor="middle">Tokens</text>
+                    <text class="d-text" x="220" y="40">… | Your | order | is</text>
+                    <line class="d-line" x1="130" y1="60" x2="130" y2="88" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="60" y="90" width="140" height="50" rx="10"/>
+                    <text class="d-text strong" x="130" y="121" text-anchor="middle">Vectors</text>
+                    <text class="d-text" x="220" y="120">numbers for each token</text>
+                    <line class="d-line" x1="130" y1="140" x2="130" y2="168" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="60" y="170" width="140" height="50" rx="10"/>
+                    <text class="d-text strong" x="130" y="201" text-anchor="middle">Layers</text>
+                    <text class="d-text" x="220" y="200">attention, many times</text>
+                    <line class="d-line" x1="130" y1="220" x2="130" y2="248" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="60" y="250" width="140" height="50" rx="10"/>
+                    <text class="d-text strong" x="130" y="281" text-anchor="middle">Scores</text>
+                    <text class="d-text" x="220" y="270">shipped: high</text>
+                    <text class="d-text" x="220" y="292">packed: low, …</text>
+                    <line class="d-line" x1="130" y1="300" x2="130" y2="328" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="60" y="330" width="140" height="50" rx="10"/>
+                    <text class="d-text strong" x="130" y="361" text-anchor="middle">One token</text>
+                    <text class="d-text" x="220" y="360">shipped</text>
+                    <path class="d-line hot" d="M60 355 H25 V35 H58" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="25" y="408">again, until the answer ends</text>
+                </svg>
+                <figcaption>The path repeats for each token of the answer.</figcaption>
+            </figure>
+
+            <ol>
+                <li><strong>Tokens.</strong> The text is split into tokens, and each one is replaced by its ID in the vocabulary, the list of all tokens the model knows.<a class="cite" href="#s2" data-f="F1 F2">2</a></li>
+                <li><strong>Vectors.</strong> Each ID becomes a vector, a list of numbers learned for this token.<a class="cite" href="#s3" data-f="F3">3</a> The model also needs the position of each token, because attention itself has no notion of order.<a class="cite" href="#s4" data-f="F4">4</a></li>
+                <li><strong>Layers.</strong> The vectors pass through a stack of layers; the output of one is the input of the next.<a class="cite" href="#s5" data-f="F5">5</a> In each layer, attention brings in information from other tokens, then a <a href="ai-ml-llm.html">neural network</a> works on each position separately.<a class="cite" href="#s3" data-f="F15">3</a></li>
+                <li><strong>Scores.</strong> From the vector of the last token,<a class="cite" href="#s6" data-f="F78">6</a> the model computes a score (logit) for each token of the vocabulary,<a class="cite" href="#s7" data-f="F7">7</a> and the function softmax turns the scores into probabilities.<a class="cite" href="#s3" data-f="F6">3</a></li>
+                <li><strong>One token.</strong> One token is picked and added to the text. Settings such as <a href="sampling.html">temperature</a> influence the choice, on models that accept them.</li>
+            </ol>
+            <p>This design is the transformer, published in 2017<a class="cite" href="#s8" data-f="F72">8</a> in "Attention Is All You Need".<a class="cite" href="#s3" data-f="F8">3</a> GPT-4<a class="cite" href="#s9" data-f="F47">9</a> and Gemini 4 Argon<a class="cite" href="#s10" data-f="F46">10</a> are built on it. Some models differ: Nemotron 3 Ultra adds another technique, Mamba,<a class="cite" href="#s11" data-f="F48">11</a> and in Qwen3.8-27B three layers of four use a variant, linear attention.<a class="cite" href="#s12" data-f="F89 F90">12</a> DiffusionGemma, an experimental model,<a class="cite" href="#s13" data-f="F51">13</a> starts a whole block of tokens as noise and cleans it up in several passes.<a class="cite" href="#s14" data-f="F50">14</a></p>
+            <p>Writing one token at a time does not rule out a plan. In 2025 Anthropic saw Claude 3.5 Haiku pick possible rhyme words before it wrote the line,<a class="cite" href="#s15" data-f="F58">15</a> in about half of the poems investigated.<a class="cite" href="#s16" data-f="F61">16</a></p>
+        </section>
+
+        <section id="attention">
+            <h2>How "it" finds the order</h2>
+            <p>"Anna returned A-1042 because it lacks a cable." Attention brings information about the order into the vector of "it". Each word gets three vectors: a query (what it looks for), a key (what it can be found by) and a value (what it passes on). The better a key matches the query, the more of its value is taken.<a class="cite" href="#s3" data-f="F8 F9">3</a> The script does this for "it", with words instead of tokens and made-up numbers:</p>
+            <figure class="code"><figcaption>attention.php</figcaption><pre><code data-file="examples/how-llms-work/attention.php">&lt;?php
+declare(strict_types=1);
+// Attention for one word, "it". Every number here is made up by hand.
+
+$query = [2.0, -1.0]; // "it" looks for a thing (2) and not a person (-1)
+$words = [            // key: thing, person         value: order, customer
+    ['word' =&gt; 'Anna',     'key' =&gt; [0.0, 2.0], 'value' =&gt; [0.0, 1.0]],
+    ['word' =&gt; 'returned', 'key' =&gt; [0.0, 0.0], 'value' =&gt; [0.5, 0.5]],
+    ['word' =&gt; 'A-1042',   'key' =&gt; [2.0, 0.0], 'value' =&gt; [1.0, 0.0]],
+    ['word' =&gt; 'because',  'key' =&gt; [0.0, 0.0], 'value' =&gt; [0.0, 0.0]],
+    ['word' =&gt; 'it',       'key' =&gt; [0.0, 0.0], 'value' =&gt; [0.0, 0.0]],
+    ['word' =&gt; 'lacks',    'key' =&gt; [0.0, 0.0], 'value' =&gt; [0.5, 0.0]],
+    ['word' =&gt; 'a',        'key' =&gt; [0.0, 0.0], 'value' =&gt; [0.0, 0.0]],
+    ['word' =&gt; 'cable',    'key' =&gt; [2.0, 0.0], 'value' =&gt; [0.5, 0.0]],
+];
+$position = 4; // "it", counted from 0
+
+$match = $masked = [];
+foreach ($words as $i =&gt; ['key' =&gt; $key]) {
+    // 1. Match: multiply query and key pair by pair, add up, scale down.
+    $sum = $query[0] * $key[0] + $query[1] * $key[1];
+    $match[$i] = $sum / sqrt(count($key));
+    // 2. Mask: a later word gets minus infinity, its weight becomes 0.
+    $masked[$i] = $i &gt; $position ? -INF : $match[$i];
+}
+// 3. Softmax: turn the scores into weights that add up to 1.
+$powers = array_map(exp(...), $masked);
+$weights = array_map(fn(float $p): float =&gt; $p / array_sum($powers), $powers);
+
+// 4. Mix: add up the values, each one multiplied by its weight.
+$mix = [0.0, 0.0];
+echo "word       match  weight\n";
+foreach ($words as $i =&gt; ['word' =&gt; $word, 'value' =&gt; $value]) {
+    $mix[0] += $weights[$i] * $value[0];
+    $mix[1] += $weights[$i] * $value[1];
+    printf("%-9s %6.2f  %6.2f\n", $word, $match[$i], $weights[$i]);
+}
+printf("%-16s  %6.2f\n", 'sum', array_sum($weights));
+printf("\"it\" receives: order %.2f, customer %.2f\n", ...$mix);</code></pre></figure>
+            <figure class="code"><figcaption>Output</figcaption><pre><code data-run="examples/how-llms-work/out.txt">word       match  weight
+Anna       -1.41    0.01
+returned    0.00    0.05
+A-1042      2.83    0.84
+because     0.00    0.05
+it          0.00    0.05
+lacks       0.00    0.00
+a           0.00    0.00
+cable       2.83    0.00
+sum                 1.00
+"it" receives: order 0.86, customer 0.04</code></pre></figure>
+            <p>A-1042 gets a weight of 0.84, so "it" receives mostly the value of the order. The word "cable" matches just as well but stands later, and a model that writes token by token looks only backwards.<a class="cite" href="#s5" data-f="F12">5</a> In training, each word has to predict the next one, and seeing it would make the task trivial;<a class="cite" href="#s4" data-f="F77">4</a> when the model writes, later words do not exist yet. So the mask sets this weight to zero.<a class="cite" href="#s4" data-f="F11">4</a> In the request above, "is" can reach "shipped" in the same way.</p>
+            <p>A real model computes the three vectors from the vector of the token, with numbers it has learned. Several such calculations, the heads, run side by side in each layer<a class="cite" href="#s3" data-f="F13">3</a> and can learn different relationships between words.<a class="cite" href="#s5" data-f="F14">5</a></p>
+        </section>
+
+        <section id="weights">
+            <h2>What is inside a model file</h2>
+            <p>The file holds the parameters, the weights and biases that the model learned in <span data-wiki="training.html">training</span>:<a class="cite" href="#s17" data-f="F87">17</a> first by predicting the next token of existing text, then, in an assistant such as GPT-4, from human feedback.<a class="cite" href="#s9" data-f="F47 F88">9</a> "The weights" usually means all of them; the attention weights above are computed anew for each text. The number of parameters times the bytes for each gives the size: 7 billion parameters at 16 bits, two bytes, take about 14 GB.<a class="cite" href="#s1" data-f="F19">1</a> Fewer bits make the file smaller and the numbers less precise (<span data-wiki="quantization.html">quantization</span>).</p>
+            <p>The weights stay constant while a server answers,<a class="cite" href="#s18" data-f="F21">18</a> a prompt does not alter them,<a class="cite" href="#s19" data-f="F18">19</a> and requests processed together share them.<a class="cite" href="#s18" data-f="F22">18</a> So the model knows the status of A-1042 only from the request.</p>
+
+            <h3 id="moe">Total and active parameters</h3>
+            <p>A dense model computes each token with all its parameters.<a class="cite" href="#s20" data-f="F73">20</a> In a mixture-of-experts model (MoE) a layer holds many networks, the experts, and a router sends each token to a few of them.<a class="cite" href="#s20" data-f="F33">20</a> In gpt-oss-20b it picks 4 of 32:<a class="cite" href="#s21" data-f="F35">21</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 170" role="img" aria-labelledby="d2t">
+                    <title id="d2t">A token goes to the router, and the router sends it to 4 of the 32 experts of a layer. The other 28 experts do nothing for this token but stay in memory.</title>
+                    <rect class="d-box" x="10" y="45" width="90" height="50" rx="10"/>
+                    <text class="d-text strong" x="55" y="76" text-anchor="middle">Token</text>
+                    <line class="d-line" x1="100" y1="70" x2="128" y2="70" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="130" y="45" width="90" height="50" rx="10"/>
+                    <text class="d-text strong" x="175" y="76" text-anchor="middle">Router</text>
+                    <line class="d-line hot" x1="220" y1="70" x2="248" y2="70" marker-end="url(#arrow)"/>
+                    <path class="d-box" d="M250 20h20v20h-20z M300 20h20v20h-20z M325 20h20v20h-20z M350 20h20v20h-20z M375 20h20v20h-20z M400 20h20v20h-20z M425 20h20v20h-20z M250 45h20v20h-20z M275 45h20v20h-20z M300 45h20v20h-20z M325 45h20v20h-20z M350 45h20v20h-20z M375 45h20v20h-20z M425 45h20v20h-20z M250 70h20v20h-20z M275 70h20v20h-20z M300 70h20v20h-20z M350 70h20v20h-20z M375 70h20v20h-20z M400 70h20v20h-20z M425 70h20v20h-20z M250 95h20v20h-20z M275 95h20v20h-20z M300 95h20v20h-20z M325 95h20v20h-20z M350 95h20v20h-20z M400 95h20v20h-20z M425 95h20v20h-20z"/>
+                    <path class="d-box hot" d="M275 20h20v20h-20z M400 45h20v20h-20z M325 70h20v20h-20z M375 95h20v20h-20z"/>
+                    <text class="d-text" x="250" y="150">32 experts, 4 at work</text>
+                </svg>
+                <figcaption>All experts stay in memory,<a class="cite" href="#s20" data-f="F34">20</a> four work on this token.</figcaption>
+            </figure>
+            <aside class="key-idea"><p class="label">Key idea</p><p>The size of the whole file sets the memory, the active parameters set the work for each token.<a class="cite" href="#s20" data-f="F34">20</a></p></aside>
+        </section>
+
+        <section id="in-practice">
+            <h2>Waiting time and hardware</h2>
+            <h3>Two phases, two waiting times</h3>
+            <p>Running a trained model, called inference, has two phases:</p>
+            <div class="table"><table>
+                <thead><tr><th>Phase</th><th>What the server does</th><th>How it is measured</th><th>What makes the phase longer</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Prefill</th><td>Processes the tokens of the prompt in parallel<a class="cite" href="#s1" data-f="F25">1</a></td><td>Time to first token (TTFT)<a class="cite" href="#s7" data-f="F31">7</a></td><td>A long prompt</td></tr>
+                    <tr><th scope="row">Decode</th><td>Writes the answer token by token,<a class="cite" href="#s1" data-f="F26">1</a> as each token depends on all before it<a class="cite" href="#s18" data-f="F28">18</a></td><td>Time per output token (TPOT)<a class="cite" href="#s7" data-f="F31">7</a></td><td>A long answer</td></tr>
+                </tbody>
+            </table></div>
+            <p>With invented times of 0.5 seconds to the first token and 0.02 for each further one, 30 tokens take 1.1 seconds and 300 take 6.5.<a class="cite" href="#s22" data-f="F32">22</a> When the first token is late, shorten the prompt, unless the server is busy; when the rest takes long, ask for a shorter answer. A <span data-wiki="reasoning-models.html">reasoning model</span> writes its thinking first, so its first visible word can be late despite a short prompt.</p>
+            <p>The server keeps the keys and values of all earlier tokens in memory instead of computing them again: the KV cache (key-value cache).<a class="cite" href="#s6" data-f="F29">6</a> It grows with the length of the text and the number of requests served together.<a class="cite" href="#s1" data-f="F30">1</a></p>
+
+            <h3>Reading a model card</h3>
+            <p>These three are <span data-wiki="open-and-closed-models.html">open models</span>: anyone can download the weights. The size at 16 bits is the total × 2 bytes; B means billion:</p>
+            <div class="table"><table>
+                <thead><tr><th>Model</th><th>Total parameters</th><th>Active for a token</th><th>Weights at 16 bits</th><th>What to notice</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">gpt-oss-20b</th><td>20.9B<a class="cite" href="#s21" data-f="F71">21</a></td><td>3.6B<a class="cite" href="#s21" data-f="F71">21</a></td><td>42 GB</td><td>Experts stored at 4.25 bits: the file has 13.7 GB (12.8 GiB),<a class="cite" href="#s21" data-f="F71">21</a> and 16 GB of memory are enough<a class="cite" href="#s21" data-f="F20">21</a></td></tr>
+                    <tr><th scope="row">Qwen3.8-27B</th><td>27.8B<a class="cite" href="#s12" data-f="F23">12</a></td><td>All, it is dense<a class="cite" href="#s12" data-f="F43">12</a></td><td>56 GB</td><td>Nearly eight times the active parameters of gpt-oss-20b</td></tr>
+                    <tr><th scope="row">DeepSeek-V4.1-Flash</th><td>552B<a class="cite" href="#s23" data-f="F37">23</a> and, listed apart, 196B in a table that it looks up by token<a class="cite" href="#s23" data-f="F39">23</a></td><td>8B in prefill, 16B in decode:<a class="cite" href="#s23" data-f="F38">23</a> less work while it reads the prompt<a class="cite" href="#s23" data-f="F85">23</a></td><td>1,500 GB with the table</td><td>Stored mostly at 4 and 8 bits: the files have 510 GB,<a class="cite" href="#s23" data-f="F74 F75">23</a> nine times those of Qwen3.8-27B, with fewer active parameters</td></tr>
+                </tbody>
+            </table></div>
+            <p>Check the file size too: two of the three use fewer than 16 bits. Leave room for the KV cache: with Llama 2 7B at 16 bits, 4,096 tokens of one request take about 2 GB more.<a class="cite" href="#s1" data-f="F86">1</a></p>
+            <p>Some closed models come without these numbers: the GPT-4 report (2023) withheld the size;<a class="cite" href="#s9" data-f="F45">9</a> the card of Gemini 4 Argon<a class="cite" href="#s10" data-f="F46">10</a> and the model overviews of Anthropic<a class="cite" href="#s24" data-f="F54">24</a> and OpenAI<a class="cite" href="#s25" data-f="F55">25</a> cited here give none.</p>
+        </section>
+
+        <section id="mistakes">
+            <h2>Common mistakes</h2>
+            <dl>
+                <dt>Expecting the model to look something up</dt>
+                <dd>Without the status in the request, the model still computes a next token and may guess<a class="cite" href="#s26" data-f="F63">26</a> "shipped" for an order that is only packed (<span data-wiki="hallucinations.html">hallucination</span>, a false statement that sounds right). Recent events are missing too: the knowledge of current Claude models ends in June or October 2026.<a class="cite" href="#s24" data-f="F54">24</a> Put the data into the request, or give the model a function to call (<span data-wiki="tool-calling.html">tool calling</span>), such as a web search.<a class="cite" href="#s27" data-f="F56">27</a></dd>
+                <dt>Expecting the model to learn from a chat</dt>
+                <dd>The weights do not change while it answers,<a class="cite" href="#s18" data-f="F21">18</a> and by default the APIs of Anthropic<a class="cite" href="#s28" data-f="F64">28</a> and OpenAI<a class="cite" href="#s29" data-f="F65">29</a> treat each request on its own; your program sends earlier messages again. ChatGPT's memory is a product feature.<a class="cite" href="#s30" data-f="F66">30</a> A provider may still use chats to train a later model: OpenAI on the plans Free, Plus and Pro unless you opt out,<a class="cite" href="#s31" data-f="F67">31</a> Anthropic on Free, Pro and Max if you allow it or a chat is flagged for safety review.<a class="cite" href="#s32" data-f="F68">32</a></dd>
+                <dt>Choosing by the number of parameters</dt>
+                <dd>Google's machine learning course says that LLMs with more parameters almost always predict better.<a class="cite" href="#s19" data-f="F70">19</a> Training data can reverse this: in a 2022 study a 70B model, trained on four times more data with the same computing budget, beat a 280B one.<a class="cite" href="#s33" data-f="F69">33</a> Test the candidates on your own requests.</dd>
+            </dl>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The first word appears after half a second, the full answer after eight. Do you shorten the prompt?</summary><p>No, ask for a shorter answer. The time to the first token depends mainly on prefill, the reading of the prompt,<a class="cite" href="#s7" data-f="F31">7</a> and is only half a second here; the other 7.5 seconds are decode.</p></details>
+            <details class="question"><summary>A card says 120B parameters in total, 4B active. Does the model fit into 24 GB at 16 bits?</summary><p>No. All parameters have to be loaded,<a class="cite" href="#s20" data-f="F34">20</a> and 120 billion numbers of two bytes are 240 GB. The 4B tell you that it is fast for its size.</p></details>
+            <details class="question"><summary>Yesterday a customer told your assistant that a cable is missing. Does the model know it today?</summary><p>Only if your program saved it and sends it again. The conversation did not change the weights,<a class="cite" href="#s18" data-f="F21">18</a> and by default each API request stands on its own.<a class="cite" href="#s28" data-f="F64">28</a><a class="cite" href="#s29" data-f="F65">29</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="tokens.html">Tokens</a>: how text is split and counted</li>
+                <li><a href="sampling.html">Temperature, top-p and output length</a>: how the next token is picked</li>
+                <li><a href="context-window.html">Context window</a>: how much text fits into one request</li>
+                <li><span data-wiki="serving-models.html">Serving a model yourself</span>: GPU memory for weights and KV cache</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S6"><a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/" target="_blank" rel="noopener">Mastering LLM Techniques: Inference Optimization</a>. NVIDIA. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S48"><a href="https://huggingface.co/learn/llm-course/en/chapter2/4" target="_blank" rel="noopener">Tokenizers</a>. Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S1"><a href="https://arxiv.org/html/1706.03762v7" target="_blank" rel="noopener">Attention Is All You Need</a>. arXiv, 2017. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S40"><a href="https://web.stanford.edu/class/cs224n/readings/cs224n-self-attention-transformers-2023_draft.pdf" target="_blank" rel="noopener">Self-Attention &amp; Transformers, course notes, draft</a>. Stanford University, 2023. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S4"><a href="https://developers.google.com/machine-learning/crash-course/llm/transformers" target="_blank" rel="noopener">LLMs: What's a large language model?</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S7"><a href="https://huggingface.co/docs/transformers/en/cache_explanation" target="_blank" rel="noopener">How caching works</a>. Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S2"><a href="https://huggingface.co/learn/llm-course/en/chapter1/8" target="_blank" rel="noopener">Deep dive into Text Generation Inference with LLMs</a>. Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S3"><a href="https://huggingface.co/learn/llm-course/en/chapter1/4" target="_blank" rel="noopener">How do Transformers work?</a>. Hugging Face, LLM Course. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S37"><a href="https://arxiv.org/html/2303.08774" target="_blank" rel="noopener">GPT-4 Technical Report</a>. OpenAI on arXiv, 2023. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S51"><a href="https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-4-Argon-Model-Card.pdf" target="_blank" rel="noopener">Gemini 4 Argon Model Card</a>. Google, October 2026. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S33"><a href="https://arxiv.org/abs/2606.15007" target="_blank" rel="noopener">Nemotron 3 Ultra: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning</a>. NVIDIA on arXiv, 2026. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S21 S23"><a href="https://huggingface.co/Qwen/Qwen3.8-27B" target="_blank" rel="noopener">Qwen3.8-27B</a>. Qwen on Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S38"><a href="https://ai.google.dev/gemma/docs/diffusiongemma" target="_blank" rel="noopener">DiffusionGemma</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S31"><a href="https://huggingface.co/google/diffusiongemma-26B-A4B-it" target="_blank" rel="noopener">DiffusionGemma model card</a>. Google on Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S28"><a href="https://www.anthropic.com/research/tracing-thoughts-language-model" target="_blank" rel="noopener">Tracing the thoughts of a large language model</a>. Anthropic, 2025. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S29"><a href="https://transformer-circuits.pub/2025/attribution-graphs/biology.html" target="_blank" rel="noopener">On the Biology of a Large Language Model</a>. Anthropic, 2025. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S58"><a href="https://developers.google.com/machine-learning/glossary/fundamentals" target="_blank" rel="noopener">Machine Learning Glossary: ML Fundamentals</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S46"><a href="https://arxiv.org/html/2309.06180" target="_blank" rel="noopener">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>. arXiv, 2023. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S47"><a href="https://developers.google.com/machine-learning/crash-course/llm/tuning" target="_blank" rel="noopener">LLMs: Fine-tuning, distillation, and prompt engineering</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S54"><a href="https://huggingface.co/blog/moe" target="_blank" rel="noopener">Mixture of Experts Explained</a>. Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S9"><a href="https://arxiv.org/html/2508.10925v1" target="_blank" rel="noopener">gpt-oss-120b &amp; gpt-oss-20b Model Card</a>. OpenAI on arXiv, 2025. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S49"><a href="https://docs.vllm.ai/en/latest/design/metrics.html" target="_blank" rel="noopener">Metrics</a>. vLLM. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S18 S55 S57"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash" target="_blank" rel="noopener">DeepSeek-V4.1-Flash</a>. DeepSeek on Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S27"><a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">Models overview</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S34"><a href="https://developers.openai.com/api/docs/models" target="_blank" rel="noopener">Models</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S53"><a href="https://arxiv.org/abs/2509.04664" target="_blank" rel="noopener">Why Language Models Hallucinate</a>. arXiv, 2025. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S52"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool" target="_blank" rel="noopener">Web search tool</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S44"><a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages" target="_blank" rel="noopener">Using the Messages API</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S45"><a href="https://developers.openai.com/api/docs/guides/conversation-state" target="_blank" rel="noopener">Conversation state</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S41"><a href="https://help.openai.com/en/articles/8590148-memory-faq" target="_blank" rel="noopener">Memory in ChatGPT</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S42"><a href="https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance" target="_blank" rel="noopener">How your data is used to improve model performance</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S43"><a href="https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training" target="_blank" rel="noopener">Is my data used for model training?</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S50"><a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Training Compute-Optimal Large Language Models</a>. arXiv, 2022. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,6 @@
+start: p|a|c|k, p|a|c|k|e|d, p|a|i|d, t|r|a|c|k|e|d
+1: p + a, seen 6 times: pa|c|k, pa|c|k|e|d, pa|i|d, t|r|a|c|k|e|d
+2: c + k, seen 5 times: pa|ck, pa|ck|e|d, pa|i|d, t|r|a|ck|e|d
+3: pa + ck, seen 4 times: pack, pack|e|d, pa|i|d, t|r|a|ck|e|d
+4: e + d, seen 3 times: pack, pack|ed, pa|i|d, t|r|a|ck|ed
+a new word: u|n|pack|ed

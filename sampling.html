@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature, top-p and output length - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Which current models still accept temperature, top-p and top-k, what to use instead, and how to set an output limit that cuts no answer unnoticed.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Temperature, top-p and output length - AI Wiki">
+    <meta property="og:description" content="Which current models still accept temperature, top-p and top-k, what to use instead, and how to set an output limit that cuts no answer unnoticed.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/sampling">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/sampling">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#models">Models</a><span aria-current="page">Temperature, top-p and output length</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>Temperature, top-p and output length</h1>
+        <p class="lead">Temperature, top-p and top-k set how much chance decides when a model picks its next <a href="tokens.html">token</a>, a small piece of text. Models you run yourself use them. Many hosted models no longer do: the Claude API version 2026-10-21 answers with an error,<a class="cite" href="#s1" data-f="F19">1</a> newer Gemini models silently ignore temperature and top-p,<a class="cite" href="#s2" data-f="F24">2</a> and OpenAI wants them left out whenever a GPT-6 model reasons.<a class="cite" href="#s3" data-f="F14">3</a> The output limit remains; too low, it cuts the answer off or leaves no text.<a class="cite" href="#s4" data-f="F56">4</a></p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">9 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Tell whether your model accepts temperature, top-p and top-k</li>
+                <li>Predict what a value does to the chance of a word</li>
+                <li>Get steady answers where the settings no longer work</li>
+                <li>Set an output limit with room for thinking, and notice a cut answer</li>
+            </ul>
+        </aside>
+
+        <section id="how-it-works">
+            <h2>How the next token is picked</h2>
+            <p>A shop's assistant has written "Your order is". The model <a href="how-llms-work.html">gives a score</a> to each token it knows; here six words with made-up scores stand in for them. Three settings work on this list:</p>
+            <ul>
+                <li><strong>Temperature</strong> divides the scores before they become percentages.<a class="cite" href="#s5" data-f="F1">5</a> Below 1, likely words gain.<a class="cite" href="#s5" data-f="F2">5</a> Above 1, the list gets flatter. At 0, the top word is taken each time (greedy decoding).<a class="cite" href="#s6" data-f="F82">6</a></li>
+                <li><strong>Top-k</strong> keeps the k most likely words.<a class="cite" href="#s7" data-f="F5">7</a></li>
+                <li><strong>Top-p</strong> keeps the shortest list of top words that adds up to at least p (0.9 is 90%).<a class="cite" href="#s5" data-f="F3">5</a></li>
+            </ul>
+            <p>What is left is scaled back to 100%, and one word is drawn by these chances.<a class="cite" href="#s5" data-f="F3">5</a></p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 266" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The chance of six words at three temperatures. At 0.5 shipped has 78.6% and top-p 0.9 keeps two words. At 1.0 shipped has 53.3% and four words stay. At 2.0 shipped has 34.9% and five words stay, among them lost with 7.8%.</title>
+                    <text class="d-text small" x="2" y="26">Temperature</text>
+                    <text class="d-text strong" x="104" y="26">0.5</text>
+                    <text class="d-text strong" x="226" y="26">1.0</text>
+                    <text class="d-text strong" x="348" y="26">2.0</text>
+                    <text class="d-text" x="2" y="59">shipped</text>
+                    <rect class="d-box hot" x="104" y="44" width="58.9" height="20"/>
+                    <text class="d-text" x="168.9" y="59">78.6%</text>
+                    <rect class="d-box hot" x="226" y="44" width="40.0" height="20"/>
+                    <text class="d-text" x="272" y="59">53.3%</text>
+                    <rect class="d-box hot" x="348" y="44" width="26.2" height="20"/>
+                    <text class="d-text" x="380.2" y="59">34.9%</text>
+                    <text class="d-text" x="2" y="89">packed</text>
+                    <rect class="d-box hot" x="104" y="74" width="11.9" height="20"/>
+                    <text class="d-text" x="121.9" y="89">15.9%</text>
+                    <rect class="d-box hot" x="226" y="74" width="18.0" height="20"/>
+                    <text class="d-text" x="250" y="89">24.0%</text>
+                    <rect class="d-box hot" x="348" y="74" width="17.5" height="20"/>
+                    <text class="d-text" x="371.5" y="89">23.4%</text>
+                    <text class="d-text" x="2" y="119">paid</text>
+                    <rect class="d-box" x="104" y="104" width="2.9" height="20"/>
+                    <text class="d-text small" x="112.9" y="119">3.9%</text>
+                    <rect class="d-box hot" x="226" y="104" width="8.9" height="20"/>
+                    <text class="d-text" x="240.9" y="119">11.9%</text>
+                    <rect class="d-box hot" x="348" y="104" width="12.4" height="20"/>
+                    <text class="d-text" x="366.4" y="119">16.5%</text>
+                    <text class="d-text" x="2" y="149">delayed</text>
+                    <rect class="d-box" x="104" y="134" width="1.0" height="20"/>
+                    <text class="d-text small" x="111" y="149">1.4%</text>
+                    <rect class="d-box hot" x="226" y="134" width="5.4" height="20"/>
+                    <text class="d-text" x="237.4" y="149">7.2%</text>
+                    <rect class="d-box hot" x="348" y="134" width="9.6" height="20"/>
+                    <text class="d-text" x="363.6" y="149">12.8%</text>
+                    <text class="d-text" x="2" y="179">lost</text>
+                    <rect class="d-box" x="104" y="164" width="1" height="20"/>
+                    <text class="d-text small" x="111" y="179">0.2%</text>
+                    <rect class="d-box" x="226" y="164" width="2.0" height="20"/>
+                    <text class="d-text small" x="234" y="179">2.7%</text>
+                    <rect class="d-box hot" x="348" y="164" width="5.8" height="20"/>
+                    <text class="d-text" x="359.8" y="179">7.8%</text>
+                    <text class="d-text" x="2" y="209">refunded</text>
+                    <text class="d-text small" x="111" y="209">0.0%</text>
+                    <rect class="d-box" x="226" y="194" width="1" height="20"/>
+                    <text class="d-text small" x="233" y="209">1.0%</text>
+                    <rect class="d-box" x="348" y="194" width="3.5" height="20"/>
+                    <text class="d-text small" x="357.5" y="209">4.7%</text>
+                    <line class="d-line hot dash" x1="104" y1="99" x2="210" y2="99"/>
+                    <line class="d-line hot dash" x1="226" y1="159" x2="332" y2="159"/>
+                    <line class="d-line hot dash" x1="348" y1="189" x2="454" y2="189"/>
+                    <rect class="d-box hot" x="104" y="238" width="20" height="16"/>
+                    <text class="d-text small" x="132" y="251">kept by top-p 0.9</text>
+                    <rect class="d-box" x="288" y="238" width="20" height="16"/>
+                    <text class="d-text small" x="316" y="251">cut off</text>
+                </svg>
+                <figcaption>When the temperature comes first, a higher value lets more words past the same top-p.</figcaption>
+            </figure>
+
+            <figure class="code"><figcaption>pick.php</figcaption><pre><code data-file="examples/sampling/pick.php">&lt;?php
+declare(strict_types=1);
+
+// Made-up scores for the word after "Your order is", highest first.
+const SCORES = [
+    'shipped' =&gt; 5.0, 'packed' =&gt; 4.2, 'paid' =&gt; 3.5,
+    'delayed' =&gt; 3.0, 'lost' =&gt; 2.0, 'refunded' =&gt; 1.0,
+];
+
+// Turns scores into percentages (softmax).
+function shares(array $scores, float $temperature): array
+{
+    return rescale(array_map(fn($s) =&gt; exp($s / $temperature), $scores));
+}
+
+function rescale(array $values): array
+{
+    return array_map(fn($v) =&gt; 100 * $v / array_sum($values), $values);
+}
+
+function topK(array $shares, int $k): array
+{
+    return array_slice($shares, 0, $k);
+}
+
+// The shortest list from the top that adds up to at least $p percent.
+function topP(array $shares, float $p): array
+{
+    $k = 1;
+    while ($k &lt; count($shares) &amp;&amp; array_sum(topK($shares, $k)) &lt; $p) {
+        $k++;
+    }
+    return topK($shares, $k);
+}
+
+// …
+vprintf(str_repeat(' ', 20) . str_repeat('%10s', 6) . "\n", array_keys(SCORES));
+foreach (['0.5', '1.0', '2.0'] as $t) {
+    row("temperature $t", shares(SCORES, (float) $t));
+}
+$normal = shares(SCORES, 1.0);
+$kept = topP($normal, 90);
+row('1.0, then top-k 3', rescale(topK($normal, 3)));
+row('1.0, then top-p 0.9', rescale($kept));
+row('2.0, then top-p 0.9', rescale(topP(shares(SCORES, 2.0), 90)));
+row('top-p 0.9, then 2.0', shares(array_intersect_key(SCORES, $kept), 2.0));</code></pre></figure>
+            <figure class="code"><figcaption>Output</figcaption><pre><code data-run="examples/sampling/out.txt">                       shipped    packed      paid   delayed      lost  refunded
+temperature 0.5          78.6%     15.9%      3.9%      1.4%      0.2%      0.0%
+temperature 1.0          53.3%     24.0%     11.9%      7.2%      2.7%      1.0%
+temperature 2.0          34.9%     23.4%     16.5%     12.8%      7.8%      4.7%
+1.0, then top-k 3        59.8%     26.9%     13.3%         -         -         -
+1.0, then top-p 0.9      55.3%     24.9%     12.3%      7.5%         -         -
+2.0, then top-p 0.9      36.6%     24.5%     17.3%     13.5%      8.2%         -
+top-p 0.9, then 2.0      39.8%     26.7%     18.8%     14.7%         -         -</code></pre></figure>
+
+            <p>The last two rows differ only in the order. With the temperature first, the customer may read "lost"; with the cut first, that word is gone. <span data-wiki="local-models.html">Engines</span>, the programs that run a model, differ: the Python library transformers starts with the temperature,<a class="cite" href="#s8" data-f="F6">8</a> the llama.cpp server by default ends with it.<a class="cite" href="#s9" data-f="F7">9</a></p>
+            <aside class="key-idea"><p class="label">Key idea</p><p>These settings change how the model picks from its list. They cannot move the right word up the list.</p></aside>
+        </section>
+
+        <section id="which-models">
+            <h2>Which models still accept them</h2>
+            <p>Thinking, also called <span data-wiki="reasoning-models.html">reasoning</span>, is text a model writes for itself before it answers. At OpenAI, the effort sets how much, and <code>none</code> switches it off.</p>
+            <div class="table"><table>
+                <thead><tr><th>Model, Dec 2026</th><th>Effect of the three settings</th><th>What to send</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Claude, API version 2026-10-21</th><td>Error 400, even for the default value<a class="cite" href="#s1" data-f="F19">1</a></td><td>None of them; instructions in the prompt (advice for Haiku 5.5).<a class="cite" href="#s10" data-f="F23">10</a> No setting replaces a low temperature.<a class="cite" href="#s1" data-f="F22">1</a> <a href="#steady">What helps instead</a></td></tr>
+                    <tr><th scope="row">Claude 4.7 and later, version 2023-06-01</th><td>Rejected, except temperature 1 or <code>top_p</code> 0.99,<a class="cite" href="#s11" data-f="F20">11</a> not both<a class="cite" href="#s11" data-f="F28">11</a></td><td>The same as above</td></tr>
+                    <tr><th scope="row">Claude Opus 4.6, Sonnet 4.6, Opus 4.5 and Haiku 4.5, version 2023-06-01</th><td>Without thinking, accepted: temperature and <code>top_p</code> from 0 to 1, <code>top_k</code>.<a class="cite" href="#s11" data-f="F21">11</a> With thinking, only temperature 1 or <code>top_p</code> from 0.95<a class="cite" href="#s11" data-f="F113">11</a></td><td>Temperature or <code>top_p</code>; both together are error 400.<a class="cite" href="#s11" data-f="F28">11</a> Opus 4.5 ends on January 22, 2027<a class="cite" href="#s12" data-f="F115">12</a></td></tr>
+                    <tr><th scope="row">GPT-6.3 Astra, GPT-6.2 Astra and Sol, GPT-6.1 Sol, GPT-6 Astra</th><td>Temperature and <code>top_p</code> are unsupported unless the effort is <code>none</code>,<a class="cite" href="#s3" data-f="F116">3</a> which these models do not offer.<a class="cite" href="#s13" data-f="F93">13</a><a class="cite" href="#s14" data-f="F16">14</a><a class="cite" href="#s3" data-f="F15">3</a> For GPT-5.4 OpenAI warns of error 400<a class="cite" href="#s14" data-f="F18">14</a></td><td>Neither. Left to set: <code>reasoning.effort</code> for the thinking,<a class="cite" href="#s13" data-f="F93">13</a> <code>text.verbosity</code><a class="cite" href="#s15" data-f="F118">15</a> for the length of the answer<a class="cite" href="#s16" data-f="F83">16</a></td></tr>
+                    <tr><th scope="row">GPT-6.1 Terra, GPT-6 Sol, GPT-6 Luna</th><td>The same rule; these models offer <code>none</code><a class="cite" href="#s3" data-f="F15">3</a></td><td>With effort <code>none</code>: temperature (0 to 2)<a class="cite" href="#s16" data-f="F10">16</a> and <code>top_p</code>. Otherwise as above</td></tr>
+                    <tr><th scope="row">Gemini 3.5 Flash and Flash-Lite, 3.6 to 3.8 Flash and Gemini 4</th><td>HTTP 200, but temperature and <code>top_p</code> have no effect. <code>top_k</code>: error 400 in the Interactions API, ignored in the generateContent API. A value out of range: error 400<a class="cite" href="#s17" data-f="F124">17</a></td><td>None of them; explicit rules in the <span data-wiki="prompt-anatomy.html">system instruction</span>, the standing orders;<a class="cite" href="#s2" data-f="F106">2</a> <code>thinking_level</code> for the depth of thinking<a class="cite" href="#s18" data-f="F105">18</a></td></tr>
+                    <tr><th scope="row">DeepSeek API</th><td>No error. While the model thinks, which is the default,<a class="cite" href="#s19" data-f="F97">19</a> temperature has no effect;<a class="cite" href="#s20" data-f="F108">20</a> <code>top_p</code> counts only on <code>deepseek-flash</code>, from 0.95 up<a class="cite" href="#s19" data-f="F107">19</a></td><td>By default no temperature; <code>reasoning_effort</code> sets the thinking.<a class="cite" href="#s19" data-f="F125">19</a> With thinking off: temperature (0 to 2),<a class="cite" href="#s19" data-f="F109">19</a> or <code>top_p</code> on <code>deepseek-v4-pro</code><a class="cite" href="#s19" data-f="F107">19</a></td></tr>
+                    <tr><th scope="row">Downloaded models (open weights) on your own engine</th><td>The engine applies them<a class="cite" href="#s8" data-f="F6">8</a><a class="cite" href="#s9" data-f="F7">9</a></td><td>The values <a href="#in-practice">from the model card</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>The header <code>anthropic-version</code> names Claude's API version. Anthropic's client libraries (SDKs) set it for you, older ones to 2023-06-01,<a class="cite" href="#s1" data-f="F96">1</a> so after an upgrade a request with a temperature can start to fail. The older models of the third row can stay on that version.<a class="cite" href="#s1" data-f="F112">1</a> Claude's effort (<code>output_config.effort</code>) is no replacement: it affects all tokens of the answer, thinking included;<a class="cite" href="#s21" data-f="F111">21</a> Haiku 4.5 lacks it.<a class="cite" href="#s21" data-f="F110">21</a></p>
+            <p>The API references of OpenAI and DeepSeek list no <code>top_k</code>. Your model is not here? Look in the maker's migration guide or API reference; a test request without an error proves nothing: some APIs ignore the values silently.<a class="cite" href="#s2" data-f="F24">2</a><a class="cite" href="#s20" data-f="F108">20</a></p>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Sending temperature 0 to Gemini 4 and taking HTTP 200 for a yes. The value has no effect.<a class="cite" href="#s2" data-f="F24">2</a> Remove it; future models may answer 400.<a class="cite" href="#s2" data-f="F24">2</a></p></aside>
+        </section>
+
+        <section id="output-length">
+            <h2>How long the answer may get</h2>
+            <p>The output limit is the most tokens a model may generate.<a class="cite" href="#s12" data-f="F47">12</a> At Claude,<a class="cite" href="#s4" data-f="F56">4</a> OpenAI<a class="cite" href="#s16" data-f="F48">16</a> and Gemini 4<a class="cite" href="#s22" data-f="F55">22</a> thinking counts too.</p>
+            <figure class="code"><figcaption>Request to Claude</figcaption><pre><code data-shown="S1">POST https://api.anthropic.com/v1/messages
+anthropic-version: 2026-10-21
+
+{
+  "model": "claude-opus-5-6",
+  "max_tokens": 16000,
+  "messages": [{"role": "user", "content": "Where is my order A-1042?"}]
+}</code></pre></figure>
+            <div class="table"><table>
+                <thead><tr><th>API</th><th>Name of the limit</th><th>If you leave it out</th><th>Largest value, Dec 2026</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Claude</th><td><code>max_tokens</code></td><td>Not possible<a class="cite" href="#s12" data-f="F47">12</a></td><td>128K for current models (synchronous requests)<a class="cite" href="#s23" data-f="F51">23</a></td></tr>
+                    <tr><th scope="row">OpenAI</th><td><code>max_output_tokens</code> in Responses,<a class="cite" href="#s16" data-f="F48">16</a> <code>max_completion_tokens</code> in Chat Completions<a class="cite" href="#s24" data-f="F49">24</a></td><td>Optional in Responses;<a class="cite" href="#s16" data-f="F48">16</a> no default documented</td><td>128,000 for GPT-6.3 Astra<a class="cite" href="#s13" data-f="F52">13</a> and GPT-6 Luna<a class="cite" href="#s25" data-f="F53">25</a></td></tr>
+                    <tr><th scope="row">Gemini 4</th><td><code>max_output_tokens</code> in Interactions,<a class="cite" href="#s22" data-f="F55">22</a> <code>maxOutputTokens</code> in generateContent<a class="cite" href="#s26" data-f="F50">26</a></td><td>65,536<a class="cite" href="#s27" data-f="F54">27</a></td><td>1,048,576 including the input, in long decode, a mode for long answers<a class="cite" href="#s27" data-f="F54">27</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>A low limit does not make a model brief: the text may end mid-word,<a class="cite" href="#s28" data-f="F61">28</a> and Gemini does not think more concisely.<a class="cite" href="#s27" data-f="F57">27</a> To save tokens, ask for a short answer, or lower the effort or thinking level.</p>
+            <ol class="flow">
+                <li data-icon="gauge"><strong>Leave room</strong><p>To start with reasoning models, OpenAI recommends at least 25,000 tokens,<a class="cite" href="#s14" data-f="F67">14</a> Google at least 32,768 for Gemini Carbon, a Gemini 4 model.<a class="cite" href="#s27" data-f="F123">27</a><a class="cite" href="#s29" data-f="F69">29</a></p></li>
+                <li data-icon="eye"><strong>Check why it stopped</strong><p>A cut is <code>stop_reason: "max_tokens"</code> at Claude,<a class="cite" href="#s30" data-f="F65">30</a> the status <code>incomplete</code> in OpenAI's Responses<a class="cite" href="#s14" data-f="F62">14</a> and Gemini's Interactions.<a class="cite" href="#s31" data-f="F64">31</a> <a href="context-window.html#mistakes">Context window</a> lists more.</p></li>
+                <li data-icon="repeat"><strong>Raise or continue</strong><p>Repeat the request with a higher limit. Or go on from the cut: send the text back to Claude and ask for the rest;<a class="cite" href="#s30" data-f="F121">30</a> resume Gemini with its <code>continuation_token</code>.<a class="cite" href="#s27" data-f="F70">27</a> All three makers bill the thinking,<a class="cite" href="#s32" data-f="F120">32</a><a class="cite" href="#s14" data-f="F62">14</a><a class="cite" href="#s33" data-f="F58">33</a> even if no text arrived.</p></li>
+            </ol>
+            <p>With a limit above 21,333 tokens, Anthropic's SDKs for Python, TypeScript, Go, Ruby and Rust demand <span data-wiki="streaming.html">streaming</span>:<a class="cite" href="#s11" data-f="F114">11</a> the answer arrives in pieces.</p>
+            <h3>Stop sequences</h3>
+            <p>A stop sequence, such as <code>END</code>, ends the answer when the model writes it. Claude reports <code>stop_reason: "stop_sequence"</code>.<a class="cite" href="#s12" data-f="F71">12</a> Gemini accepts up to five,<a class="cite" href="#s26" data-f="F74">26</a> OpenAI's Chat Completions up to four, but none for models such as GPT-6.3 Astra.<a class="cite" href="#s24" data-f="F73">24</a></p>
+        </section>
+
+        <section id="in-practice">
+            <h2>What to set for your task</h2>
+            <h3>On a model you run yourself</h3>
+            <p>Write the values of the model card, the maker's description, into each request. What you leave out, vLLM takes from the maker's file <code>generation_config.json</code>,<a class="cite" href="#s34" data-f="F99">34</a> llama.cpp from the model file.<a class="cite" href="#s35" data-f="F101">35</a> What is missing there keeps the engine's own value, for example temperature 1.0 in vLLM<a class="cite" href="#s6" data-f="F82">6</a> and 0.80 in llama.cpp.<a class="cite" href="#s9" data-f="F8">9</a> For Qwen4-35B-A3B the file holds the values of the first row,<a class="cite" href="#s36" data-f="F103">36</a> so without thinking you have to send the second.<a class="cite" href="#s37" data-f="F104">37</a></p>
+            <div class="table"><table>
+                <thead><tr><th>Model card, Dec 2026</th><th>Temperature</th><th>Top-p</th><th>Also recommended</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Qwen4-35B-A3B, thinking</th><td>1.0</td><td>0.95</td><td><code>top_k</code> 20<a class="cite" href="#s37" data-f="F84">37</a></td></tr>
+                    <tr><th scope="row">Qwen4-35B-A3B, without thinking</th><td>0.7</td><td>0.80</td><td><code>top_k</code> 20 and <code>presence_penalty</code> 1.5,<a class="cite" href="#s37" data-f="F84">37</a> against endless repetition<a class="cite" href="#s37" data-f="F85">37</a></td></tr>
+                    <tr><th scope="row">DeepSeek-V4-Pro<a class="cite" href="#s38" data-f="F86">38</a> and V4.1-Flash-1214<a class="cite" href="#s39" data-f="F87">39</a></th><td>1.0</td><td>1.0</td><td>Output limit of at least 256K for V4.1-Flash<a class="cite" href="#s39" data-f="F87">39</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>With temperature 0, a thinking Qwen3-8B may answer worse and repeat itself endlessly, its card warns.<a class="cite" href="#s40" data-f="F88">40</a></p>
+
+            <h3 id="steady">On a hosted model without these settings</h3>
+            <p>For one value from a fixed list, such as an order status, name the values in the prompt and check the answer in code. Or use <span data-wiki="structured-outputs.html">structured outputs</span>, which tie it to a description of its fields. For a fixed text, such as a refund notice, let the model choose a template from your code.</p>
+
+            <h3>The same answer twice</h3>
+            <p>Temperature 0 does not guarantee the same answer; Anthropic says so for Claude.<a class="cite" href="#s41" data-f="F30">41</a> In a 2025 test, the same prompt, sent 1000 times to Qwen3-235B at temperature 0, gave 80 different texts.<a class="cite" href="#s42" data-f="F32">42</a> The authors blame the load: a server computes several requests together, and their number changes.<a class="cite" href="#s42" data-f="F31">42</a></p>
+            <p>A <code>seed</code>, a fixed start for the random draw, helps in part. OpenAI's Chat Completions offers one without a guarantee (beta).<a class="cite" href="#s24" data-f="F35">24</a> Gemini has one too.<a class="cite" href="#s31" data-f="F36">31</a></p>
+        </section>
+
+        <section id="mistakes">
+            <h2>Common mistakes</h2>
+            <dl>
+                <dt>Lowering the temperature against false statements</dt>
+                <dd>Suppose order A-1042 is only packed. In the example, temperature 0.5 raises the wrong word "shipped" from 53.3% to 78.6%. In a 2024 study of nine models, values from 0 to 1 made no significant difference to multiple-choice results.<a class="cite" href="#s43" data-f="F40">43</a> Against false statements (<span data-wiki="hallucinations.html">hallucinations</span>), put the status from the order service into the request.</dd>
+                <dt>Changing temperature and top-p together</dt>
+                <dd>You cannot tell which one helped; OpenAI<a class="cite" href="#s16" data-f="F13">16</a> and DeepSeek<a class="cite" href="#s19" data-f="F29">19</a> recommend changing only one. Take a model card's pair, then move one value.</dd>
+                <dt>Trusting temperature 0 in a test</dt>
+                <dd>Comparing the full text can fail without a change in your code. Check over several runs that the answer contains <code>A-1042</code> and <code>shipped</code>. <span data-wiki="evals.html">Evals</span> are sets of such tests.</dd>
+            </dl>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>Your code sends temperature 0 to Gemini 4 and gets HTTP 200. Is the order status now worded the same each time?</summary><p>No. Gemini 4 ignores the value without a warning.<a class="cite" href="#s2" data-f="F24">2</a> Remove it, and keep the wording in a template.</p></details>
+            <details class="question"><summary>GPT-6.3 Astra returns no text, and the status is <code>incomplete</code>. Your limit is 1,000 tokens. Do you ask for a shorter answer?</summary><p>No. The reasoning can use up the limit before any text appears.<a class="cite" href="#s14" data-f="F62">14</a> Raise it; OpenAI recommends at least 25,000 tokens for a start.<a class="cite" href="#s14" data-f="F67">14</a></p></details>
+            <details class="question"><summary>Qwen4-35B-A3B without thinking writes worse on your vLLM server than you expected from its card. What do you check first?</summary><p>Whether your requests carry the card's values for this mode. Without them vLLM takes those from the model's file:<a class="cite" href="#s34" data-f="F99">34</a> temperature 1.0 and top-p 0.95<a class="cite" href="#s36" data-f="F103">36</a> instead of 0.7 and 0.80.<a class="cite" href="#s37" data-f="F84">37</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="how-llms-work.html">How an LLM produces text</a>: where the scores come from</li>
+                <li><a href="context-window.html">Context window</a>: the other limit, for input and answer together</li>
+                <li><span data-wiki="reasoning-models.html">Reasoning models</span>: how to choose the effort</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S1"><a href="https://platform.claude.com/docs/en/api/migration-2026-10-21" target="_blank" rel="noopener">Migrating to API version 2026-10-21</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S5"><a href="https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.6" target="_blank" rel="noopener">What's new in Gemini 3.6 Flash and 3.5 Flash-Lite</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S64"><a href="https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra" target="_blank" rel="noopener">Using GPT-6</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S13"><a href="https://platform.claude.com/docs/en/models/fable-5-2/migration-guide" target="_blank" rel="noopener">Claude Fable 5.2 and Claude Mythos 5.2 migration guide</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S29"><a href="https://arxiv.org/html/1904.09751" target="_blank" rel="noopener">The Curious Case of Neural Text Degeneration</a>. arXiv, 2019. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S37"><a href="https://docs.vllm.ai/en/latest/api/vllm/sampling_params/" target="_blank" rel="noopener">vllm.sampling_params</a>. vLLM. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S31"><a href="https://arxiv.org/html/1805.04833" target="_blank" rel="noopener">Hierarchical Neural Story Generation</a>. arXiv, 2018. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S34"><a href="https://github.com/huggingface/transformers/blob/HEAD/src/transformers/generation/utils.py" target="_blank" rel="noopener">transformers, generation/utils.py</a>. Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S36"><a href="https://github.com/ggml-org/llama.cpp/blob/HEAD/tools/server/README.md" target="_blank" rel="noopener">LLaMA.cpp HTTP Server</a>. ggml-org. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S12"><a href="https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide" target="_blank" rel="noopener">Claude Haiku 5.5 migration guide</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S39"><a href="https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration" target="_blank" rel="noopener">Thinking configuration</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S2"><a href="https://platform.claude.com/docs/en/api/messages/create" target="_blank" rel="noopener">Create a Message</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S25"><a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra" target="_blank" rel="noopener">GPT-6.3 Astra</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S23"><a href="https://developers.openai.com/api/docs/guides/reasoning" target="_blank" rel="noopener">Reasoning models</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S66"><a href="https://developers.openai.com/api/docs/guides/latest-model/gpt-5.5" target="_blank" rel="noopener">Using GPT-5.5</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S22"><a href="https://developers.openai.com/api/reference/resources/responses/methods/create" target="_blank" rel="noopener">Create a model response</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S87"><a href="https://ai.google.dev/gemini-api/docs/text-generation" target="_blank" rel="noopener">Text generation</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S70"><a href="https://docs.cloud.google.com/gemini/platform/models/migrate" target="_blank" rel="noopener">Migrate to the latest Gemini models</a>. Google Cloud. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S55"><a href="https://api-docs.deepseek.com/api/create-chat-completion" target="_blank" rel="noopener">Chat Completions API</a>. DeepSeek. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S85"><a href="https://api-docs.deepseek.com/guides/thinking_mode" target="_blank" rel="noopener">Thinking Mode</a>. DeepSeek. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S74"><a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener">Effort</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S17"><a href="https://ai.google.dev/gemini-api/docs/whats-new-gemini-4-neon" target="_blank" rel="noopener">What's new in Gemini Neon</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S14"><a href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noopener">Models overview</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S43"><a href="https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create" target="_blank" rel="noopener">Create chat completion</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S26"><a href="https://developers.openai.com/api/docs/models/gpt-6-luna" target="_blank" rel="noopener">GPT-6 Luna</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S6"><a href="https://ai.google.dev/api/generate-content" target="_blank" rel="noopener">Generating content</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S46"><a href="https://ai.google.dev/gemini-api/docs/long-decode" target="_blank" rel="noopener">Long decode</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S69"><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency" target="_blank" rel="noopener">Reducing latency</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S16"><a href="https://ai.google.dev/gemini-api/docs/whats-new-gemini-4-carbon" target="_blank" rel="noopener">What's new in Gemini Carbon</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S15"><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Stop reasons and fallback</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S20"><a href="https://ai.google.dev/api/interactions-api" target="_blank" rel="noopener">Gemini Interactions API</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S83"><a href="https://platform.claude.com/docs/en/build-with-claude/thinking/pricing" target="_blank" rel="noopener">Thinking pricing</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S47"><a href="https://ai.google.dev/gemini-api/docs/thinking" target="_blank" rel="noopener">Gemini thinking</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s34" data-s="S76"><a href="https://github.com/vllm-project/vllm/blob/HEAD/docs/getting_started/quickstart.md" target="_blank" rel="noopener">vLLM, quickstart</a>. vLLM. Read Dec 28, 2026.</li>
+                <li id="s35" data-s="S78"><a href="https://github.com/ggml-org/llama.cpp/blob/HEAD/common/common.cpp" target="_blank" rel="noopener">llama.cpp, common/common.cpp</a>. ggml-org. Read Dec 28, 2026.</li>
+                <li id="s36" data-s="S82"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/main" target="_blank" rel="noopener">Qwen4-35B-A3B, files: generation_config.json</a>. Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s37" data-s="S50"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen4-35B-A3B</a>. Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s38" data-s="S51"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro" target="_blank" rel="noopener">DeepSeek-V4-Pro</a>. Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s39" data-s="S52"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214" target="_blank" rel="noopener">DeepSeek-V4.1-Flash-1214</a>. Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s40" data-s="S68"><a href="https://huggingface.co/Qwen/Qwen3-8B" target="_blank" rel="noopener">Qwen3-8B</a>. Hugging Face. Read Dec 28, 2026.</li>
+                <li id="s41" data-s="S40"><a href="https://platform.claude.com/docs/en/about-claude/glossary" target="_blank" rel="noopener">Glossary</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s42" data-s="S38"><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener">Defeating Nondeterminism in LLM Inference</a>. Thinking Machines Lab, 2025. Read Dec 28, 2026.</li>
+                <li id="s43" data-s="S49"><a href="https://arxiv.org/abs/2402.05201" target="_blank" rel="noopener">The Effect of Sampling Temperature on Problem Solving in Large Language Models</a>. arXiv, 2024. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

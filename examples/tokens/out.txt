@@ -1,0 +1,29 @@
+Sentence: Is my order A-1042 still unshipped?
+  o200k_base, 12: Is| my| order| A|-|104|2| still| un|sh|ipped|?
+  Qwen4, 14: Is| my| order| A|-|1|0|4|2| still| un|sh|ipped|?
+  o200k_base numbers: 3031 922 2569 355 12 12204 17 2928 537 1116 8193 30
+
+One message   guess   o200k_base     Qwen4
+  English        54      55  x1.00      57  x1.00
+  German         70      62  x1.13      64  x1.12
+  Russian        57      59  x1.07      59  x1.04
+  Ukrainian      57      79  x1.44      83  x1.46
+  Hindi          58      77  x1.40      99  x1.74
+  Japanese       29      75  x1.36      61  x1.07
+
+The word "page"   o200k_base
+  English                  1   page
+  Russian                  1   странице
+  Ukrainian                3   стор|ін|ці
+
+Five orders       o200k_base  Qwen4
+  JSON, indented         155    201
+  JSON, compact           91    111
+  CSV                     62     82
+
+One id            o200k_base  Qwen4
+  A-1042                   4      6
+  UUID                    30     35
+
+A marker without disallowed_special=(): ValueError
+The same text with it: 12 tokens

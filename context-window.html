@@ -30,7 +30,7 @@
     <main id="main-content" class="page">
         <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
         <h1>Context window</h1>
-        <p class="lead">The context window is the limit on what a model works with in one request: everything you send plus the answer it writes.<a class="cite" href="#s1" data-f="F5">1</a> It is measured in <span data-wiki="tokens.html">tokens</span>, the small pieces into which text is split for a model. A request that is too big can fail, lose its oldest messages or stop in the middle of the answer. So reserve room for the answer, count before sending, and decide in advance what leaves the request first.</p>
+        <p class="lead">The context window is the limit on what a model works with in one request: everything you send plus the answer it writes.<a class="cite" href="#s1" data-f="F5">1</a> It is measured in <a href="tokens.html">tokens</a>, the small pieces into which text is split for a model. A request that is too big can fail, lose its oldest messages or stop in the middle of the answer. So reserve room for the answer, count before sending, and decide in advance what leaves the request first.</p>
 
         <aside class="before">
             <p class="label">Before you read</p>
@@ -240,8 +240,8 @@ After: 5531 of 8000 tokens
         <section id="see-also">
             <h2>See also</h2>
             <ul>
-                <li><span data-wiki="tokens.html">Tokens</span>: why the same text differs in size between models</li>
-                <li><span data-wiki="sampling.html">Temperature, top-p and output length</span>: setting the limit for the answer</li>
+                <li><a href="tokens.html">Tokens</a>: why the same text differs in size between models</li>
+                <li><a href="sampling.html">Temperature, top-p and output length</a>: setting the limit for the answer</li>
                 <li><span data-wiki="context-engineering.html">Context engineering</span>: what goes into the window at each step</li>
                 <li><span data-wiki="agent-memory.html">Agent memory</span>: facts for later sessions, kept outside the window</li>
                 <li><span data-wiki="cost.html">What a request costs</span>: what a long history adds to the bill</li>

@@ -1,0 +1,29 @@
+parcel: {"delivery":2,"refund":0,"invoice":0}
+money: {"delivery":0,"refund":2,"invoice":0}
+invoice: {"delivery":0,"refund":0,"invoice":2}
+
+My parcel has not moved for a week.
+  delivery  98%
+  refund     1%
+  invoice    1%
+  -> delivery
+
+The package is late.
+  delivery  43%
+  refund    16%
+  invoice   41%
+  -> ask a person
+
+The invoice came, but where are the shoes?
+  delivery  27%
+  refund    21%
+  invoice   52%
+  -> ask a person
+
+I want an invoice for my shoes.
+  delivery   8%
+  refund    81%
+  invoice   11%
+  -> refund
+
+Learning and sorting: 0.32 ms

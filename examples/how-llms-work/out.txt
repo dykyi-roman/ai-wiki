@@ -1,0 +1,11 @@
+word       match  weight
+Anna       -1.41    0.01
+returned    0.00    0.05
+A-1042      2.83    0.84
+because     0.00    0.05
+it          0.00    0.05
+lacks       0.00    0.00
+a           0.00    0.00
+cable       2.83    0.00
+sum                 1.00
+"it" receives: order 0.86, customer 0.04

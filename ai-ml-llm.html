@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI, machine learning, LLM: what contains what - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="How AI, machine learning, deep learning and LLMs nest, and how to choose between plain code, a trained model and an LLM for a task.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="AI, machine learning, LLM: what contains what - AI Wiki">
+    <meta property="og:description" content="How AI, machine learning, deep learning and LLMs nest, and how to choose between plain code, a trained model and an LLM for a task.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/ai-ml-llm">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/ai-ml-llm">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#models">Models</a><span aria-current="page">AI, machine learning, LLM: what contains what</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>AI, machine learning, LLM: what contains what</h1>
+        <p class="lead">Artificial intelligence (AI) is the wide word, and a large language model (LLM) is one narrow kind of it. Between the two lie models that learn one task from your own data. Knowing which is which lets you choose: plain code, a trained model or an LLM.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">9 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Place the words of the field in one picture</li>
+                <li>Recognize a task that needs no LLM</li>
+                <li>Read a small classifier and see what it learned</li>
+                <li>Choose between plain code, a trained model and an LLM</li>
+            </ul>
+        </aside>
+
+        <section id="how-it-works">
+            <h2>What contains what</h2>
+            <p>Each box is a special kind of the one around it. The jobs belong to a small online shop.</p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 386" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Four nested boxes. Artificial intelligence, for example an expert system for customs, contains machine learning, for example a word counter that sorts mail. Machine learning contains deep learning, for example a damage check on return photos. Deep learning contains the large language model, which replies to "Where is my order?". Plain code, for example the return deadline, stands outside.</title>
+                    <rect class="d-box" x="8" y="8" width="444" height="290" rx="12"/>
+                    <text class="d-text strong" x="24" y="34">Artificial intelligence (AI)</text>
+                    <text class="d-text small" x="24" y="55">An expert system for customs</text>
+                    <rect class="d-box" x="22" y="70" width="416" height="214" rx="12"/>
+                    <text class="d-text strong" x="38" y="96">Machine learning (ML)</text>
+                    <text class="d-text small" x="38" y="117">A word counter that sorts mail</text>
+                    <rect class="d-box" x="36" y="132" width="388" height="138" rx="12"/>
+                    <text class="d-text strong" x="52" y="158">Deep learning</text>
+                    <text class="d-text small" x="52" y="179">A damage check on return photos</text>
+                    <rect class="d-box hot" x="50" y="194" width="360" height="62" rx="12"/>
+                    <text class="d-text strong" x="66" y="220">Large language model (LLM)</text>
+                    <text class="d-text small" x="66" y="241">A reply to "Where is my order?"</text>
+                    <rect class="d-box soft" x="8" y="316" width="444" height="62" rx="12"/>
+                    <text class="d-text strong" x="24" y="342">Plain code</text>
+                    <text class="d-text small" x="24" y="363">The return deadline</text>
+                </svg>
+                <figcaption>An LLM is one kind of AI; the outer boxes hold others.</figcaption>
+            </figure>
+
+            <dl>
+                <dt>Artificial intelligence</dt>
+                <dd>In the EU's AI Act, an AI system infers from its input how to produce predictions, content, recommendations or decisions.<a class="cite" href="#s1" data-f="F7">1</a> It does not have to learn from data: an expert system holds rules and facts that human experts encoded and infers from them what applies to a new case,<a class="cite" href="#s2" data-f="F10 F11 F87">2</a> for example which customs papers a parcel needs. Plain code, such as a return deadline, only executes the rules people wrote and is not meant to count as AI.<a class="cite" href="#s3" data-f="F12">3</a></dd>
+                <dt>Machine learning</dt>
+                <dd>Training turns data into a model, a set of learned numbers; the model then makes predictions about data it has never seen.<a class="cite" href="#s4" data-f="F5">4</a></dd>
+                <dt>Deep learning</dt>
+                <dd>Machine learning<a class="cite" href="#s5" data-f="F1">5</a> with a deep neural network. A neural network is a model with at least one hidden layer (calculations between input and output); a deep one has more than one.<a class="cite" href="#s4" data-f="F6">4</a></dd>
+                <dt>Large language model</dt>
+                <dd>A language model <a href="how-llms-work.html">estimates how probable</a> a piece of text, a <a href="tokens.html">token</a>, is at its place in a longer text.<a class="cite" href="#s4" data-f="F19">4</a> A large one has a very high number of parameters, the values that training sets. Informally, any language model built on the Transformer, a design of neural networks, is called an LLM.<a class="cite" href="#s4" data-f="F25 F72">4</a></dd>
+            </dl>
+        </section>
+
+        <section id="across-the-boxes">
+            <h2>Words that cut across the boxes</h2>
+            <dl>
+                <dt>Generative or predictive</dt>
+                <dd>Generative AI creates content.<a class="cite" href="#s4" data-f="F14">4</a> LLMs belong here, as do generators of images, music and video.<a class="cite" href="#s4" data-f="F15">4</a> The kinds overlap: Gemini, which Google calls an LLM,<a class="cite" href="#s4" data-f="F85">4</a> can answer with pictures too.<a class="cite" href="#s6" data-f="F83">6</a> Predictive ML (you may also meet "predictive analytics") is the classic, non-generative rest, an informal term.<a class="cite" href="#s4" data-f="F16">4</a> A prediction can typically be checked against reality,<a class="cite" href="#s7" data-f="F20">7</a> such as tomorrow's number of parcels.</dd>
+                <dt>Foundation model</dt>
+                <dd>A model trained on broad data that can be adapted to many tasks. Stanford researchers coined the term<a class="cite" href="#s8" data-f="F22">8</a> in 2021.<a class="cite" href="#s9" data-f="F21">9</a> Their examples include BERT, a language model, and CLIP, which works with images and text,<a class="cite" href="#s8" data-f="F23">8</a> so the term covers more than LLMs.</dd>
+                <dt>Small language model</dt>
+                <dd>A language model with fewer parameters; Google's glossary names no limit.<a class="cite" href="#s4" data-f="F25">4</a> A 2025 paper calls a model small if it runs on a common consumer device and answers one user fast enough;<a class="cite" href="#s10" data-f="F26">10</a> its authors call most models below 10 billion parameters small.<a class="cite" href="#s10" data-f="F27">10</a> Google's Gemma 3 270M is meant for <span data-wiki="fine-tuning.html">fine-tuning</span>, further training on examples of one narrow task.<a class="cite" href="#s11" data-f="F31">11</a> Microsoft warns that its Phi-4-mini cannot store much factual knowledge.<a class="cite" href="#s12" data-f="F30">12</a></dd>
+            </dl>
+        </section>
+
+        <section id="ai-without-an-llm">
+            <h2>Three jobs that can do without an LLM</h2>
+            <div class="table"><table>
+                <thead><tr><th>Job</th><th>What goes in</th><th>What comes out</th><th>Data to learn from</th><th>Usual method</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Classification</th><td>A customer's mail</td><td>A class:<a class="cite" href="#s4" data-f="F34">4</a> delivery, refund or invoice</td><td>Mails with the right answer, the label<a class="cite" href="#s13" data-f="F35">13</a></td><td>Naive Bayes, a linear model (a weighted sum), or gradient boosting (many decision trees added up)<a class="cite" href="#s14" data-f="F37">14</a></td></tr>
+                    <tr><th scope="row">Forecasting</th><td>Weekday, month, holidays</td><td>A number:<a class="cite" href="#s4" data-f="F34">4</a> parcels tomorrow</td><td>Past days with their counts<a class="cite" href="#s13" data-f="F35">13</a></td><td>Regression: a model that predicts a number from parts of the date<a class="cite" href="#s15" data-f="F39">15</a></td></tr>
+                    <tr><th scope="row">Anomaly detection</th><td>A refund: amount, days since the order</td><td>Usual or suspicious<a class="cite" href="#s4" data-f="F43">4</a></td><td>Past refunds, no labels<a class="cite" href="#s13" data-f="F36">13</a></td><td>Isolation forest or local outlier factor;<a class="cite" href="#s16" data-f="F42">16</a> both look for records with few similar ones<a class="cite" href="#s16" data-f="F41">16</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>The first job in PHP: a naive Bayes classifier counts the words of sorted mails. For a new mail, each label starts with its number of sorted mails; each known word multiplies this score by its share among that label's words. Below 80%, the program asks a person.</p>
+            <figure class="code"><figcaption>sort-mail.php</figcaption><pre><code data-file="examples/ai-ml-llm/sort-mail.php">&lt;?php
+declare(strict_types=1);
+
+$sorted = [ // the training data: ten mails, sorted by hand
+    'delivery' =&gt; [
+        'Where is my order? The parcel has not arrived yet.',
+        'The tracking page has not changed for a week.',
+        'The courier left my parcel at the wrong address.',
+        'When will order A-1042 be shipped?',
+    ],
+    'refund' =&gt; [
+        'I sent the shoes back. When do I get my money?',
+        'The lamp arrived broken. Please refund it.',
+        'Cancel the order, I want my money back.',
+    ],
+    'invoice' =&gt; [
+        'Please send me the invoice for order A-1042.',
+        'The VAT number on the invoice is wrong.',
+        'Our company needs a receipt with the full address.',
+    ],
+];
+$new = [
+    'My parcel has not moved for a week.',
+    'The package is late.',
+    'The invoice came, but where are the shoes?',
+    'I want an invoice for my shoes.',
+];
+
+function words(string $text): array
+{
+    return str_word_count(strtolower($text), 1);
+}
+
+// Learning: count how often each word stands in the mails of each label.
+$start = hrtime(true);
+$count = array_map(
+    fn(array $mails) =&gt; array_count_values(words(implode(' ', $mails))),
+    $sorted,
+);
+$known = array_merge(...array_values($count));
+foreach (['parcel', 'money', 'invoice'] as $word) {
+    echo "$word: ";
+    echo json_encode(array_map(fn($words) =&gt; $words[$word] ?? 0, $count)), "\n";
+}
+
+// Sorting: each label starts with its number of mails; each known word then
+// multiplies the score by the word's share among the words of that label.
+foreach ($new as $text) {
+    $score = [];
+    foreach ($count as $label =&gt; $words) {
+        $score[$label] = count($sorted[$label]);
+        foreach (words($text) as $word) {
+            if (isset($known[$word])) { // a word it has never seen says nothing
+                // + 1 for every known word: a label whose mails lack this word
+                // loses score, but does not drop to zero.
+                $score[$label] *= (($words[$word] ?? 0) + 1)
+                    / (array_sum($words) + count($known));
+            }
+        }
+    }
+    echo "\n$text\n";
+    foreach ($score as $label =&gt; $s) {
+        printf("  %-8s %3.0f%%\n", $label, 100 * $s / array_sum($score));
+    }
+    $best = array_search(max($score), $score);
+    $sure = $score[$best] / array_sum($score) &gt;= 0.8;
+    echo '  -&gt; ', $sure ? $best : 'ask a person', "\n";
+}
+printf("\nLearning and sorting: %.2f ms\n", (hrtime(true) - $start) / 1e6);</code></pre></figure>
+            <figure class="code"><figcaption>Output</figcaption><pre><code data-run="examples/ai-ml-llm/out.txt">parcel: {"delivery":2,"refund":0,"invoice":0}
+money: {"delivery":0,"refund":2,"invoice":0}
+invoice: {"delivery":0,"refund":0,"invoice":2}
+
+My parcel has not moved for a week.
+  delivery  98%
+  refund     1%
+  invoice    1%
+  -&gt; delivery
+
+The package is late.
+  delivery  43%
+  refund    16%
+  invoice   41%
+  -&gt; ask a person
+
+The invoice came, but where are the shoes?
+  delivery  27%
+  refund    21%
+  invoice   52%
+  -&gt; ask a person
+
+I want an invoice for my shoes.
+  delivery   8%
+  refund    81%
+  invoice   11%
+  -&gt; refund
+
+Learning and sorting: 0.32 ms</code></pre></figure>
+            <p>This is machine learning: nobody wrote a rule that "parcel" means delivery, and you can read what the program learned. It took under a millisecond and no network call.</p>
+            <p>The other mails show its limits. "Package" and "late" do not occur in the ten mails, and "the" and "is" say little; delivery leads only because it has four sorted mails and invoice three. In the third, "invoice" pulls the wrong way: the program sees single words without order or meaning. The last one wrongly goes to refund, because "I", "want" and "shoes" stand only in refund mails.</p>
+            <p>So 81% is not the chance of being right; naive Bayes estimates it badly.<a class="cite" href="#s17" data-f="F82">17</a> Ten mails are only a demonstration. Keep some sorted mails out of the training and set the limit by the errors on them.</p>
+        </section>
+
+        <section id="in-practice">
+            <h2>Which tool to start with</h2>
+            <div class="table"><table>
+                <thead><tr><th>Task in the shop</th><th>Start with</th><th>Why</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Is the return still in time?</th><td>Plain code</td><td>The rule is known, the answer must be exact</td></tr>
+                    <tr><th scope="row">How many parcels leave tomorrow?</th><td>Forecasting</td><td>The history exists, the next day shows the error</td></tr>
+                    <tr><th scope="row">Is this refund strange?</th><td>Anomaly detection, then a person</td><td>Strange cases cannot be listed in advance</td></tr>
+                    <tr><th scope="row">Which team gets this mail?</th><td>An LLM while few mails are sorted, later a trained classifier</td><td>A few dozen labeled tickets can be enough for Claude, says its vendor;<a class="cite" href="#s18" data-f="F59">18</a> with a few hundred,<a class="cite" href="#s19" data-f="F90">19</a> a small trained model is often as good for less per request<a class="cite" href="#s20" data-f="F50">20</a></td></tr>
+                    <tr><th scope="row">"Where is my order?"</th><td>A status page; for free text, an LLM that can <span data-wiki="tool-calling.html">look up the order</span></td><td>The status is a lookup, only the wording is open</td></tr>
+                </tbody>
+            </table></div>
+
+            <h3>What the measurements say</h3>
+            <ul>
+                <li><strong>Text: with enough labels, try a small trained model.</strong> In a 2026 study, fine-tuned BERT-family models were ahead of prompted GPT-4o and Claude Sonnet 4.5 on two tasks, level on single sentences from film reviews and behind on whole reviews. They cost about 25 to 380 times less per request,<a class="cite" href="#s20" data-f="F50">20</a> training not included.<a class="cite" href="#s20" data-f="F73">20</a> A 2024 paper, in which the best such model beat GPT-3.5, GPT-4 and Claude Opus on all four tasks,<a class="cite" href="#s19" data-f="F51">19</a> puts the sweet spot at 200 to 500 labeled texts.<a class="cite" href="#s19" data-f="F90">19</a> These are small language models,<a class="cite" href="#s19" data-f="F86">19</a> not word counters like the one above.</li>
+                <li><strong>Tables: try decision trees before a neural network.</strong> In 2022, trained on up to 10,000 rows, XGBoost and random forests beat four neural networks. Tables under 3,000 rows and LLMs were not tested.<a class="cite" href="#s21" data-f="F45">21</a></li>
+                <li><strong>Forecasts: an LLM built into the model brought no gain.</strong> In 2024, each of three such forecasters lost to the best of three versions without the LLM in at least 19 of 26 comparisons.<a class="cite" href="#s22" data-f="F52">22</a> The forecasters' slight lead over other methods has other causes, the authors argue.<a class="cite" href="#s22" data-f="F89">22</a> Chat models were not asked.<a class="cite" href="#s22" data-f="F52">22</a></li>
+                <li><strong>Alarms on tables: an LLM can keep up.</strong> In 2025, Gemini 2.5 Pro,<a class="cite" href="#s23" data-f="F71">23</a> given a description of the data and no training, was comparable to trained methods on 20 datasets.<a class="cite" href="#s23" data-f="F57">23</a></li>
+            </ul>
+
+            <h3>A rule to choose</h3>
+            <p>Stop at the first yes:</p>
+            <ol class="flow">
+                <li data-icon="terminal"><strong>Can you write the rule down?</strong><p>Then write it. A lookup in the database counts too.</p><p class="gist">Plain code</p></li>
+                <li data-icon="gauge"><strong>Is the answer a class, a number or an alarm, with many past cases?</strong><p>Train a model. The cases need the right answer, except for an alarm.</p><p class="gist">Trained model</p></li>
+                <li data-icon="message-square"><strong>Is there free text to read or to write?</strong><p>Take an LLM.</p><p class="gist">LLM</p></li>
+            </ol>
+            <p>Three times no: a person decides and collects cases; for an alarm on a table, test an LLM meanwhile.<a class="cite" href="#s23" data-f="F57">23</a> Where the measurements show an LLM level or ahead, compare both on your own cases and follow the result.</p>
+        </section>
+
+        <section id="mistakes">
+            <h2>Common mistakes</h2>
+            <dl>
+                <dt>Saying "AI" and meaning an LLM</dt>
+                <dd>"Add AI to refunds" can mean an alarm, a forecast or an assistant. Some organizations use even AI and machine learning interchangeably.<a class="cite" href="#s4" data-f="F4">4</a> Write down input and output.</dd>
+                <dt>Asking an LLM for exact arithmetic</dt>
+                <dd>In a 2025 test, GPT-4o solved 14 of 50 new school problems and o1 37; some errors were slips in arithmetic.<a class="cite" href="#s24" data-f="F66">24</a> Add up a refund in code, or let the model run code; Claude has a tool for that.<a class="cite" href="#s25" data-f="F67">25</a></dd>
+                <dt>Taking the chat product for the model</dt>
+                <dd>The Claude apps start each conversation with instructions of their own, the system prompt; its updates do not apply to the API.<a class="cite" href="#s26" data-f="F68">26</a> The same model<a class="cite" href="#s27" data-f="F69">27</a> can therefore answer differently through the API, so test there.</dd>
+                <dt>Starting with the largest tool</dt>
+                <dd>An LLM for the return deadline adds a network call and a chance of error. Anthropic recommends the simplest solution possible.<a class="cite" href="#s28" data-f="F60">28</a></dd>
+            </dl>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>Shipping is free above a fixed total. Do you train a model on past orders to decide it?</summary><p>No. The rule is known, so plain code gives the exact answer. Google's first rule of machine learning is not to be afraid to launch without it.<a class="cite" href="#s29" data-f="F62">29</a></p></details>
+            <details class="question"><summary>The shop has 40,000 answered mails, sorted into five teams. What do you try first to sort new ones, and what to draft replies?</summary><p>To sort, a trained classifier: the answer is a class, and there are far more labeled mails than the 200 to 500 of the 2024 paper.<a class="cite" href="#s19" data-f="F90">19</a> Compare it with an LLM on mails kept out of the training. To draft replies, an LLM: a reply is free text, however many old ones there are.</p></details>
+            <details class="question"><summary>A tool draws product pictures from a description. Is it an LLM?</summary><p>The pictures do not tell. Image generators are generative AI, as LLMs are,<a class="cite" href="#s4" data-f="F15">4</a> but Gemini, which Google calls an LLM,<a class="cite" href="#s4" data-f="F85">4</a> can answer with pictures too.<a class="cite" href="#s6" data-f="F83">6</a> Ask which model the tool uses.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="how-llms-work.html">How an LLM produces text</a>: what happens between a request and an answer</li>
+                <li><span data-wiki="training.html">Pre-training, post-training and fine-tuning</span>: where a model gets its knowledge</li>
+                <li><span data-wiki="choosing-a-model.html">Choosing a model</span>: the next step when an LLM is the right tool</li>
+                <li><span data-wiki="multimodal-models.html">Multimodal models</span>: pictures, sound and video as input</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S39"><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-3" target="_blank" rel="noopener">AI Act, Article 3: Definitions</a>. European Commission. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S43"><a href="https://ai-act-service-desk.ec.europa.eu/sites/default/files/2025-08/commission_guidelines_on_the_definition_of_an_artificial_intelligence_system_established_by_regulation_eu_20241689_ai_actenglish_nf2skcqfrtjdfggjavcodopcwz4_112455.PDF" target="_blank" rel="noopener">Guidelines on the definition of an artificial intelligence system</a>, PDF. European Commission, 2025. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S18"><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/recital-12" target="_blank" rel="noopener">AI Act, recital 12</a>. European Commission. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S2"><a href="https://developers.google.com/machine-learning/glossary" target="_blank" rel="noopener">Machine Learning Glossary</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S1"><a href="https://www.deeplearningbook.org/contents/intro.html" target="_blank" rel="noopener">Deep Learning, chapter 1: Introduction</a>. Goodfellow, Bengio, Courville. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S46"><a href="https://ai.google.dev/gemini-api/docs/image-generation" target="_blank" rel="noopener">Nano Banana image generation</a>, Gemini API. Google. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S23"><a href="https://developers.google.com/machine-learning/problem-framing/problem" target="_blank" rel="noopener">Problem framing: understand the problem</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S5"><a href="https://crfm.stanford.edu/report.html" target="_blank" rel="noopener">Report on foundation models</a>. Stanford CRFM. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S4"><a href="https://arxiv.org/abs/2108.07258" target="_blank" rel="noopener">On the Opportunities and Risks of Foundation Models</a>. arXiv, 2021. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S40"><a href="https://arxiv.org/html/2506.02153" target="_blank" rel="noopener">Small Language Models are the Future of Agentic AI</a>. arXiv, 2025. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S9"><a href="https://developers.googleblog.com/en/introducing-gemma-3-270m/" target="_blank" rel="noopener">Introducing Gemma 3 270M</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S8"><a href="https://huggingface.co/microsoft/Phi-4-mini-instruct" target="_blank" rel="noopener">Phi-4-mini-instruct</a>, model card. Microsoft. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S11"><a href="https://scikit-learn.org/stable/glossary.html" target="_blank" rel="noopener">Glossary of Common Terms and API Elements</a>. scikit-learn 1.10. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S24"><a href="https://scikit-learn.org/stable/supervised_learning.html" target="_blank" rel="noopener">Supervised learning</a>. scikit-learn 1.10. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S25"><a href="https://scikit-learn.org/stable/auto_examples/applications/plot_cyclical_feature_engineering.html" target="_blank" rel="noopener">Time-related feature engineering</a>. scikit-learn 1.10. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S10"><a href="https://scikit-learn.org/stable/modules/outlier_detection.html" target="_blank" rel="noopener">Novelty and Outlier Detection</a>. scikit-learn 1.10. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S49"><a href="https://scikit-learn.org/stable/modules/naive_bayes.html" target="_blank" rel="noopener">Naive Bayes</a>. scikit-learn 1.10. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S20"><a href="https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing" target="_blank" rel="noopener">Ticket routing</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S51 S15"><a href="https://arxiv.org/html/2406.08660" target="_blank" rel="noopener">Fine-Tuned 'Small' LLMs (Still) Significantly Outperform Zero-Shot Generative AI Models in Text Classification</a>. arXiv, 2024. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S14"><a href="https://arxiv.org/html/2602.06370" target="_blank" rel="noopener">Cost-Aware Model Selection for Text Classification</a>. arXiv, 2026. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S50"><a href="https://arxiv.org/html/2207.08815" target="_blank" rel="noopener">Why do tree-based models still outperform deep learning on tabular data?</a> arXiv, 2022. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S52"><a href="https://arxiv.org/html/2406.16964" target="_blank" rel="noopener">Are Language Models Actually Useful for Time Series Forecasting?</a> arXiv, 2024. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S33"><a href="https://arxiv.org/html/2510.02060" target="_blank" rel="noopener">ReTabAD: A Benchmark for Restoring Semantic Context in Tabular Anomaly Detection</a>. arXiv, 2025. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S54"><a href="https://arxiv.org/html/2502.11574" target="_blank" rel="noopener">Large Language Models and Mathematical Reasoning Failures</a>. arXiv, 2025. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S36"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool" target="_blank" rel="noopener">Code execution tool</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S37"><a href="https://platform.claude.com/docs/en/release-notes/system-prompts" target="_blank" rel="noopener">System prompts</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S38"><a href="https://platform.claude.com/docs/en/intro" target="_blank" rel="noopener">Intro to Claude</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S19"><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective AI agents</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S22"><a href="https://developers.google.com/machine-learning/guides/rules-of-ml" target="_blank" rel="noopener">Rules of Machine Learning</a>. Google. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>
