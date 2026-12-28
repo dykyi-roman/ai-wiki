@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Context Protocol (MCP) - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="How MCP connects AI applications to tools and data: roles, the current messages, a first server in PHP, and when a plain function is enough.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Model Context Protocol (MCP) - AI Wiki">
+    <meta property="og:description" content="How MCP connects AI applications to tools and data: roles, the current messages, a first server in PHP, and when a plain function is enough.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/mcp">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/mcp">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#protocols">Protocols</a><span aria-current="page">Model Context Protocol (MCP)</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Model Context Protocol (MCP)</h1>
+        <p class="lead">The Model Context Protocol (MCP) is an open standard for connecting AI applications to external systems.<a class="cite" href="#s1" data-f="F1">1</a> You put a system behind one program, an MCP server, and several applications can use it. That pays off when more than one AI application needs the system, or when you do not own the application; when only your own code needs it, a plain function is less work.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">13 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Decide whether a system needs an MCP server or a plain function</li>
+                <li>Read an MCP exchange and recognize a tutorial for an older version</li>
+                <li>Run a small server in PHP and connect it to Claude Code or Codex</li>
+                <li>Name the checks that the protocol leaves to your server</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>What MCP saves you from building</h2>
+            <p>A shop has an order service and a shipping service. Office staff ask about orders in ChatGPT, developers in Claude Code, customers in the chat of the shop. Without a shared protocol, three applications and two services need six connectors, one for each pair. With MCP, each application learns the protocol once and each service gets one server: five pieces of work. A fourth application adds one piece instead of two.</p>
+            <p>Anthropic published MCP on November 25, 2024 and named this problem: every new data source needed its own custom implementation.<a class="cite" href="#s2" data-f="F2 F3">2</a></p>
+        </section>
+
+        <section id="architecture">
+            <h2>Who talks to whom, and where the model sits</h2>
+            <figure class="diagram">
+                <svg viewBox="0 0 720 320" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The model is connected to the host only. Inside the host, one client talks to the order server over stdio and a second client talks to the shipping server over Streamable HTTP.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="10" y="130" width="100" height="70" rx="10"/>
+                    <text class="d-text strong" x="60" y="170" text-anchor="middle">Model</text>
+                    <line class="d-line" x1="112" y1="165" x2="148" y2="165" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="150" y="15" width="220" height="290" rx="10"/>
+                    <text class="d-text strong" x="260" y="45" text-anchor="middle">Host</text>
+                    <text class="d-text small" x="260" y="68" text-anchor="middle">the AI application</text>
+                    <rect class="d-box hot" x="170" y="90" width="180" height="70" rx="10"/>
+                    <text class="d-text strong" x="260" y="120" text-anchor="middle">Client</text>
+                    <text class="d-text small" x="260" y="143" text-anchor="middle">for orders</text>
+                    <rect class="d-box hot" x="170" y="210" width="180" height="70" rx="10"/>
+                    <text class="d-text strong" x="260" y="240" text-anchor="middle">Client</text>
+                    <text class="d-text small" x="260" y="263" text-anchor="middle">for shipping</text>
+                    <line class="d-line hot" x1="352" y1="125" x2="538" y2="125" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="455" y="112" text-anchor="middle">stdio</text>
+                    <line class="d-line hot" x1="352" y1="245" x2="538" y2="245" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="455" y="232" text-anchor="middle">Streamable HTTP</text>
+                    <rect class="d-box hot" x="540" y="90" width="170" height="70" rx="10"/>
+                    <text class="d-text strong" x="625" y="120" text-anchor="middle">Order server</text>
+                    <text class="d-text small" x="625" y="143" text-anchor="middle">local process</text>
+                    <rect class="d-box hot" x="540" y="210" width="170" height="70" rx="10"/>
+                    <text class="d-text strong" x="625" y="240" text-anchor="middle">Shipping server</text>
+                    <text class="d-text small" x="625" y="263" text-anchor="middle">remote service</text>
+                </svg>
+                <figcaption>MCP covers the colored part: the model talks to the host and has no connection to a server. The label stdio stands for standard input and output.</figcaption>
+            </figure>
+            <dl>
+                <dt>Host</dt>
+                <dd>The AI application, such as Claude Code or ChatGPT. It creates the clients, enforces consent and works with the model.<a class="cite" href="#s3" data-f="F11">3</a></dd>
+                <dt>Client</dt>
+                <dd>The part of the host that speaks MCP. Each client talks to exactly one server.<a class="cite" href="#s3" data-f="F12">3</a></dd>
+                <dt>Server</dt>
+                <dd>Your code in front of a system. It is a local process or a remote service.<a class="cite" href="#s3" data-f="F13">3</a> By design it should not be able to read the whole conversation or see into other servers.<a class="cite" href="#s3" data-f="F14">3</a></dd>
+            </dl>
+
+            <h3>Tools, resources and prompts: who decides</h3>
+            <p>A server offers three kinds of things.<a class="cite" href="#s4" data-f="F16">4</a> They differ in who triggers them:</p>
+            <div class="table"><table>
+                <thead><tr><th>Kind</th><th>Who decides</th><th>Methods</th><th>In the shop</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Tool</th><td>the model<a class="cite" href="#s4" data-f="F19">4</a></td><td><code>tools/list</code>, <code>tools/call</code><a class="cite" href="#s5" data-f="F45">5</a></td><td>look up an order, issue a refund</td></tr>
+                    <tr><th scope="row">Resource</th><td>the application<a class="cite" href="#s4" data-f="F18">4</a></td><td><code>resources/list</code>, <code>resources/read</code><a class="cite" href="#s6" data-f="F22">6</a></td><td>the refund policy, attached as context</td></tr>
+                    <tr><th scope="row">Prompt</th><td>the user, for example with a slash command<a class="cite" href="#s4" data-f="F17">4</a></td><td><code>prompts/list</code>, <code>prompts/get</code><a class="cite" href="#s7" data-f="F23">7</a></td><td>"Draft a reply about a late parcel"</td></tr>
+                </tbody>
+            </table></div>
+            <p>A tool is the usual first step. The way a model requests one is called <span data-wiki="tool-calling.html">tool calling</span>.</p>
+
+            <h3>Two transports</h3>
+            <p>With <strong>stdio</strong> the client starts the server as a subprocess,<a class="cite" href="#s8" data-f="F73">8</a> and each message is one line of JSON.<a class="cite" href="#s8" data-f="F74">8</a> With <strong>Streamable HTTP</strong> the server has one endpoint, and the client sends each request as its own POST.<a class="cite" href="#s9" data-f="F76">9</a> Take stdio for a server on the user's machine, HTTP when many people share one server.<a class="cite" href="#s10" data-f="F15">10</a></p>
+        </section>
+
+        <section id="on-the-wire">
+            <h2>One exchange, message by message</h2>
+            <p>MCP messages follow JSON-RPC 2.0: a request has an <code>id</code>, a <code>method</code> and <code>params</code>, and the answer repeats the <code>id</code>.<a class="cite" href="#s11" data-f="F32">11</a> The exchange below uses the current protocol version, 2026-07-28.<a class="cite" href="#s12" data-f="F33">12</a> First the client asks which tools exist (indented here for reading):</p>
+            <figure class="code"><figcaption>Request 1: list the tools</figcaption><pre><code data-run="examples/mcp/out.txt">{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/list",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "shop-chat",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}</code></pre></figure>
+            <p>There is no opening handshake.<a class="cite" href="#s13" data-f="F34">13</a> Every request carries the protocol version and the capabilities of the client in <code>_meta</code>,<a class="cite" href="#s11" data-f="F36 F37">11</a> and the server must not rely on earlier requests.<a class="cite" href="#s11" data-f="F35">11</a> Capabilities are the optional features a client supports,<a class="cite" href="#s14" data-f="F207">14</a> such as asking the user for input; this client names none. A client may call <code>server/discover</code> first to learn which versions the server supports.<a class="cite" href="#s15" data-f="F40 F41">15</a></p>
+            <figure class="code"><figcaption>Answer 1: one tool</figcaption><pre><code data-run="examples/mcp/out.txt">{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "tools": [
+      {
+        "name": "get_order",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "Like A-1042"
+            }
+          },
+          "required": [
+            "order_id"
+          ]
+        },
+        "description": "Returns status and total of one order. Changes nothing."
+      }
+    ],
+    "resultType": "complete",
+    // …
+  }
+}</code></pre></figure>
+            <p><code>inputSchema</code> describes the arguments as a JSON Schema.<a class="cite" href="#s5" data-f="F47">5</a> The host hands name, description and schema to the model. A customer asks "Where is order A-1042?", the model requests the tool, and the client sends the call:</p>
+            <figure class="code"><figcaption>Request 2: call the tool</figcaption><pre><code data-run="examples/mcp/out.txt">{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "get_order",
+    "arguments": {
+      "order_id": "A-1042"
+    },
+    "_meta": {
+      // …
+    }
+  }
+}</code></pre></figure>
+            <figure class="code"><figcaption>Answer 2: the order</figcaption><pre><code data-run="examples/mcp/out.txt">"result": {
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"id\":\"A-1042\",\"status\":\"shipped\",\"total\":\"59.90 EUR\"}"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "id": "A-1042",
+    "status": "shipped",
+    "total": "59.90 EUR"
+  },
+  "resultType": "complete",
+  // …
+}</code></pre></figure>
+
+            <p>The order arrives twice: <code>structuredContent</code> holds it as data,<a class="cite" href="#s14" data-f="F209">14</a> and <code>content</code> repeats it as text for older clients.<a class="cite" href="#s5" data-f="F211">5</a> The host gives the result to the model, and the model writes the reply.</p>
+
+            <h3>Two kinds of errors</h3>
+            <p>The model asks for <code>A-9999</code>, which does not exist. The server answers with a normal result marked as an error:</p>
+            <figure class="code"><figcaption>Answer 3: a tool execution error</figcaption><pre><code data-run="examples/mcp/out.txt">"result": {
+  "content": [
+    {
+      "type": "text",
+      "text": "No order A-9999. Ids look like A-1042. Ask the customer again."
+    }
+  ],
+  "isError": true,
+  "resultType": "complete",
+  // …
+}</code></pre></figure>
+            <p>Clients should pass this kind to the model so that it can correct itself.<a class="cite" href="#s5" data-f="F51">5</a> The text is therefore written for the model: what went wrong and what to do next. A call without <code>order_id</code> fails in another way:</p>
+            <figure class="code"><figcaption>Answer 4: a protocol error</figcaption><pre><code data-run="examples/mcp/out.txt">"error": {
+  "code": -32602,
+  // …
+  "data": {
+    "validation_errors": [
+      {
+        "pointer": "/",
+        "keyword": "required",
+        "message": "Missing required properties: `order_id`."
+      }
+    ]
+  }
+}</code></pre></figure>
+            <p>A protocol error reports a broken request or an unknown tool,<a class="cite" href="#s5" data-f="F50">5</a> so do not count on the model seeing it. The specification lists failed input validation under tool execution errors,<a class="cite" href="#s5" data-f="F50">5</a> but the PHP SDK used below answers a schema mismatch with this protocol error and does not call your code.<a class="cite" href="#s16" data-f="F176">16</a> Keep the schema loose and check the format in the handler when the model should learn from a wrong value.</p>
+
+            <h3>How to spot an older tutorial</h3>
+            <p>A tutorial that starts with <code>initialize</code> shows version 2025-11-25 or earlier, which the specification calls legacy.<a class="cite" href="#s13" data-f="F54">13</a></p>
+            <div class="table"><table>
+                <thead><tr><th>Question</th><th>Up to 2025-11-25</th><th>Since 2026-07-28</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">What comes first?</th><td>an <code>initialize</code> request, answered with the version and capabilities of the server<a class="cite" href="#s17" data-f="F55">17</a></td><td>any request; the handshake is removed<a class="cite" href="#s18" data-f="F59">18</a></td></tr>
+                    <tr><th scope="row">Is there a session?</th><td>over HTTP the server may assign an <code>MCP-Session-Id</code><a class="cite" href="#s19" data-f="F57">19</a></td><td>no; a server that needs state returns a handle, such as a cart id, from a tool, and later calls pass it as an argument<a class="cite" href="#s5" data-f="F52">5</a></td></tr>
+                    <tr><th scope="row">How does the server ask the user something?</th><td>it sends its own request, <code>elicitation/create</code><a class="cite" href="#s20" data-f="F28">20</a></td><td>it answers with <code>"resultType": "input_required"</code> instead of <code>"complete"</code>,<a class="cite" href="#s11" data-f="F43">11</a> and the client repeats the request with the input added<a class="cite" href="#s20" data-f="F28 F29">20</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>The two generations do not understand each other<a class="cite" href="#s13" data-f="F65 F66">13</a> unless the client or the server speaks both.<a class="cite" href="#s13" data-f="F67 F68">13</a></p>
+        </section>
+
+        <section id="example">
+            <h2>A first server in PHP</h2>
+            <p>This server gave the answers above:</p>
+            <figure class="code"><figcaption>server.php</figcaption><pre><code data-file="examples/mcp/server.php">&lt;?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Mcp\Server\Exception\ToolCallException;
+use Mcp\Server\Server;
+use Mcp\Server\Transport\StdioTransport;
+
+// Stands in for the order database.
+$orders = [
+    'A-1042' =&gt; ['id' =&gt; 'A-1042', 'status' =&gt; 'shipped', 'total' =&gt; '59.90 EUR'],
+    'A-1043' =&gt; ['id' =&gt; 'A-1043', 'status' =&gt; 'paid', 'total' =&gt; '12.00 EUR'],
+];
+
+$getOrder = static function (string $order_id) use ($orders): array {
+    return $orders[$order_id] ?? throw new ToolCallException(
+        "No order {$order_id}. Ids look like A-1042. Ask the customer again.",
+    );
+};
+
+$server = Server::builder()
+    -&gt;setServerInfo('shop-orders', '1.0.0')
+    -&gt;addTool(
+        handler: $getOrder,
+        name: 'get_order',
+        description: 'Returns status and total of one order. Changes nothing.',
+        inputSchema: [
+            'type' =&gt; 'object',
+            'properties' =&gt; [
+                'order_id' =&gt; [
+                    'type' =&gt; 'string',
+                    'description' =&gt; 'Like A-1042',
+                ],
+            ],
+            'required' =&gt; ['order_id'],
+        ],
+    )
+    -&gt;build();
+
+exit($server-&gt;run(new StdioTransport()));</code></pre></figure>
+            <p>Three details matter when you change it:</p>
+            <ul>
+                <li>The SDK binds arguments by name, so the property <code>order_id</code> and the parameter <code>$order_id</code> must match.<a class="cite" href="#s21" data-f="F175">21</a></li>
+                <li><code>ToolCallException</code> becomes the readable error of answer 3.<a class="cite" href="#s22" data-f="F177">22</a> Any other exception reaches the client as a protocol error with a generic message.<a class="cite" href="#s23" data-f="F111">23</a></li>
+                <li>The model reads the description when it chooses a tool. Say what the tool returns and whether it changes anything.</li>
+            </ul>
+            <aside class="note warn"><p>Over stdio, standard output belongs to the protocol. One <code>echo</code> or <code>var_dump()</code> in a handler corrupts the stream; write diagnostics to <code>STDERR</code>.<a class="cite" href="#s24" data-f="F108">24</a></p></aside>
+            <p>Install the official SDK in the folder of <code>server.php</code> with <code>composer require mcp/sdk:0.10.0</code>; it needs PHP 8.2 or later.<a class="cite" href="#s25" data-f="F95">25</a> The SDK calls itself experimental until its first major release<a class="cite" href="#s26" data-f="F96">26</a> and changed most of its imports in 0.10.0, so older examples do not run unchanged.<a class="cite" href="#s27" data-f="F115">27</a> Do not start from an older version: published advisories describe memory exhaustion in the HTTP client of 0.5.0 to 0.7.0<a class="cite" href="#s28" data-f="F162 F163">28</a> and in the OAuth endpoints of 0.8.0 to 0.8.1.<a class="cite" href="#s29" data-f="F158 F160">29</a></p>
+
+            <h3>Connect Claude Code and Codex</h3>
+            <p>Both run the command on your machine,<a class="cite" href="#s8" data-f="F73">8</a> so <code>php</code> must be installed there. Use an absolute path to the script:</p>
+            <figure class="code"><figcaption>Claude Code</figcaption><pre><code data-shown="S50">claude mcp add --transport stdio shop-orders -- php /srv/shop/server.php</code></pre></figure>
+            <figure class="code"><figcaption>Codex</figcaption><pre><code data-shown="S53">codex mcp add shop-orders -- php /srv/shop/server.php</code></pre></figure>
+            <p>Claude Code loads the server only in the project where you added it.<a class="cite" href="#s30" data-f="F180">30</a> Put <code>--scope user</code> before <code>--</code> to have it in all your projects.<a class="cite" href="#s30" data-f="F183 F215">30</a> Codex keeps its servers in <code>~/.codex/config.toml</code> by default.<a class="cite" href="#s31" data-f="F184">31</a></p>
+            <p>Claude Code supports the 2026-07-28 version from v2.1.323 on.<a class="cite" href="#s30" data-f="F139">30</a> A server built like this one answers old and new clients alike.<a class="cite" href="#s32" data-f="F102">32</a> The ChatGPT desktop app can start it too.<a class="cite" href="#s31" data-f="F146">31</a> ChatGPT on the web connects custom servers over HTTP<a class="cite" href="#s33" data-f="F144">33</a> or through OpenAI's Secure MCP Tunnel, which also forwards to stdio servers.<a class="cite" href="#s34" data-f="F242">34</a></p>
+            <p>The Inspector, the project's own tool for testing and debugging servers,<a class="cite" href="#s35" data-f="F117">35</a> lets you try the server without a model: run <code>npx @modelcontextprotocol/inspector php server.php</code> in its folder.<a class="cite" href="#s36" data-f="F119">36</a> It needs Node.js 22.23.4, 24.22.1 or 26.12.1, or a later release of the same line.<a class="cite" href="#s35" data-f="F120">35</a></p>
+        </section>
+
+        <section id="security">
+            <h2>What the protocol leaves to you</h2>
+            <p>The specification treats tools as arbitrary code execution and requires the host to get the user's consent before a call,<a class="cite" href="#s37" data-f="F124">37</a> but says that MCP cannot enforce this at the protocol level.<a class="cite" href="#s37" data-f="F125">37</a> The work is divided:</p>
+            <ul>
+                <li><strong>The host</strong> should leave a person able to deny a call.<a class="cite" href="#s5" data-f="F126">5</a> It treats a server's own hints about its tools as untrusted, unless it trusts the server.<a class="cite" href="#s5" data-f="F128">5</a></li>
+                <li><strong>The server</strong> must validate inputs, control access, limit the rate of calls and sanitize outputs.<a class="cite" href="#s5" data-f="F127">5</a> The example has no access control: it returns any order to anybody who can start it.</li>
+                <li><strong>Over stdio</strong>, the server reads credentials from the environment.<a class="cite" href="#s38" data-f="F130">38</a></li>
+                <li><strong>Over HTTP</strong>, every server must check the <code>Origin</code> header against DNS rebinding, where a web page reaches a server through the visitor's browser.<a class="cite" href="#s9" data-f="F82">9</a> A protected server is an OAuth 2.1 resource server:<a class="cite" href="#s38" data-f="F131">38</a> it accepts only access tokens that an authorization server has issued for it.<a class="cite" href="#s38" data-f="F134">38</a></li>
+            </ul>
+            <p>A tool that writes needs one more decision. If the answer to a call is lost, the tool may already have run, and a second call can repeat the effect.<a class="cite" href="#s5" data-f="F53">5</a> A refund tool should refund once per idempotency key: a value that stays the same when the call is repeated, such as the id of the return.</p>
+            <p>A local server has the rights of the application that starts it,<a class="cite" href="#s39" data-f="F241">39</a> and the model reads what any server sends, so connect servers you trust. Attacks through servers and the full authorization flow are the subject of <span data-wiki="mcp-security.html">MCP security</span>.</p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>When to put a system behind an MCP server</h2>
+            <p>Build a server when one of these is true:</p>
+            <ul>
+                <li>Two or more AI applications need the same system.</li>
+                <li>The application belongs to somebody else, such as ChatGPT or Claude, and MCP is its way in.</li>
+                <li>The team that owns the system should also own what an <span data-wiki="what-is-an-agent.html">agent</span> may do with it.</li>
+            </ul>
+            <p>Choose something simpler in these cases:</p>
+            <ul>
+                <li><strong>One application of your own with a few tools.</strong> Call a function. A server adds a process, a protocol version and a dependency, and nobody else uses it.</li>
+                <li><strong>The agent has a shell and the system has a good command line tool.</strong> The Claude Code documentation prefers tools such as <code>gh</code> and <code>aws</code> because they use less of the <a href="context-window.html">context window</a>.<a class="cite" href="#s40" data-f="F150">40</a> Microsoft says coding agents may do better with the command line version of Playwright than with its MCP server, and keeps MCP for loops that need persistent state.<a class="cite" href="#s41" data-f="F151 F152">41</a></li>
+                <li><strong>The agent lacks instructions, not access.</strong> A server adds tools and data; guidance belongs in the agent's own instructions. A <span data-wiki="which-extension.html">skill, a hook and a subagent</span> are further ways to extend an agent.</li>
+                <li><strong>Two agents hand tasks to each other, or an editor talks to an agent.</strong> Those are the jobs of <span data-wiki="a2a.html">Agent2Agent (A2A)</span> and the <span data-wiki="acp.html">Agent Client Protocol (ACP)</span>.</li>
+            </ul>
+            <p>With many tools, loading every definition up front and passing intermediate results through the context window slows agents and raises costs, Anthropic warned in November 2025.<a class="cite" href="#s42" data-f="F154">42</a> With recent models, Claude Code by default holds the definitions back at the start of a session,<a class="cite" href="#s30" data-f="F185 F188">30</a> while the Claude API, through its MCP connector, sends all descriptions up front unless you defer them.<a class="cite" href="#s43" data-f="F196">43</a> Offer the few tools that answer real questions, not one for each endpoint of your API.</p>
+            <p>You may also read about an <strong>MCP knowledge server</strong>: a server that offers documents, as resources<a class="cite" href="#s6" data-f="F236">6</a> or through a lookup tool<a class="cite" href="#s5" data-f="F237">5</a> such as <code>search</code>.<a class="cite" href="#s5" data-f="F238">5</a></p>
+        </section>
+
+        <section id="status">
+            <h2>Version, support and governance</h2>
+            <p>The current version is 2026-07-28.<a class="cite" href="#s12" data-f="F33">12</a> New versions are planned every six months, generally in March and September.<a class="cite" href="#s44" data-f="F92">44</a> A deprecated feature stays for at least twelve months;<a class="cite" href="#s45" data-f="F91">45</a> an active security risk can shorten that, but not below ninety days.<a class="cite" href="#s45" data-f="F216 F217">45</a> Do not build on these:</p>
+            <div class="table"><table>
+                <thead><tr><th>Deprecated</th><th>What it did</th><th>Use instead</th><th>Earliest removal: first version on or after</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Sampling</th><td>the server asks for a model answer through the client<a class="cite" href="#s46" data-f="F212">46</a></td><td>the API of a model provider<a class="cite" href="#s47" data-f="F85">47</a></td><td>2027-07-28<a class="cite" href="#s47" data-f="F85">47</a></td></tr>
+                    <tr><th scope="row">Roots</th><td>the client names the relevant directories and files<a class="cite" href="#s48" data-f="F213">48</a></td><td>tool parameters, resource URIs or server configuration<a class="cite" href="#s47" data-f="F84">47</a></td><td>2027-07-28<a class="cite" href="#s47" data-f="F84">47</a></td></tr>
+                    <tr><th scope="row">Logging</th><td>the server sends log messages to the client<a class="cite" href="#s49" data-f="F214">49</a></td><td><code>stderr</code> or OpenTelemetry<a class="cite" href="#s47" data-f="F86">47</a></td><td>2027-07-28<a class="cite" href="#s47" data-f="F86">47</a></td></tr>
+                    <tr><th scope="row">Dynamic Client Registration</th><td>the client describes itself to an authorization server and gets a client ID back<a class="cite" href="#s50" data-f="F219">50</a></td><td>Client ID Metadata Documents:<a class="cite" href="#s47" data-f="F87">47</a> the client publishes a JSON file about itself and uses the address as its client ID<a class="cite" href="#s51" data-f="F221">51</a></td><td>2027-07-28<a class="cite" href="#s47" data-f="F87">47</a></td></tr>
+                    <tr><th scope="row">HTTP+SSE transport</th><td>the remote transport of 2024, built on server-sent events<a class="cite" href="#s47" data-f="F83">47</a></td><td>Streamable HTTP<a class="cite" href="#s47" data-f="F83">47</a></td><td>2026-09-03<a class="cite" href="#s47" data-f="F83">47</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>As of December 28, 2026 none of them has been removed.<a class="cite" href="#s47" data-f="F89">47</a> The date for HTTP+SSE has passed, so the next version may drop it.<a class="cite" href="#s47" data-f="F83">47</a> Dynamic Client Registration remains for authorization servers that do not support the replacement.<a class="cite" href="#s51" data-f="F228">51</a></p>
+            <p>On December 28, 2026 applications supported different parts of MCP, so check yours before you design the server:</p>
+            <div class="table"><table>
+                <thead><tr><th>Application</th><th>What it accepts</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Claude apps and Claude Code</th><td>remote servers,<a class="cite" href="#s52" data-f="F136">52</a> with tools, prompts and resources;<a class="cite" href="#s52" data-f="F137">52</a> Claude Code<a class="cite" href="#s30" data-f="F215">30</a> and the Claude desktop app<a class="cite" href="#s52" data-f="F240">52</a> also start local servers</td></tr>
+                    <tr><th scope="row">Claude API, MCP connector (beta)</th><td>servers with a public HTTP address,<a class="cite" href="#s43" data-f="F142">43</a> with tools only<a class="cite" href="#s43" data-f="F141">43</a></td></tr>
+                    <tr><th scope="row">ChatGPT on the web</th><td>servers over HTTP<a class="cite" href="#s33" data-f="F144">33</a> or through a tunnel,<a class="cite" href="#s53" data-f="F243">53</a> with read and write tools,<a class="cite" href="#s33" data-f="F143">33</a> for Business and Enterprise/Edu customers<a class="cite" href="#s53" data-f="F145">53</a></td></tr>
+                    <tr><th scope="row">ChatGPT desktop app, Codex CLI and IDE extension</th><td>local servers over stdio and remote ones over Streamable HTTP,<a class="cite" href="#s31" data-f="F146">31</a> with tools and the server's <code>instructions</code>, its general guidance<a class="cite" href="#s31" data-f="F233 F235">31</a></td></tr>
+                    <tr><th scope="row">GitHub Copilot in VS Code</th><td>local and remote servers,<a class="cite" href="#s54" data-f="F206">54</a> with tools<a class="cite" href="#s54" data-f="F198">54</a> and requests for user input;<a class="cite" href="#s54" data-f="F200">54</a> MCP prompts are not offered as slash commands<a class="cite" href="#s54" data-f="F202">54</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>On December 9, 2025 Anthropic announced the donation of MCP to the Agentic AI Foundation, a fund under the Linux Foundation.<a class="cite" href="#s55" data-f="F5">55</a> The MCP maintainers make the technical decisions; the lead maintainers have the final say.<a class="cite" href="#s56" data-f="F8">56</a></p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The chat of the shop is your own code and needs two tools of the order service. No other application asks for them. Do you build an MCP server?</summary><p>No, call a function. A server adds a process, a protocol version and a dependency, and nobody else would use it. Decide again when a second application needs the orders.</p></details>
+            <details class="question"><summary>The office staff want order lookups in ChatGPT on the web. Is the server from this page enough?</summary><p>Not yet. On a Business or Enterprise/Edu plan,<a class="cite" href="#s53" data-f="F145">53</a> ChatGPT on the web connects custom servers over HTTP<a class="cite" href="#s33" data-f="F144">33</a> or through OpenAI's Secure MCP Tunnel,<a class="cite" href="#s53" data-f="F243">53</a> and this one speaks stdio, so it needs one of the two. Before many people use it, it also needs the access control<a class="cite" href="#s5" data-f="F127">5</a> that the example leaves out.</p></details>
+            <details class="question"><summary>The model called a refund tool, and the answer got lost. May the call be repeated?</summary><p>Yes, if the tool refunds once per idempotency key, such as the id of the return. The first call may already have run,<a class="cite" href="#s5" data-f="F53">5</a> so without the key the customer can get the money twice.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><span data-wiki="lab-mcp-server.html">Lab: an MCP server in PHP</span>: build the order server step by step, with resources and prompts next to the tool.</li>
+                <li><span data-wiki="mcp-security.html">MCP security</span>: read it before a server gets a tool that writes or a public address.</li>
+                <li><a href="mcp-a2a-acp.html">MCP, A2A and ACP compared</a>: which protocol connects what.</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S2"><a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro" target="_blank" rel="noopener">What is the Model Context Protocol?</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S27"><a href="https://www.anthropic.com/news/model-context-protocol" target="_blank" rel="noopener">Introducing the Model Context Protocol</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S8"><a href="https://modelcontextprotocol.io/specification/2026-07-28/architecture" target="_blank" rel="noopener">Architecture, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S16"><a href="https://modelcontextprotocol.io/specification/2026-07-28/server" target="_blank" rel="noopener">Server features, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S18"><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener">Tools, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S19"><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/resources" target="_blank" rel="noopener">Resources, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S20"><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/prompts" target="_blank" rel="noopener">Prompts, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S14"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio" target="_blank" rel="noopener">stdio transport, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S15"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http" target="_blank" rel="noopener">Streamable HTTP transport, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S3"><a href="https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture" target="_blank" rel="noopener">Architecture overview</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S9"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic" target="_blank" rel="noopener">Base protocol, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S4"><a href="https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning" target="_blank" rel="noopener">Versioning</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S10"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning" target="_blank" rel="noopener">Versioning and compatibility, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S98"><a href="https://modelcontextprotocol.io/specification/2026-07-28/schema" target="_blank" rel="noopener">Schema reference, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S17"><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/discover" target="_blank" rel="noopener">Discovery, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S87"><a href="https://github.com/modelcontextprotocol/php-sdk/blob/v0.10.0/docs/servers/schemas.md" target="_blank" rel="noopener">docs/servers/schemas.md, v0.10.0</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S46"><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle" target="_blank" rel="noopener">Lifecycle, specification 2025-11-25</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S6"><a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" target="_blank" rel="noopener">Key changes, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S47"><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports" target="_blank" rel="noopener">Transports, specification 2025-11-25</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S12"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr" target="_blank" rel="noopener">Multi round-trip requests, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S97"><a href="https://github.com/modelcontextprotocol/php-sdk/blob/v0.10.0/src/Server/Capability/Registry/ReferenceHandler.php" target="_blank" rel="noopener">ReferenceHandler.php, v0.10.0</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S86"><a href="https://github.com/modelcontextprotocol/php-sdk/blob/v0.10.0/docs/servers/tools.md" target="_blank" rel="noopener">docs/servers/tools.md, v0.10.0</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S60"><a href="https://github.com/modelcontextprotocol/php-sdk/blob/HEAD/docs/servers/tools.md" target="_blank" rel="noopener">docs/servers/tools.md</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S81"><a href="https://github.com/modelcontextprotocol/php-sdk/blob/v0.10.0/docs/get-started/first-server.md" target="_blank" rel="noopener">docs/get-started/first-server.md, v0.10.0</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S39"><a href="https://packagist.org/packages/mcp/sdk" target="_blank" rel="noopener">mcp/sdk</a>. Packagist. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S36"><a href="https://github.com/modelcontextprotocol/php-sdk" target="_blank" rel="noopener">README of the PHP SDK</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S82"><a href="https://github.com/modelcontextprotocol/php-sdk/blob/v0.10.0/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md, v0.10.0</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S96"><a href="https://github.com/modelcontextprotocol/php-sdk/security/advisories/GHSA-7m52-jw36-44r3" target="_blank" rel="noopener">Advisory GHSA-7m52-jw36-44r3</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S95"><a href="https://github.com/modelcontextprotocol/php-sdk/security/advisories/GHSA-f4rf-6ghj-mhr6" target="_blank" rel="noopener">Advisory GHSA-f4rf-6ghj-mhr6</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S50"><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Connect Claude Code to tools via MCP</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S53"><a href="https://learn.chatgpt.com/docs/extend/mcp" target="_blank" rel="noopener">Model Context Protocol, ChatGPT Learn</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S63"><a href="https://github.com/modelcontextprotocol/php-sdk/blob/HEAD/docs/protocol-versions.md" target="_blank" rel="noopener">docs/protocol-versions.md</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S54"><a href="https://developers.openai.com/api/docs/guides/developer-mode" target="_blank" rel="noopener">Add custom MCP server</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s34" data-s="S109"><a href="https://developers.openai.com/api/docs/guides/secure-mcp-tunnels" target="_blank" rel="noopener">Secure MCP Tunnel</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s35" data-s="S31"><a href="https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector" target="_blank" rel="noopener">MCP Inspector</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s36" data-s="S58"><a href="https://github.com/modelcontextprotocol/php-sdk/blob/HEAD/docs/get-started/inspector.md" target="_blank" rel="noopener">docs/get-started/inspector.md</a>. PHP SDK for MCP, GitHub. Read Dec 28, 2026.</li>
+                <li id="s37" data-s="S5"><a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener">Specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s38" data-s="S24"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener">Authorization, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s39" data-s="S45"><a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices" target="_blank" rel="noopener">Security best practices</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s40" data-s="S78"><a href="https://code.claude.com/docs/en/costs" target="_blank" rel="noopener">Manage costs effectively, Claude Code</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s41" data-s="S55"><a href="https://github.com/microsoft/playwright-mcp" target="_blank" rel="noopener">README of Playwright MCP</a>. Microsoft, GitHub. Read Dec 28, 2026.</li>
+                <li id="s42" data-s="S71"><a href="https://www.anthropic.com/research/code-execution-with-mcp" target="_blank" rel="noopener">Code execution with MCP</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s43" data-s="S56"><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector" target="_blank" rel="noopener">MCP connector, Claude API</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s44" data-s="S76"><a href="https://modelcontextprotocol.io/community/release-cycle" target="_blank" rel="noopener">Release cycle</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s45" data-s="S26"><a href="https://modelcontextprotocol.io/community/feature-lifecycle" target="_blank" rel="noopener">Feature lifecycle and deprecation</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s46" data-s="S21"><a href="https://modelcontextprotocol.io/specification/2026-07-28/client/sampling" target="_blank" rel="noopener">Sampling, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s47" data-s="S7"><a href="https://modelcontextprotocol.io/specification/2026-07-28/deprecated" target="_blank" rel="noopener">Deprecated features</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s48" data-s="S22"><a href="https://modelcontextprotocol.io/specification/2026-07-28/client/roots" target="_blank" rel="noopener">Roots, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s49" data-s="S49"><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/logging" target="_blank" rel="noopener">Logging, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s50" data-s="S108"><a href="https://www.rfc-editor.org/rfc/rfc7591.html" target="_blank" rel="noopener">OAuth 2.0 Dynamic Client Registration Protocol, RFC 7591</a>. IETF. Read Dec 28, 2026.</li>
+                <li id="s51" data-s="S105"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration" target="_blank" rel="noopener">Client registration, specification 2026-07-28</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s52" data-s="S52"><a href="https://claude.com/docs/connectors/building" target="_blank" rel="noopener">Build an MCP server for Claude</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s53" data-s="S70"><a href="https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt" target="_blank" rel="noopener">Connecting custom MCP servers in ChatGPT</a>. OpenAI Help Center. Read Dec 28, 2026.</li>
+                <li id="s54" data-s="S73"><a href="https://code.visualstudio.com/api/extension-guides/ai/mcp" target="_blank" rel="noopener">Integrate MCP servers with Copilot</a>. Visual Studio Code. Read Dec 28, 2026.</li>
+                <li id="s55" data-s="S28"><a href="https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/" target="_blank" rel="noopener">MCP joins the Agentic AI Foundation</a>. Model Context Protocol Blog. Read Dec 28, 2026.</li>
+                <li id="s56" data-s="S25"><a href="https://modelcontextprotocol.io/community/governance" target="_blank" rel="noopener">Governance and stewardship</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

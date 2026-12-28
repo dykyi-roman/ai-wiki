@@ -1,0 +1,177 @@
+>>> request
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/list",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "shop-chat",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+<<< answer
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "tools": [
+      {
+        "name": "get_order",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "Like A-1042"
+            }
+          },
+          "required": [
+            "order_id"
+          ]
+        },
+        "description": "Returns status and total of one order. Changes nothing."
+      }
+    ],
+    "resultType": "complete",
+    "ttlMs": 0,
+    "cacheScope": "private",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "shop-orders",
+        "version": "1.0.0"
+      }
+    }
+  }
+}
+
+>>> request
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "get_order",
+    "arguments": {
+      "order_id": "A-1042"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "shop-chat",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+<<< answer
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"id\":\"A-1042\",\"status\":\"shipped\",\"total\":\"59.90 EUR\"}"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "id": "A-1042",
+      "status": "shipped",
+      "total": "59.90 EUR"
+    },
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "shop-orders",
+        "version": "1.0.0"
+      }
+    }
+  }
+}
+
+>>> request
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "get_order",
+    "arguments": {
+      "order_id": "A-9999"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "shop-chat",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+<<< answer
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "No order A-9999. Ids look like A-1042. Ask the customer again."
+      }
+    ],
+    "isError": true,
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "shop-orders",
+        "version": "1.0.0"
+      }
+    }
+  }
+}
+
+>>> request
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "tools/call",
+  "params": {
+    "name": "get_order",
+    "arguments": {},
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "shop-chat",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+<<< answer
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "error": {
+    "code": -32602,
+    "message": "Invalid parameters for tool 'get_order': Missing required properties: `order_id`.",
+    "data": {
+      "validation_errors": [
+        {
+          "pointer": "/",
+          "keyword": "required",
+          "message": "Missing required properties: `order_id`."
+        }
+      ]
+    }
+  }
+}
+
