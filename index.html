@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Wiki: from LLMs to autonomous agents | Dykyi Roman</title>
+    <meta name="description" content="A technical encyclopedia of AI: models, context, agents, protocols and tools, from the first terms to production, with code and dated sources.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="AI Wiki: from LLMs to autonomous agents">
+    <meta property="og:description" content="A technical encyclopedia of AI: models, context, agents, protocols and tools, from the first terms to production, with code and dated sources.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dykyi-roman.github.io/ai-wiki/">
+    <meta property="og:image" content="https://dykyi-roman.github.io/images/og-cover.jpg">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/ai-wiki/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://dykyi-roman.github.io/ai-wiki/">
+    <link rel="stylesheet" href="/ai-wiki/assets/wiki.css">
+    <script src="/ai-wiki/assets/wiki.js"></script>
+    <script src="/resources/analytics.js"></script>
+</head>
+<body class="home">
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/ai-wiki/" aria-current="page">AI Wiki</a>
+    <a class="all-pages" href="#pages">All pages</a>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/ai-wiki/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <h1>AI engineering, from LLMs to autonomous agents</h1>
+        <p class="lead">A technical encyclopedia. Each page explains one topic: what it is, how it works inside and when to use it, with diagrams, code and sources.</p>
+
+        <section id="map">
+            <h2>AI ecosystem map</h2>
+            <nav class="map" aria-label="AI ecosystem map">
+                <ul>
+                    <li class="two">
+                        <p>Applications</p>
+                        <a href="#products" data-icon="products"><b>Products</b><span>AI features, pricing, automation platforms</span></a>
+                        <a href="#beyond-text" data-icon="beyond-text"><b>Beyond text</b><span>Images, voice, computer use, robots</span></a>
+                    </li>
+                    <li class="two">
+                        <p>Agent layer</p>
+                        <a href="#agents" data-icon="agents"><b>Agents</b><span>Agent loop, tool calling, multi-agent systems</span></a>
+                        <a href="#extending-agents" data-icon="extending-agents"><b>Extending agents</b><span>Skills, hooks, subagents, plugins</span></a>
+                    </li>
+                    <li>
+                        <p>Integration layer</p>
+                        <a href="#protocols" data-icon="protocols"><b>Protocols</b><span>MCP, A2A, ACP, LLM APIs, streaming</span></a>
+                    </li>
+                    <li class="two">
+                        <p>Context and intelligence</p>
+                        <a href="#context" data-icon="context"><b>Context</b><span>Context window, prompts, structured outputs</span></a>
+                        <a href="#knowledge" data-icon="knowledge"><b>Knowledge</b><span>RAG, LLM Wiki, search, memory</span></a>
+                    </li>
+                    <li>
+                        <p>AI models</p>
+                        <a href="#models" data-icon="models"><b>Models</b><span>LLMs, tokens, training, choosing a model</span></a>
+                    </li>
+                </ul>
+                <div class="side">
+                    <p>Infrastructure and governance</p>
+                    <a href="#security" data-icon="security"><b>Security</b><span>Prompt injection, permissions, law</span></a>
+                    <a href="#evaluation" data-icon="evaluation"><b>Evaluation</b><span>Evals, LLM as a judge, benchmarks</span></a>
+                    <a href="#production" data-icon="production"><b>Production</b><span>Gateway, caching, cost, observability</span></a>
+                </div>
+                <div class="side below">
+                    <p>Practice</p>
+                    <a href="#patterns" data-icon="patterns"><b>Patterns</b><span>For agents, RAG and security</span></a>
+                    <a href="#engineering" data-icon="engineering"><b>Engineering</b><span>Coding agents, code review, legacy code</span></a>
+                    <a href="#labs" data-icon="labs"><b>Labs</b><span>Seven projects to build yourself</span></a>
+                </div>
+                <div class="side below pair">
+                    <p>Background</p>
+                    <a href="#history" data-icon="history"><b>History</b><span>From the first ideas to today, key people</span></a>
+                    <a href="#reference" data-icon="reference"><b>Reference</b><span>Glossary, tools, books</span></a>
+                </div>
+            </nav>
+            <p class="map-note">A simplified map, not an order of execution: tools can call models, and agents can use RAG.</p>
+        </section>
+
+        <section id="levels">
+            <h2>Start at your level</h2>
+            <p>Each level builds on the one before it.</p>
+            <div class="tracks">
+                <div class="track" data-of="basic">
+                    <h3 data-level="basic">Basic</h3>
+                    <p>No knowledge of AI needed.</p>
+                    <ol>
+                        <li><span data-wiki="ai-history.html">History of AI, year by year</span></li>
+                        <li><span data-wiki="ai-ml-llm.html">AI, machine learning, LLM: what contains what</span></li>
+                        <li><span data-wiki="how-llms-work.html">How an LLM produces text</span></li>
+                        <li><span data-wiki="tokens.html">Tokens</span></li>
+                        <li><span data-wiki="context-window.html">Context window</span></li>
+                        <li><span data-wiki="prompt-anatomy.html">System, developer and user messages</span></li>
+                        <li><span data-wiki="what-is-an-agent.html">What is an AI agent</span></li>
+                        <li><span data-wiki="tool-calling.html">Tool calling</span></li>
+                    </ol>
+                    <p><a href="#pages" data-show="basic">All basic pages</a></p>
+                </div>
+                <div class="track" data-of="intermediate">
+                    <h3 data-level="intermediate">Intermediate</h3>
+                    <p>You know what tokens, the context window, an agent and tool calling are.</p>
+                    <ol>
+                        <li><span data-wiki="structured-outputs.html">Structured outputs and JSON Schema</span></li>
+                        <li><span data-wiki="context-engineering.html">Context engineering</span></li>
+                        <li><span data-wiki="rag.html">RAG: answers from your own documents</span></li>
+                        <li><span data-wiki="workflows-and-agents.html">Workflow or agent</span></li>
+                        <li><span data-wiki="mcp.html">Model Context Protocol (MCP)</span></li>
+                        <li><span data-wiki="skills.html">Agent skills</span></li>
+                        <li><span data-wiki="evals.html">Evals: tests for an LLM system</span></li>
+                        <li><span data-wiki="lab-agent.html">Lab: an agent from scratch</span></li>
+                    </ol>
+                    <p><a href="#pages" data-show="intermediate">All intermediate pages</a></p>
+                </div>
+                <div class="track" data-of="advanced">
+                    <h3 data-level="advanced">Advanced</h3>
+                    <p>You have worked with RAG, MCP and evals.</p>
+                    <ol>
+                        <li><span data-wiki="ai-architecture.html">Architecture of an LLM application</span></li>
+                        <li><span data-wiki="rag-patterns.html">RAG patterns</span></li>
+                        <li><span data-wiki="multi-agent-systems.html">Multi-agent systems</span></li>
+                        <li><span data-wiki="durable-agents.html">Long-running agents and durable execution</span></li>
+                        <li><span data-wiki="agent-security.html">Securing an agent</span></li>
+                        <li><span data-wiki="agent-evaluation.html">Evaluating agents</span></li>
+                        <li><span data-wiki="observability.html">Observability of LLM systems</span></li>
+                        <li><span data-wiki="lab-production.html">Lab: from a script to a service</span></li>
+                    </ol>
+                    <p><a href="#pages" data-show="advanced">All advanced pages</a></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="pages">
+            <h2>All pages</h2>
+            <p>Titles without a link are planned.</p>
+            <div class="parts">
+<!-- pages:start -->
+<section id="history">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#history"/></svg>History</h3><p>From the first ideas of a thinking machine to today: years and people</p></div>
+    <ul>
+        <li data-level="basic"><span data-wiki="ai-history.html">History of AI, year by year</span></li>
+        <li data-level="basic"><span data-wiki="history-origins.html">Origins to 1973: the first thinking machines</span></li>
+        <li data-level="basic"><span data-wiki="history-winters.html">1974 to 1996: expert systems and two AI winters</span></li>
+        <li data-level="basic"><span data-wiki="history-learning.html">1997 to 2016: machines learn from data</span></li>
+        <li data-level="basic"><span data-wiki="history-transformers.html">2017 to 2022: transformers and ChatGPT</span></li>
+        <li data-level="basic"><span data-wiki="history-agents.html">2023 to today: assistants, reasoning and agents</span></li>
+        <li data-level="basic"><span data-wiki="ai-people.html">People who shaped AI</span></li>
+    </ul>
+</section>
+<section id="models">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#models"/></svg>Models</h3><p>What a language model is, how it was trained and which one to take</p></div>
+    <ul>
+        <li data-level="basic"><span data-wiki="ai-ml-llm.html">AI, machine learning, LLM: what contains what</span></li>
+        <li data-level="basic"><span data-wiki="how-llms-work.html">How an LLM produces text</span></li>
+        <li data-level="basic"><span data-wiki="tokens.html">Tokens</span></li>
+        <li data-level="basic"><span data-wiki="sampling.html">Temperature, top-p and output length</span></li>
+        <li data-level="intermediate"><span data-wiki="training.html">Pre-training, post-training and fine-tuning</span></li>
+        <li data-level="advanced"><span data-wiki="fine-tuning.html">Fine-tuning, LoRA and distillation</span></li>
+        <li data-level="intermediate"><span data-wiki="reasoning-models.html">Reasoning models</span></li>
+        <li data-level="basic"><span data-wiki="hallucinations.html">Hallucinations</span></li>
+        <li data-level="basic"><span data-wiki="open-and-closed-models.html">Open and closed models</span></li>
+        <li data-level="intermediate"><span data-wiki="choosing-a-model.html">Choosing a model</span></li>
+        <li data-level="advanced"><span data-wiki="quantization.html">Quantization</span></li>
+    </ul>
+</section>
+<section id="context">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#context"/></svg>Context</h3><p>What a model sees with each request, and how to choose it</p></div>
+    <ul>
+        <li data-level="basic"><span data-wiki="context-window.html">Context window</span></li>
+        <li data-level="basic"><span data-wiki="prompt-anatomy.html">System, developer and user messages</span></li>
+        <li data-level="basic"><span data-wiki="prompting-techniques.html">Prompting techniques</span></li>
+        <li data-level="intermediate"><span data-wiki="structured-outputs.html">Structured outputs and JSON Schema</span></li>
+        <li data-level="intermediate"><span data-wiki="context-engineering.html">Context engineering</span></li>
+        <li data-level="intermediate"><span data-wiki="long-context-or-rag.html">Long context or RAG</span></li>
+    </ul>
+</section>
+<section id="knowledge">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#knowledge"/></svg>Knowledge</h3><p>Your own documents and data: RAG, LLM Wiki, search and memory</p></div>
+    <ul>
+        <li data-level="intermediate"><span data-wiki="rag.html">RAG: answers from your own documents</span></li>
+        <li data-level="intermediate"><span data-wiki="llm-wiki.html">LLM Wiki: a knowledge base the model maintains</span></li>
+        <li data-level="intermediate"><span data-wiki="chunking.html">Splitting documents into chunks</span></li>
+        <li data-level="basic"><span data-wiki="embeddings.html">Embeddings</span></li>
+        <li data-level="intermediate"><span data-wiki="vector-databases.html">Vector databases</span></li>
+        <li data-level="intermediate"><span data-wiki="hybrid-search.html">Keyword, semantic and hybrid search</span></li>
+        <li data-level="advanced"><span data-wiki="knowledge-graphs.html">Knowledge graphs and GraphRAG</span></li>
+        <li data-level="intermediate"><span data-wiki="agent-memory.html">Agent memory</span></li>
+        <li data-level="advanced"><span data-wiki="text-to-sql.html">Text-to-SQL and database agents</span></li>
+        <li data-level="advanced"><span data-wiki="data-pipelines.html">Data pipelines for AI</span></li>
+    </ul>
+</section>
+<section id="agents">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#agents"/></svg>Agents</h3><p>A model with tools and a loop, alone or in a team</p></div>
+    <ul>
+        <li data-level="basic"><span data-wiki="what-is-an-agent.html">What is an AI agent</span></li>
+        <li data-level="basic"><span data-wiki="agent-loop.html">The agent loop</span></li>
+        <li data-level="basic"><span data-wiki="tool-calling.html">Tool calling</span></li>
+        <li data-level="intermediate"><span data-wiki="workflows-and-agents.html">Workflow or agent</span></li>
+        <li data-level="intermediate"><span data-wiki="planning.html">Planning and task decomposition</span></li>
+        <li data-level="advanced"><span data-wiki="multi-agent-systems.html">Multi-agent systems</span></li>
+        <li data-level="intermediate"><span data-wiki="human-in-the-loop.html">Human in the loop</span></li>
+        <li data-level="advanced"><span data-wiki="durable-agents.html">Long-running agents and durable execution</span></li>
+        <li data-level="intermediate"><span data-wiki="agent-frameworks.html">Agent frameworks compared</span></li>
+    </ul>
+</section>
+<section id="extending-agents">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#extending-agents"/></svg>Extending agents</h3><p>Instruction files, skills, hooks, subagents and plugins</p></div>
+    <ul>
+        <li data-level="intermediate"><span data-wiki="agent-harness.html">The agent harness</span></li>
+        <li data-level="intermediate"><span data-wiki="skills.html">Agent skills</span></li>
+        <li data-level="intermediate"><span data-wiki="hooks.html">Hooks</span></li>
+        <li data-level="intermediate"><span data-wiki="subagents.html">Subagents</span></li>
+        <li data-level="basic"><span data-wiki="instruction-files.html">CLAUDE.md, AGENTS.md and other instruction files</span></li>
+        <li data-level="intermediate"><span data-wiki="which-extension.html">Skill, hook, subagent or MCP server</span></li>
+        <li data-level="intermediate"><span data-wiki="plugins.html">Plugins</span></li>
+        <li data-level="intermediate"><span data-wiki="permissions-and-sandboxing.html">Permissions and sandboxing</span></li>
+    </ul>
+</section>
+<section id="protocols">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#protocols"/></svg>Protocols</h3><p>How models, tools, agents and editors talk to one another</p></div>
+    <ul>
+        <li data-level="intermediate"><span data-wiki="mcp.html">Model Context Protocol (MCP)</span></li>
+        <li data-level="advanced"><span data-wiki="mcp-security.html">MCP security</span></li>
+        <li data-level="advanced"><span data-wiki="a2a.html">Agent2Agent protocol (A2A)</span></li>
+        <li data-level="advanced"><span data-wiki="acp.html">Agent Client Protocol (ACP)</span></li>
+        <li data-level="intermediate"><span data-wiki="mcp-a2a-acp.html">MCP, A2A and ACP compared</span></li>
+        <li data-level="intermediate"><span data-wiki="llm-apis.html">LLM APIs</span></li>
+        <li data-level="intermediate"><span data-wiki="streaming.html">Streaming: SSE and WebSocket</span></li>
+    </ul>
+</section>
+<section id="patterns">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#patterns"/></svg>Patterns</h3><p>Known solutions for agents, RAG and agent security, and when to use each</p></div>
+    <ul>
+        <li data-level="intermediate"><span data-wiki="agent-patterns.html">Agent patterns</span></li>
+        <li data-level="advanced"><span data-wiki="rag-patterns.html">RAG patterns</span></li>
+        <li data-level="advanced"><span data-wiki="agent-security-patterns.html">Agent security patterns</span></li>
+    </ul>
+</section>
+<section id="engineering">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#engineering"/></svg>Engineering</h3><p>Writing, testing and reviewing software with coding agents</p></div>
+    <ul>
+        <li data-level="basic"><span data-wiki="coding-agents.html">Coding agents</span></li>
+        <li data-level="basic"><span data-wiki="coding-agents-compared.html">Claude Code, Codex, Grok Build and others</span></li>
+        <li data-level="basic"><span data-wiki="claude-code.html">Claude Code</span></li>
+        <li data-level="basic"><span data-wiki="codex.html">OpenAI Codex</span></li>
+        <li data-level="intermediate"><span data-wiki="spec-driven-development.html">Specification-driven development</span></li>
+        <li data-level="intermediate"><span data-wiki="testing-with-agents.html">Tests and coding agents</span></li>
+        <li data-level="intermediate"><span data-wiki="ai-code-review.html">Code review with AI</span></li>
+        <li data-level="advanced"><span data-wiki="legacy-code.html">Agents and legacy code</span></li>
+        <li data-level="intermediate"><span data-wiki="repository-context.html">How an agent understands a repository</span></li>
+        <li data-level="advanced"><span data-wiki="architecture-review.html">Architecture review with an agent</span></li>
+        <li data-level="advanced"><span data-wiki="parallel-agents.html">Coding agents in parallel</span></li>
+    </ul>
+</section>
+<section id="evaluation">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#evaluation"/></svg>Evaluation</h3><p>Measuring whether an answer or an agent is good enough</p></div>
+    <ul>
+        <li data-level="intermediate"><span data-wiki="evals.html">Evals: tests for an LLM system</span></li>
+        <li data-level="advanced"><span data-wiki="llm-as-a-judge.html">LLM as a judge</span></li>
+        <li data-level="advanced"><span data-wiki="rag-evaluation.html">Evaluating RAG</span></li>
+        <li data-level="advanced"><span data-wiki="agent-evaluation.html">Evaluating agents</span></li>
+        <li data-level="basic"><span data-wiki="benchmarks.html">Reading model benchmarks</span></li>
+    </ul>
+</section>
+<section id="security">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#security"/></svg>Security</h3><p>Attacks, permissions, identity and the law</p></div>
+    <ul>
+        <li data-level="intermediate"><span data-wiki="prompt-injection.html">Prompt injection</span></li>
+        <li data-level="advanced"><span data-wiki="agent-security.html">Securing an agent</span></li>
+        <li data-level="advanced"><span data-wiki="guardrails.html">Guardrails and red teaming</span></li>
+        <li data-level="advanced"><span data-wiki="agent-identity.html">Agent identity and authorization</span></li>
+        <li data-level="intermediate"><span data-wiki="ai-governance.html">AI governance</span></li>
+        <li data-level="intermediate"><span data-wiki="ai-law.html">AI and the law</span></li>
+    </ul>
+</section>
+<section id="production">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#production"/></svg>Production</h3><p>Serving, routing, caching, watching and paying for it</p></div>
+    <ul>
+        <li data-level="advanced"><span data-wiki="ai-architecture.html">Architecture of an LLM application</span></li>
+        <li data-level="advanced"><span data-wiki="serving-models.html">Serving a model yourself</span></li>
+        <li data-level="intermediate"><span data-wiki="cloud-platforms.html">AI on Azure, AWS and Google Cloud</span></li>
+        <li data-level="basic"><span data-wiki="local-models.html">Local models</span></li>
+        <li data-level="advanced"><span data-wiki="llm-gateway.html">LLM gateway</span></li>
+        <li data-level="advanced"><span data-wiki="model-routing.html">Model routing and cascades</span></li>
+        <li data-level="advanced"><span data-wiki="caching.html">Prompt caching and semantic caching</span></li>
+        <li data-level="advanced"><span data-wiki="observability.html">Observability of LLM systems</span></li>
+        <li data-level="intermediate"><span data-wiki="cost.html">What a request costs</span></li>
+    </ul>
+</section>
+<section id="beyond-text">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#beyond-text"/></svg>Beyond text</h3><p>Pictures, voice, screens and robots</p></div>
+    <ul>
+        <li data-level="basic"><span data-wiki="multimodal-models.html">Multimodal models</span></li>
+        <li data-level="advanced"><span data-wiki="voice-agents.html">Voice agents</span></li>
+        <li data-level="intermediate"><span data-wiki="computer-use.html">Computer use and browser agents</span></li>
+        <li data-level="basic"><span data-wiki="image-and-video-generation.html">Image and video generation</span></li>
+        <li data-level="intermediate"><span data-wiki="physical-ai.html">Physical AI and world models</span></li>
+    </ul>
+</section>
+<section id="products">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#products"/></svg>Products</h3><p>Turning a model into something people use and pay for</p></div>
+    <ul>
+        <li data-level="intermediate"><span data-wiki="ai-product-design.html">Designing an AI product</span></li>
+        <li data-level="intermediate"><span data-wiki="ai-pricing.html">Pricing an AI product</span></li>
+        <li data-level="basic"><span data-wiki="automation-platforms.html">n8n, Dify and other automation platforms</span></li>
+    </ul>
+</section>
+<section id="labs">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#labs"/></svg>Labs</h3><p>Projects to build yourself, from a console assistant to a service</p></div>
+    <ul>
+        <li data-level="basic"><span data-wiki="lab-assistant.html">Lab: an assistant over an API</span></li>
+        <li data-level="intermediate"><span data-wiki="lab-rag.html">Lab: questions to your own documents</span></li>
+        <li data-level="intermediate"><span data-wiki="lab-mcp-server.html">Lab: an MCP server in PHP</span></li>
+        <li data-level="intermediate"><span data-wiki="lab-agent.html">Lab: an agent from scratch</span></li>
+        <li data-level="advanced"><span data-wiki="lab-multi-agent.html">Lab: researcher, developer, reviewer</span></li>
+        <li data-level="intermediate"><span data-wiki="lab-dev-environment.html">Lab: a project set up for coding agents</span></li>
+        <li data-level="advanced"><span data-wiki="lab-production.html">Lab: from a script to a service</span></li>
+    </ul>
+</section>
+<section id="reference">
+    <div><h3><svg class="icon" aria-hidden="true"><use href="/ai-wiki/assets/icons.svg#reference"/></svg>Reference</h3><p>Terms, tools and books</p></div>
+    <ul>
+        <li data-level="basic"><span data-wiki="glossary.html">Glossary</span></li>
+        <li data-level="basic"><span data-wiki="tools.html">Tools and their state</span></li>
+        <li data-level="basic"><span data-wiki="books.html">Books to read</span></li>
+    </ul>
+</section>
+<!-- pages:end -->
+            </div>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>
