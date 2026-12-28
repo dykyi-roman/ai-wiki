@@ -2,7 +2,7 @@
 // Loaded in <head>: the theme is set before the first paint, the rest waits for the document.
 (() => {
     const root = document.documentElement;
-    const base = new URL('..', document.currentScript.src).pathname; // /ai-wiki/
+    const base = new URL('..', document.currentScript.src).pathname; // the folder of the wiki: / on its own domain
     const lang = root.lang || 'en';
 
     // Every word that this script puts on the screen. A new language is a new row here.
@@ -96,7 +96,8 @@
             box.prepend(drawerLinks);
             box.querySelectorAll('summary').forEach((s) => { const turn = icon('chevron'); turn.classList.add('turn'); s.append(turn); });
             box.querySelectorAll('p.part').forEach((p) => p.append(el('small', { textContent: t.planned })));
-            const here = [...box.querySelectorAll('li a')].find((a) => a.pathname === location.pathname);
+            const clean = (path) => path.replace(/\.html$/, ''); // the server answers /tokens.html at /tokens
+            const here = [...box.querySelectorAll('li a')].find((a) => clean(a.pathname) === clean(location.pathname));
             if (!here) return;
             here.setAttribute('aria-current', 'page');
             here.closest('details').open = true;
