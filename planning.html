@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning and task decomposition - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="When an AI agent should plan before it acts: what a good step looks like, who approves the plan, how a program checks it, what to do when a step fails.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Planning and task decomposition - AI Wiki">
+    <meta property="og:description" content="When an AI agent should plan before it acts: what a good step looks like, who approves the plan, how a program checks it, what to do when a step fails.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/planning">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/planning">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#agents">Agents</a><span aria-current="page">Planning and task decomposition</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Planning and task decomposition</h1>
+        <p class="lead">Agent planning means splitting a task into steps (task decomposition) before the agent acts, while they can still be changed or refused. You decide who approves the plan, who makes sure it is followed, and what happens when somebody says no or a step fails.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">11 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Decide whether a task needs a written plan, and in which form</li>
+                <li>Write steps that a person or a program can check</li>
+                <li>Let a program refuse a bad plan and replace one that breaks</li>
+                <li>Say what plan mode in your coding agent holds back and what it does not</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>One recall, three orders, no plan</h2>
+            <p>The shop recalls a lamp, and an <a href="what-is-an-agent.html">agent</a> is asked to handle the three orders that contain it.</p>
+            <p>In a plain <a href="agent-loop.html">agent loop</a> the model picks one step at a time. It opens A-1042 and promises the customer the money back. Then it opens the others: a colleague has already refunded A-1047, and A-1051 is still <code>packed</code>, so its lamp could stay in the warehouse. The promise is out, and nobody approved it.</p>
+            <p>Asked to plan first, the same agent writes, before anything has happened:</p>
+            <ol>
+                <li>Read the three orders.</li>
+                <li>Ask staff to approve the refunds that are still open.</li>
+                <li>Refund what is approved; keep packed parcels in the warehouse.</li>
+                <li>Write to each customer what holds for their order.</li>
+            </ol>
+        </section>
+
+        <section id="how-it-works">
+            <h2>Plan, check, run, plan again</h2>
+            <p>In the planner-executor pattern a model, the planner, writes the steps. The executor, code or a second, often smaller model, takes one at a time and calls the tools.<a class="cite" href="#s1" data-f="F1 F136">1</a> Between them a program checks the plan,<a class="cite" href="#s2" data-f="F66">2</a> because even today's models give no guarantee that it is valid.<a class="cite" href="#s3" data-f="F73">3</a></p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 362" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The planner, a model, sends a plan to the check, which is code. A refused plan goes back to the planner. An accepted plan goes to the executor, code or a model, which runs it step by step. When the plan breaks, because a result contradicts it or a person says no, the planner is asked for a new one. There are two ways out: the last step is done, or the limit of plans is reached and a person takes over.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="20" y="20" width="150" height="72" rx="10"/>
+                    <text class="d-text strong" x="95" y="52" text-anchor="middle">Planner</text>
+                    <text class="d-text small" x="95" y="75" text-anchor="middle">a model</text>
+                    <rect class="d-box hot" x="290" y="20" width="150" height="72" rx="10"/>
+                    <text class="d-text strong" x="365" y="52" text-anchor="middle">Check</text>
+                    <text class="d-text small" x="365" y="75" text-anchor="middle">in code</text>
+                    <rect class="d-box hot" x="290" y="182" width="150" height="64" rx="10"/>
+                    <text class="d-text strong" x="365" y="210" text-anchor="middle">Executor</text>
+                    <text class="d-text small" x="365" y="232" text-anchor="middle">code or a model</text>
+                    <rect class="d-box soft" x="290" y="302" width="150" height="44" rx="10"/>
+                    <text class="d-text" x="365" y="329" text-anchor="middle">Finished</text>
+                    <rect class="d-box soft" x="20" y="302" width="150" height="44" rx="10"/>
+                    <text class="d-text" x="95" y="329" text-anchor="middle">A person</text>
+                    <line class="d-line hot" x1="172" y1="42" x2="288" y2="42" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="230" y="33" text-anchor="middle">plan</text>
+                    <line class="d-line" x1="288" y1="70" x2="172" y2="70" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="230" y="90" text-anchor="middle">refused</text>
+                    <line class="d-line hot" x1="365" y1="94" x2="365" y2="180" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="353" y="142" text-anchor="end">accepted</text>
+                    <path class="d-line" d="M288 214 H130 V94" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="212" y="204" text-anchor="middle">the plan breaks</text>
+                    <line class="d-line dash" x1="60" y1="94" x2="60" y2="300" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="72" y="266" text-anchor="start">limit of plans</text>
+                    <line class="d-line" x1="365" y1="248" x2="365" y2="300" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="353" y="280" text-anchor="end">last step done</text>
+                </svg>
+                <figcaption>The model writes the plan; the program decides whether it runs.</figcaption>
+            </figure>
+
+            <p>A plan breaks when a result contradicts it or a person says no. The planner then gets what is done and the reason, and writes a new one (replanning). A service that does not answer breaks nothing: <a href="tool-calling.html#lost-answer">find out whether the action ran</a>, then try again a few times.</p>
+
+            <h3 id="who-holds-it">Who holds the plan</h3>
+            <p>Four things are called a plan:</p>
+            <div class="table"><table>
+                <thead><tr><th>Form</th><th>Who holds it</th><th>Who makes sure it is followed</th><th>Where to find it</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Thinking</th><td>The model: a <span data-wiki="reasoning-models.html">reasoning model</span> thinks before it answers</td><td>Nobody: there is no list</td><td>Gemini 3 and 4,<a class="cite" href="#s4" data-f="F30">4</a> for example</td></tr>
+                    <tr><th scope="row">To-do list</th><td>The model, with a tool</td><td>The model: it ticks off its own items</td><td><code>TaskCreate</code> in Claude Code,<a class="cite" href="#s5" data-f="F13">5</a> <code>update_plan</code> in Codex,<a class="cite" href="#s6" data-f="F19">6</a> <code>write_todos</code> in LangChain<a class="cite" href="#s7" data-f="F4">7</a></td></tr>
+                    <tr><th scope="row">Approved plan</th><td>A file or the chat</td><td>The model, after your yes</td><td><a href="#coding-agents">Plan mode</a> in coding agents</td></tr>
+                    <tr><th scope="row">Plan as data</th><td>Your program</td><td>Your program: it starts each step</td><td><a href="#example">The script below</a>; LLMCompiler (research, 2023)<a class="cite" href="#s8" data-f="F54">8</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>The to-do list is off by default in Codex,<a class="cite" href="#s9" data-f="F22">9</a> in LangChain's Deep Agents<a class="cite" href="#s10" data-f="F90">10</a> and in Claude Code with models newer than Opus 4.7, Sonnet 4.6 and Haiku 4.5, except in background and cloud sessions.<a class="cite" href="#s5" data-f="F119">5</a></p>
+            <p>In a 2026 preprint (a paper before review), Qwen3.6-35B, DeepSeek-V4-Flash and Gemma-4-26B wrote a plan and had it only as text in their <a href="context-window.html">context</a>. On websites, in a text game and on software tasks, 12 to 45% of the runs carried out all steps of the plan in order; on a second set of websites 42 to 68%.<a class="cite" href="#s11" data-f="F109 F123 F126">11</a></p>
+            <aside class="key-idea"><p class="label">Key idea</p><p>A plan the model is only told to follow is a hint.<a class="cite" href="#s12" data-f="F76">12</a> A plan the program holds and checks is a control: no money before a yes, every step in its order, nothing paid twice. It does not promise that more tasks get <a href="#tests">solved</a>.</p></aside>
+        </section>
+
+        <section id="steps">
+            <h2>What a good step looks like</h2>
+            <p>A step may go to a <span data-wiki="subagents.html">subagent</span>, a helper model with its own conversation that knows nothing else. Anthropic's research system gives each one an objective, an output format, guidance on tools, and boundaries;<a class="cite" href="#s13" data-f="F44">13</a> without them, agents did work twice or left gaps.<a class="cite" href="#s13" data-f="F45">13</a> Add a proof that a person can check:<a class="cite" href="#s14" data-f="F36">14</a></p>
+            <figure class="code"><figcaption>The refund step</figcaption><pre><code data-shown="own">Objective:  Refund A-1042. It contains the recalled lamp.
+Output:     One line: refunded, or why not.
+Tools:      get_order to look, refund_order to pay.
+Boundaries: Do not write to the customer. That is the next step.
+Proof:      get_order returns "refunded" for A-1042.</code></pre></figure>
+            <p>Keep the plan short: ADaPT, a research method of 2023, asks for typically three to five steps<a class="cite" href="#s15" data-f="F62">15</a> and splits one only when it fails.<a class="cite" href="#s15" data-f="F60">15</a></p>
+        </section>
+
+        <section id="example">
+            <h2>A plan that the program holds</h2>
+            <p>In the script (PHP 8.3 or later) planners, services and staff are stand-ins; the check and the run are real.</p>
+            <figure class="code"><figcaption>plan.php: plans</figcaption><pre><code data-file="examples/planning/plan.php">&lt;?php
+declare(strict_types=1);
+const MAX_STEPS = 5;
+const MAX_PLANS = 3;
+const EXPECTED = [ // the one answer per tool that lets a plan go on
+    'ask_approval' =&gt; 'approved', 'refund_order' =&gt; 'refunded',
+    'send_message' =&gt; 'sent',
+];
+
+// The stub: plans as a model could return them, written in advance.
+// The first one was made while the refund of A-1047 was still open.
+$first = '[
+{"id":1, "tool":"ask_approval", "refunds":["A-1042","A-1047"], "needs":[]},
+{"id":2, "tool":"refund_order", "order_id":"A-1042", "needs":[1]},
+{"id":3, "tool":"refund_order", "order_id":"A-1047", "needs":[1]},
+{"id":4, "tool":"send_message", "order_id":"A-1042", "needs":[2]},
+{"id":5, "tool":"send_message", "order_id":"A-1047", "needs":[3]}]';
+$second = '[
+{"id":1, "tool":"ask_approval", "refunds":["A-1042","A-1047"], "needs":[]},
+{"id":2, "tool":"refund_order", "order_id":"A-1042", "needs":[1]},
+{"id":3, "tool":"send_message", "order_id":"A-1042", "needs":[2]},
+{"id":4, "tool":"send_message", "order_id":"A-1047", "needs":[]}]';
+$hasty = '[{"id":1, "tool":"refund_order", "order_id":"A-1051", "needs":[]}]';
+$trick = '[
+{"id":1, "tool":"send_message", "order_id":"A-1051",
+    "refunds":["A-1051"], "needs":[]},
+{"id":2, "tool":"refund_order", "order_id":"A-1051", "needs":[1]}]';
+$polite = '[
+{"id":1, "tool":"ask_approval", "refunds":["A-1051"], "needs":[]},
+{"id":2, "tool":"refund_order", "order_id":"A-1051", "needs":[1]}]';</code></pre></figure>
+            <p>The program first checks the whole plan, above all whether it asks for its refunds:</p>
+            <figure class="code"><figcaption>plan.php: tools and check</figcaption><pre><code data-file="examples/planning/plan.php">$tools = [ // stand-ins for the shop's services and for the staff who approve
+    // Staff say no to A-1051: its parcel is still in the warehouse.
+    'ask_approval' =&gt; fn(string ...$refunds): string
+        =&gt; in_array('A-1051', $refunds, true) ? 'declined' : 'approved',
+    // Meanwhile a colleague has refunded A-1047.
+    'refund_order' =&gt; fn(string $order_id): string =&gt; $order_id === 'A-1047'
+        ? throw new RuntimeException('already refunded') : 'refunded',
+    'send_message' =&gt; fn(string $order_id): string =&gt; 'sent',
+];
+
+// The orders of a step, from the one field that belongs to its tool.
+function orders(array $step): array
+{
+    return preg_grep('/^A-\d{4}$/D', $step['tool'] === 'ask_approval'
+        ? $step['refunds'] ?? [] : [$step['order_id'] ?? '']);
+}
+
+// Says why a plan must not run, or null when it may.
+function refuse(array $plan, array $tools): ?string
+{
+    if (!$plan || count($plan) &gt; MAX_STEPS) {
+        return 'refused, a plan has 1 to ' . MAX_STEPS . ' steps';
+    }
+    $above = []; // the steps above the current one, by id
+    foreach ($plan as $step) {
+        $id = $step['id'] ?? null;
+        $tool = $step['tool'] ?? '';
+        $needs = $step['needs'] ?? [];
+        $asks = fn($need) =&gt; $above[$need]['tool'] === 'ask_approval'
+            &amp;&amp; !array_diff(orders($step), orders($above[$need]));
+        $why = match (true) {
+            !isset($tools[$tool]) =&gt; 'there is no such tool',
+            $id === null, isset($above[$id]) =&gt; 'it has no id of its own',
+            !orders($step) =&gt; 'it names no order',
+            (bool) array_diff($needs, array_keys($above))
+                =&gt; 'a step it needs does not stand above it',
+            $tool === 'refund_order' &amp;&amp; !array_filter($needs, $asks)
+                =&gt; 'it needs a step that asks for this refund',
+            default =&gt; null,
+        };
+        if ($why) {
+            return "refused, step $id $tool: $why";
+        }
+        $above[$id] = $step;
+    }
+    return null;
+}</code></pre></figure>
+            <p>Then it runs the steps, each call once. A no ends the plan, like a failure:</p>
+            <figure class="code"><figcaption>plan.php: run</figcaption><pre><code data-file="examples/planning/plan.php">// Runs the steps in order. Says why it had to stop, or null at the end.
+function execute(array $plan, array $tools, array &amp;$done): ?string
+{
+    foreach ($plan as $step) {
+        $call = $step['tool'] . ' ' . implode(' ', orders($step));
+        $kept = isset($done[$call]) ? ', from before' : '';
+        try { // no call runs twice, whatever came of it
+            $done[$call] ??= $tools[$step['tool']](...orders($step));
+        } catch (RuntimeException $e) {
+            $done[$call] = 'failed, ' . $e-&gt;getMessage();
+        }
+        $line = "step $step[id] $call: $done[$call]$kept";
+        if ($done[$call] !== EXPECTED[$step['tool']]) {
+            return $line;
+        }
+        echo "  $line\n";
+    }
+    return null;
+}
+
+function run(callable $planner, array $tools): string
+{
+    $done = []; // the answer to every call so far; a new plan keeps them
+    $reason = null;
+    for ($n = 1; $n &lt;= MAX_PLANS; $n++) {
+        echo "plan $n\n";
+        $plan = (array) json_decode($planner($n, $done, $reason), true);
+        $reason = refuse($plan, $tools) ?? execute($plan, $tools, $done);
+        if ($reason === null) {
+            return 'finished';
+        }
+        echo "  $reason\n";
+    }
+    return 'stopped after ' . MAX_PLANS . ' plans, a person takes over';
+}
+
+foreach (['Recall' =&gt; [$first, $second],
+    'Hasty planner' =&gt; [$hasty, $trick, $polite]] as $title =&gt; $plans) {
+    // A model would read $done and $reason; the stub returns its next plan.
+    $planner = fn(int $n, array $done, ?string $reason): string
+        =&gt; $plans[$n - 1] ?? '[]';
+    echo "== $title\n", run($planner, $tools), "\n";
+}</code></pre></figure>
+            <figure class="code"><figcaption>plan.php: output</figcaption><pre><code data-run="examples/planning/out.txt">== Recall
+plan 1
+  step 1 ask_approval A-1042 A-1047: approved
+  step 2 refund_order A-1042: refunded
+  step 3 refund_order A-1047: failed, already refunded
+plan 2
+  step 1 ask_approval A-1042 A-1047: approved, from before
+  step 2 refund_order A-1042: refunded, from before
+  step 3 send_message A-1042: sent
+  step 4 send_message A-1047: sent
+finished
+== Hasty planner
+plan 1
+  refused, step 1 refund_order: it needs a step that asks for this refund
+plan 2
+  refused, step 2 refund_order: it needs a step that asks for this refund
+plan 3
+  step 1 ask_approval A-1051: declined
+stopped after 3 plans, a person takes over</code></pre></figure>
+            <ul>
+                <li><strong>Recall.</strong> The yes also counts for plan 2, because it names the same refunds; for a shorter list staff would be asked again. Where staff approve whole plans, each new one needs a new yes.</li>
+                <li><strong>Hasty planner.</strong> Its first plan refunds A-1051 without asking, its second lets a message with the list <code>refunds</code> pose as the question: both are refused. The third asks. Staff say no, nothing is paid, and the same question would not reach them again.</li>
+            </ul>
+            <p>Two gaps remain: a message can promise anything, because the check guards refunds alone, and no step looks with <code>get_order</code> whether the money went out. Also left out: a second try when a service does not answer, the types of the fields, whether an order <a href="tool-calling.html#execution">belongs to the recall</a>, and saving <code>$done</code>, so a crash forgets what was paid (<span data-wiki="durable-agents.html">durable agents</span>).</p>
+        </section>
+
+        <section id="coding-agents">
+            <h2>Plan mode in coding agents</h2>
+            <p>In plan mode a <span data-wiki="coding-agents.html">coding agent</span>, a program that changes code on request, first explores the project and proposes a plan (December 2026; "not stated": not on the pages cited):</p>
+            <div class="table"><table>
+                <thead><tr><th>Agent</th><th>Start</th><th>Holds back while it plans</th><th>Can still change files</th><th>Plan file</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Claude Code</th><td><code>claude --permission-mode plan</code>; <code>/plan</code> or Shift+Tab where no sidebar opens<a class="cite" href="#s16" data-f="F6 F128">16</a></td><td>Edits with its file tools, as a rule, until you approve<a class="cite" href="#s16" data-f="F5">16</a></td><td>Shell commands that a reviewing model or you let through;<a class="cite" href="#s16" data-f="F129">16</a> where bypass permissions (no questions) is available, any edit or command<a class="cite" href="#s16" data-f="F8">16</a></td><td><code>~/.claude/plans</code> by default<a class="cite" href="#s17" data-f="F11">17</a></td></tr>
+                    <tr><th scope="row">Codex</th><td><code>/plan</code> or Shift+Tab<a class="cite" href="#s18" data-f="F134">18</a></td><td>Changes to repository files, by an instruction to the model<a class="cite" href="#s6" data-f="F18">6</a></td><td>By that instruction only tests and builds, in caches and build output<a class="cite" href="#s6" data-f="F18">6</a></td><td>Not stated</td></tr>
+                    <tr><th scope="row">Grok Build (terminal)<a class="cite" href="#s19" data-f="F135">19</a></th><td><code>/plan</code> or Shift+Tab<a class="cite" href="#s20" data-f="F28">20</a></td><td>Edits, except to <code>plan.md</code> (GitHub)<a class="cite" href="#s21" data-f="F23">21</a> or to any Markdown file until you approve (docs.grok.com);<a class="cite" href="#s19" data-f="F117">19</a> its pages disagree</td><td>Shell commands, uninspected.<a class="cite" href="#s21" data-f="F24">21</a> Subagents: yes (GitHub),<a class="cite" href="#s21" data-f="F25">21</a> no (docs.grok.com)<a class="cite" href="#s19" data-f="F118">19</a></td><td><code>plan.md</code> in the session folder<a class="cite" href="#s21" data-f="F23">21</a></td></tr>
+                    <tr><th scope="row">GitHub Copilot CLI</th><td><code>/plan</code> or Shift+Tab<a class="cite" href="#s22" data-f="F108">22</a></td><td>The implementation, until you approve<a class="cite" href="#s22" data-f="F133">22</a></td><td>Not stated</td><td><code>plan.md</code> in the session folder<a class="cite" href="#s22" data-f="F108">22</a></td></tr>
+                    <tr><th scope="row">Antigravity</th><td><code>/plan</code><a class="cite" href="#s23" data-f="F106">23</a></td><td>Changes to files, until you approve<a class="cite" href="#s24" data-f="F107">24</a></td><td>Not stated</td><td>Not stated</td></tr>
+                </tbody>
+            </table></div>
+            <p>Claude Code has a display mode called fullscreen, the default for many new users since May 6, 2026; <code>/tui</code> prints whether it is on.<a class="cite" href="#s25" data-f="F139">25</a> There, in a terminal at least 110 columns wide, <code>/plan</code> can open a sidebar instead: plan mode stays off, Shift+Tab skips it, and Claude can edit while it plans.<a class="cite" href="#s16" data-f="F7 F128">16</a></p>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Taking plan mode for a lock. In Claude Code<a class="cite" href="#s16" data-f="F5">16</a> and Grok Build<a class="cite" href="#s21" data-f="F24">21</a> a shell command can get past it. What must not change belongs behind <span data-wiki="permissions-and-sandboxing.html">permissions or a sandbox</span>, limits that a program enforces.</p></aside>
+
+            <h3 id="plan-files">Plans that outlive a session</h3>
+            <p>OpenAI's recipe for Codex (October 2025, now archived) keeps the plan in a file with progress, surprises and decisions,<a class="cite" href="#s14" data-f="F35">14</a> enough for an agent to restart.<a class="cite" href="#s14" data-f="F34">14</a> When agents built a copy of claude.ai, Anthropic kept the list of over 200 features<a class="cite" href="#s26" data-f="F38 F137">26</a> in JSON, which the model was less likely to change wrongly than Markdown.<a class="cite" href="#s26" data-f="F39">26</a> More: <a href="agent-memory.html">agent memory</a>. Planning from written requirements is <span data-wiki="spec-driven-development.html">spec-driven development</span>.</p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>When a plan pays off</h2>
+            <p>If the steps are the same each time, write them in code: a <a href="workflows-and-agents.html">workflow</a> needs no planner. Otherwise the last line that fits decides:</p>
+            <ol>
+                <li><strong>The path is clear,</strong><a class="cite" href="#s21" data-f="F27">21</a> <strong>or each result decides the next step:</strong><a class="cite" href="#s27" data-f="F83">27</a> thinking is enough. Name the goal and the proof; OpenAI (for GPT-5.5)<a class="cite" href="#s28" data-f="F100">28</a> and Anthropic<a class="cite" href="#s29" data-f="F29">29</a> advise against prescribing the steps, OpenAI except where the exact path matters.</li>
+                <li><strong>You want to see progress in a longer task:</strong> a to-do list.</li>
+                <li><strong>The task is complex, ambiguous or hard to describe:</strong> an approved plan,<a class="cite" href="#s18" data-f="F105">18</a> kept <a href="#plan-files">in a file</a> if the work outlasts a session.</li>
+                <li><strong>An action costs money or is hard to undo, or text from strangers is read:</strong> a plan as data; in a coding agent, permissions and a sandbox.</li>
+            </ol>
+            <p>Such text can contain instructions to the model (<span data-wiki="prompt-injection.html">prompt injection</span>). A plan fixed beforehand keeps them from adding a tool call,<a class="cite" href="#s27" data-f="F80">27</a> but not from changing what a planned call carries.<a class="cite" href="#s27" data-f="F81">27</a> A new plan made from that text gives the protection up. Where strangers write and each result decides the next step, a fixed plan does not fit: limit what the tools may do, and ask a person before money moves (<span data-wiki="agent-security-patterns.html">agent security patterns</span>).</p>
+
+            <h3 id="tests">What tests show</h3>
+            <p>In the preprint above, a plan as text hardly changed the results against none, in a text game and on 500 software tasks.<a class="cite" href="#s11" data-f="F122">11</a> When a program ran the plan, form and task decided. An orchestrator, a model that hands sub-goals to worker models,<a class="cite" href="#s11" data-f="F130">11</a> solved 8 to 16 percentage points more of the software tasks than the plan as text,<a class="cite" href="#s11" data-f="F110 F116">11</a> usually for more tokens.<a class="cite" href="#s11" data-f="F131">11</a> A fixed list, or one revised as results come in, both closer to the script above, brought 1 to 12 points there and 1 to 40 in the text game. On 204 website tasks they lost four of six comparisons (two forms, three models), on 1,341 others they won four.<a class="cite" href="#s11" data-f="F127">11</a></p>
+            <p>Older tests, with GPT-3.5 in 2023, set a plan made at the start against one step at a time (<a href="agent-loop.html#react">ReAct</a>). On six sets of questions the plan saved 64% of the <a href="tokens.html">tokens</a>, with slightly better answers.<a class="cite" href="#s30" data-f="F51">30</a> Where the agent had to act, the plan lost in a simulated shop, won in a crafting game and tied in a text game;<a class="cite" href="#s15" data-f="F61 F74">15</a> LLMCompiler, which runs independent steps side by side, won in the same shop.<a class="cite" href="#s8" data-f="F132">8</a> No study cited here compares a plan with none on today's Claude, GPT or Gemini models: try both on your own tasks.</p>
+        </section>
+
+        <section id="failure-modes">
+            <h2>How plans break</h2>
+            <dl>
+                <dt>A wrong guess at the top</dt>
+                <dd>The later steps build on it,<a class="cite" href="#s15" data-f="F62">15</a> and one failure follows another. Let the agent read before it plans and ask instead of guess.<a class="cite" href="#s31" data-f="F88">31</a></dd>
+                <dt>The agent leaves its plan</dt>
+                <dd>The log shows calls that belong to no step. Let the program start the steps, or compare each call with the plan first.</dd>
+                <dt>A step is ticked off, but not done</dt>
+                <dd>Anthropic saw an agent look around, see progress and declare the job done.<a class="cite" href="#s26" data-f="F40">26</a> A checking model may look only at the surface.<a class="cite" href="#s31" data-f="F87">31</a> Ask the source: does <code>get_order</code> return <code>refunded</code>?</dd>
+                <dt>A new plan repeats an action</dt>
+                <dd>The customer is paid twice. Keep the results by tool and order, because step numbers change; and make the step safe to run twice.<a class="cite" href="#s14" data-f="F96">14</a></dd>
+            </dl>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The to-do list of your agent says "3. ask staff, 4. refund A-1042". Is the refund safe?</summary><p>No. The model holds this list and may leave it: in a study of 2026, in three of four test sets, only 12 to 45% of the runs carried out their whole plan in order.<a class="cite" href="#s11" data-f="F109 F123">11</a> Let a program refuse a plan that does not ask first, as <code>refuse()</code> does, and end it at anything but a yes, as <code>execute()</code> does.</p></details>
+            <details class="question"><summary>Step 3 of 5 fails because the shipping service does not answer. Do you ask for a new plan?</summary><p>Not yet. Nothing contradicts the plan, so look whether the action ran after all, then try the step again, a limited number of times. A new plan is for a no, or for a result that does not fit, such as an order that is already <code>refunded</code>.</p></details>
+            <details class="question"><summary>You type <code>/plan</code> in Claude Code to look around in a project without any risk. What can still happen?</summary><p>A shell command that a reviewing model or you let through can change files.<a class="cite" href="#s16" data-f="F5 F129">16</a> And in Claude Code's own fullscreen mode, if the terminal is wide enough, <code>/plan</code> can open a sidebar with plan mode off, so that Claude can edit.<a class="cite" href="#s16" data-f="F7">16</a> Start with <code>claude --permission-mode plan</code>,<a class="cite" href="#s16" data-f="F6">16</a> and put a sandbox around what has to stay untouched.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><span data-wiki="human-in-the-loop.html">Human in the loop</span>: asking for a yes and waiting</li>
+                <li><a href="context-engineering.html">Context engineering</a>: what a step gets to see</li>
+                <li><span data-wiki="agent-patterns.html">Agent patterns</span> and <span data-wiki="multi-agent-systems.html">multi-agent systems</span>: other ways to divide the work</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S45"><a href="https://www.langchain.com/blog/planning-agents" target="_blank" rel="noopener">Plan-and-Execute Agents</a>. LangChain, February 2024. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S8"><a href="https://arxiv.org/html/2402.01817" target="_blank" rel="noopener">LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks</a>. arXiv, 2024. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S20"><a href="https://arxiv.org/html/2511.09378" target="_blank" rel="noopener">Frontier Large Language Models Rival State-of-the-Art Planners</a>. arXiv, version of May 2026. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S50"><a href="https://ai.google.dev/gemini-api/docs/prompting-strategies" target="_blank" rel="noopener">Prompt design strategies</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S17"><a href="https://code.claude.com/docs/en/tools-reference" target="_blank" rel="noopener">Tools reference</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S22"><a href="https://github.com/openai/codex/blob/main/codex-rs/collaboration-mode-templates/templates/plan.md" target="_blank" rel="noopener">codex, plan.md</a>. OpenAI, GitHub. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S44"><a href="https://docs.langchain.com/oss/python/langchain/middleware/built-in" target="_blank" rel="noopener">Prebuilt middleware</a>. LangChain. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S3"><a href="https://arxiv.org/html/2312.04511" target="_blank" rel="noopener">An LLM Compiler for Parallel Function Calling</a>. arXiv, 2023. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S33"><a href="https://github.com/openai/codex/releases/tag/rust-v0.152.0" target="_blank" rel="noopener">Codex, release 0.152.0</a>. OpenAI, GitHub. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S56"><a href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noopener">Deep Agents overview</a>. LangChain. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S65"><a href="https://arxiv.org/html/2609.38108" target="_blank" rel="noopener">Do LLM Agents Execute the Plans They Declare?</a>. arXiv, 2026. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S10"><a href="https://arxiv.org/html/2411.04468" target="_blank" rel="noopener">Magentic-One: A Generalist Multi-Agent System for Solving Complex Tasks</a>. arXiv, 2024. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S25"><a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a>. Anthropic, June 2025. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S14"><a href="https://developers.openai.com/cookbook/articles/codex_exec_plans" target="_blank" rel="noopener">Using PLANS.md for multi-hour problem solving</a>. OpenAI, October 2025. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S5"><a href="https://arxiv.org/html/2311.05772" target="_blank" rel="noopener">ADaPT: As-Needed Decomposition and Planning with Language Models</a>. arXiv, 2023. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S15"><a href="https://code.claude.com/docs/en/permission-modes" target="_blank" rel="noopener">Choose a permission mode</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S52"><a href="https://code.claude.com/docs/en/settings-reference" target="_blank" rel="noopener">All settings</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S62"><a href="https://learn.chatgpt.com/guides/best-practices" target="_blank" rel="noopener">Best practices</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S71"><a href="https://docs.grok.com/build/features/plan-mode" target="_blank" rel="noopener">Terminal UI plan mode</a>. SpaceXSI, Grok Build docs. Read Dec 29, 2026.</li>
+                <li id="s20" data-s="S41"><a href="https://docs.grok.com/build/modes-and-commands" target="_blank" rel="noopener">Modes and commands</a>. SpaceXSI, Grok Build docs. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S42"><a href="https://github.com/xai-org/grok-build/blob/HEAD/crates/codegen/xai-grok-pager/docs/user-guide/19-plan-mode.md" target="_blank" rel="noopener">Plan Mode, Grok Build user guide</a>. SpaceXSI, GitHub. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S58"><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices" target="_blank" rel="noopener">Best practices for GitHub Copilot CLI</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S63"><a href="https://antigravity.google/docs/plan/" target="_blank" rel="noopener">Plan (/plan)</a>. Google Antigravity. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S64"><a href="https://antigravity.google/docs/implementation-plan/" target="_blank" rel="noopener">Implementation plan</a>. Google Antigravity. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S72"><a href="https://code.claude.com/docs/en/fullscreen" target="_blank" rel="noopener">Fullscreen rendering</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s26" data-s="S26"><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener">Effective harnesses for long-running agents</a>. Anthropic, November 2025. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S11"><a href="https://arxiv.org/html/2506.08837" target="_blank" rel="noopener">Design Patterns for Securing LLM Agents against Prompt Injections</a>. arXiv, 2025. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S60"><a href="https://developers.openai.com/api/docs/guides/latest-model/gpt-5.5" target="_blank" rel="noopener">Using GPT-5.5</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S28"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S2"><a href="https://arxiv.org/html/2305.18323" target="_blank" rel="noopener">ReWOO: Decoupling Reasoning from Observations for Efficient Augmented Language Models</a>. arXiv, 2023. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S13"><a href="https://arxiv.org/html/2503.13657" target="_blank" rel="noopener">Why Do Multi-Agent LLM Systems Fail?</a>. arXiv, 2025. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

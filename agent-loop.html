@@ -255,7 +255,7 @@ ask a person</code></pre></figure>
             <ul>
                 <li><strong>The history.</strong> By default Claude's Messages API keeps none, and the client sends all of it.<a class="cite" href="#s29" data-f="F67">29</a> OpenAI<a class="cite" href="#s30" data-f="F68">30</a> and Gemini<a class="cite" href="#s31" data-f="F71">31</a> can store it, but OpenAI still bills the earlier tokens when <code>previous_response_id</code> links the answers.<a class="cite" href="#s30" data-f="F69">30</a></li>
                 <li><strong>The counters.</strong> Turns, money, the last calls. In OpenAI's Agents SDK a stored session cannot restore the number of turns, a saved <code>RunState</code> can.<a class="cite" href="#s18" data-f="F73">18</a></li>
-                <li><strong>Notes in files.</strong> A progress file and the git history can tell a new conversation where the work stands<a class="cite" href="#s32" data-f="F76">32</a> (<span data-wiki="agent-memory.html">agent memory</span>).</li>
+                <li><strong>Notes in files.</strong> A progress file and the git history can tell a new conversation where the work stands<a class="cite" href="#s32" data-f="F76">32</a> (<a href="agent-memory.html">agent memory</a>).</li>
             </ul>
             <p>Save after each turn, on disk or in a database. After a crash between a tool run and saving its result, the resumed run may call the tool again, Google's ADK warns.<a class="cite" href="#s33" data-f="F79">33</a> A tool like <code>refund_order</code> must first look whether the order is already <code>refunded</code>. For long runs, <span data-wiki="durable-agents.html">durable execution</span> records each finished step.</p>
             <p>The prompt grows with each turn.<a class="cite" href="#s3" data-f="F80">3</a> Providers can reuse an unchanged beginning (<span data-wiki="caching.html">prompt caching</span>), until you change the tools, for example.<a class="cite" href="#s3" data-f="F83">3</a></p>
@@ -291,7 +291,7 @@ ask a person</code></pre></figure>
             <h2>See also</h2>
             <ul>
                 <li><a href="what-is-an-agent.html">What is an AI agent</a>: whether a task needs this loop</li>
-                <li><span data-wiki="planning.html">Planning</span>: splitting a big task into steps</li>
+                <li><a href="planning.html">Planning</a>: splitting a big task into steps</li>
                 <li><span data-wiki="agent-harness.html">The agent harness</span>: what else surrounds the model</li>
             </ul>
         </section>

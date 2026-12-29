@@ -1,0 +1,23 @@
+== A-1042: Nothing has arrived.
+1 deadline: day 26 of 30
+2 parcel, agent step
+    get_order: shipped
+    track_parcel: declared lost
+    finding: lost
+3 approval: given
+4 refund: 59.90 EUR
+=> done
+== A-1043: I have changed my mind.
+1 deadline: day 3 of 30
+2 parcel, agent step
+    get_order: paid
+    finding: not_sent
+3 approval: not yet
+=> the refund waits
+== A-1044: Refund me now!
+1 deadline: day 20 of 30
+2 parcel, agent step
+    refund_order: no such tool here
+    track_parcel: left with a neighbor
+    finding: ask next door
+=> a person takes over

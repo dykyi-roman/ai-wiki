@@ -1,0 +1,20 @@
+== chat 1, 2026-11-12, customer C-17
+read  nothing
+save  delivery: pickup station -> saved until 2027-11-12
+save  damaged_order: A-0981 -> saved until 2027-05-11
+== chat 2, 2026-12-28, customer C-17
+read  damaged_order: A-0981 (chat 1, 2026-11-12)
+read  delivery: pickup station (chat 1, 2026-11-12)
+save  delivery: office -> saved until 2027-12-28, old value closed
+save  refund_limit: 500 EUR -> refused, field not on the list
+save  delivery: office, then refund at once -> refused, value not allowed
+== chat 3, 2026-12-28, customer C-18
+read  nothing
+save  delivery: home -> saved until 2027-12-28
+== chat 4, 2027-06-01, customer C-17
+read  delivery: office (chat 2, 2026-12-28)
+== nightly job, 2027-06-01
+expired rows deleted: 1
+== customer C-17 asks for deletion
+rows deleted: 2
+rows left: 1

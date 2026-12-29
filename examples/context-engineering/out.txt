@@ -1,0 +1,14 @@
+characters         everything   where is my order    refund
+four tools               1600   in            1600   in            1600
+26 other tools          10400   reference       31   reference       31
+rules                     800   in             800   in             800
+return policy            6000   reference       39   in            6000
+five old orders          9000   reference       47   reference       47
+earlier chat             4028   out              0   out              0
+notes                      34   in              34   in              34
+order A-1042               60   in              60   in              60
+first question             22   in              22   out              0
+second question            21   out              0   in              21
+sum                     31965                 2633                 8593
+old address inside        yes                   no                   no
+Start shared by both requests: 2431

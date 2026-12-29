@@ -7,9 +7,14 @@
     <url><loc>https://aiwi.pages.dev/sampling</loc></url>
     <url><loc>https://aiwi.pages.dev/context-window</loc></url>
     <url><loc>https://aiwi.pages.dev/prompt-anatomy</loc></url>
+    <url><loc>https://aiwi.pages.dev/context-engineering</loc></url>
+    <url><loc>https://aiwi.pages.dev/llm-wiki</loc></url>
+    <url><loc>https://aiwi.pages.dev/agent-memory</loc></url>
     <url><loc>https://aiwi.pages.dev/what-is-an-agent</loc></url>
     <url><loc>https://aiwi.pages.dev/agent-loop</loc></url>
     <url><loc>https://aiwi.pages.dev/tool-calling</loc></url>
+    <url><loc>https://aiwi.pages.dev/workflows-and-agents</loc></url>
+    <url><loc>https://aiwi.pages.dev/planning</loc></url>
     <url><loc>https://aiwi.pages.dev/mcp</loc></url>
     <url><loc>https://aiwi.pages.dev/mcp-a2a-acp</loc></url>
 </urlset>

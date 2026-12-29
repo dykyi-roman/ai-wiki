@@ -1,0 +1,7 @@
+broken-lamp.md: missing in index.md
+carrier-south.md: link to pickup-stations.md leads nowhere
+carrier-south.md: no page links here
+damage-claims.md: raw/return-policy.md has changed
+returns.md: raw/return-policy.md has changed
+5 findings
+exit code 1

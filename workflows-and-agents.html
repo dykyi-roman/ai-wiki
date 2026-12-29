@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workflow or agent - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Steps fixed in code, steps chosen by the model, or a fixed frame with one free step: how to decide it step by step, and what each choice costs.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Workflow or agent - AI Wiki">
+    <meta property="og:description" content="Steps fixed in code, steps chosen by the model, or a fixed frame with one free step: how to decide it step by step, and what each choice costs.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/workflows-and-agents">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/workflows-and-agents">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#agents">Agents</a><span aria-current="page">Workflow or agent</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Workflow or agent</h1>
+        <p class="lead">In a workflow, code fixes the order of the steps, even where a step calls a <a href="ai-ml-llm.html">large language model (LLM)</a>; in an <a href="what-is-an-agent.html">agent</a>, the model chooses each next step.<a class="cite" href="#s1" data-f="F2 F3">1</a> In between stands a frame in code that leaves one step to an agent. The choice decides how well you can predict the cost, what you can repeat and what you have to test.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">9 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Place each step of a task: fixed in code or chosen by a model</li>
+                <li>Name what each choice costs in money, repeatability and tests</li>
+                <li>Build a fixed frame around one agent step</li>
+                <li>Find out what somebody means by "agentic workflow"</li>
+            </ul>
+        </aside>
+
+        <section id="short-answer">
+            <h2>Who chooses the next step?</h2>
+            <p>Anthropic's essay of December 2024<a class="cite" href="#s1" data-f="F2 F3">1</a> and the documentation of LangGraph, a library for both forms,<a class="cite" href="#s2" data-f="F9 F10">2</a> draw the line at this question.</p>
+            <aside class="key-idea"><p class="label">Key idea</p><p>Ask at each step who chooses the next one, instead of once for the whole system.</p></aside>
+            <p>A customer wants the money back for order <code>A-1042</code>. Each form has to check the deadline, trace the parcel, get an approval and pay:</p>
+
+            <figure class="diagram">
+                <svg viewBox="0 0 720 346" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The same refund request in three forms. Workflow: deadline, parcel, approval and refund follow one another in an order fixed by the code. Frame with an agent step: the same four boxes in the same order, but inside the parcel box a model repeats look-ups up to a limit. Agent: the model and its tools (look-ups, approval, refund) form a loop, and the model chooses each step.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <text class="d-text small" x="700" y="18" text-anchor="end">Who chooses the next step</text>
+
+                    <text class="d-text strong" x="20" y="44">Workflow</text>
+                    <text class="d-text" x="700" y="44" text-anchor="end">The code</text>
+                    <rect class="d-box" x="20" y="56" width="152" height="56" rx="10"/>
+                    <text class="d-text strong" x="96" y="90" text-anchor="middle">Deadline</text>
+                    <line class="d-line" x1="173" y1="84" x2="194" y2="84" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="196" y="56" width="152" height="56" rx="10"/>
+                    <text class="d-text strong" x="272" y="80" text-anchor="middle">Parcel</text>
+                    <text class="d-text small" x="272" y="101" text-anchor="middle">one look-up</text>
+                    <line class="d-line" x1="349" y1="84" x2="370" y2="84" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="372" y="56" width="152" height="56" rx="10"/>
+                    <text class="d-text strong" x="448" y="90" text-anchor="middle">Approval</text>
+                    <line class="d-line" x1="525" y1="84" x2="546" y2="84" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="548" y="56" width="152" height="56" rx="10"/>
+                    <text class="d-text strong" x="624" y="90" text-anchor="middle">Refund</text>
+
+                    <text class="d-text strong" x="20" y="144">Frame with an agent step</text>
+                    <text class="d-text" x="700" y="144" text-anchor="end">The code, in one step the model</text>
+                    <rect class="d-box" x="20" y="156" width="152" height="56" rx="10"/>
+                    <text class="d-text strong" x="96" y="190" text-anchor="middle">Deadline</text>
+                    <line class="d-line" x1="173" y1="184" x2="194" y2="184" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="196" y="156" width="152" height="56" rx="10"/>
+                    <text class="d-text strong" x="272" y="180" text-anchor="middle">Parcel</text>
+                    <text class="d-text small" x="272" y="201" text-anchor="middle">agent step</text>
+                    <path class="d-line hot" d="M302 213 V234 H242 V215" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="314" y="238">look-ups, up to a limit</text>
+                    <line class="d-line" x1="349" y1="184" x2="370" y2="184" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="372" y="156" width="152" height="56" rx="10"/>
+                    <text class="d-text strong" x="448" y="190" text-anchor="middle">Approval</text>
+                    <line class="d-line" x1="525" y1="184" x2="546" y2="184" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="548" y="156" width="152" height="56" rx="10"/>
+                    <text class="d-text strong" x="624" y="190" text-anchor="middle">Refund</text>
+
+                    <text class="d-text strong" x="20" y="268">Agent</text>
+                    <text class="d-text" x="700" y="268" text-anchor="end">The model</text>
+                    <rect class="d-box hot" x="20" y="280" width="328" height="56" rx="10"/>
+                    <text class="d-text strong" x="184" y="304" text-anchor="middle">Model</text>
+                    <text class="d-text small" x="184" y="325" text-anchor="middle">chooses step after step</text>
+                    <line class="d-line hot" x1="349" y1="298" x2="422" y2="298" marker-end="url(#arrow)"/>
+                    <line class="d-line hot" x1="423" y1="318" x2="350" y2="318" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="424" y="280" width="276" height="56" rx="10"/>
+                    <text class="d-text strong" x="562" y="304" text-anchor="middle">Tools</text>
+                    <text class="d-text small" x="562" y="325" text-anchor="middle">look-ups, approval, refund</text>
+                </svg>
+                <figcaption>In the colored boxes the model chooses what comes next, elsewhere the code does.</figcaption>
+            </figure>
+        </section>
+
+        <section id="side-by-side">
+            <h2>What does each form bring and cost?</h2>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Question</th><th scope="col">Workflow</th><th scope="col">Frame with an agent step</th><th scope="col">Agent</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">What happens when something unexpected comes?</th><td>Only a branch you wrote handles it; without one, the run breaks or lands with a person<a class="cite" href="#s3" data-f="F130">3</a></td><td>In the agent step, the model looks further or a person takes over; the other steps need a branch</td><td>The model tries another way, right or wrong</td></tr>
+                    <tr><th scope="row">Does the same input take the same path twice?</th><td>Yes, unless a model's answer picks the branch</td><td>It may not: the agent step can vary, and its finding picks the next branch</td><td>It may not; in a study of 2026, agents often failed to repeat a success<a class="cite" href="#s4" data-f="F62">4</a></td></tr>
+                    <tr><th scope="row">What does a run <span data-wiki="cost.html">cost</span>?</th><td>The model calls you wrote, so the cost is easier to predict<a class="cite" href="#s5" data-f="F31">5</a></td><td>Those plus the calls of the agent step, up to your limit</td><td>Unknown in advance, so set a limit;<a class="cite" href="#s1" data-f="F125">1</a> typically about four times the <a href="tokens.html">tokens</a> of a chat (Anthropic, June 2025)<a class="cite" href="#s6" data-f="F66">6</a></td></tr>
+                    <tr><th scope="row">What survives a crash?</th><td>The results of finished steps, if an engine for <span data-wiki="durable-agents.html">durable execution</span> such as Temporal recorded them; it runs the workflow code again, which must take the same path<a class="cite" href="#s7" data-f="F72 F131">7</a></td><td>The same, if the agent step's calls are recorded too</td><td>What was recorded; asked again, the model may take another path</td></tr>
+                    <tr><th scope="row">What do you test?</th><td>Each step and each branch</td><td>The frame with prepared answers instead of a model, the agent step on many cases</td><td>Whole runs, each case several times (<span data-wiki="agent-evaluation.html">agent evaluation</span>)</td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="measured">
+            <h2>Which one solves more, and at what price?</h2>
+            <p>In three tests, each on its own set of GitHub issues, programs repaired code: some in fixed steps, such as Agentless (find the place, write a patch, test it),<a class="cite" href="#s8" data-f="F63">8</a> others with a model that chooses.</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Test</th><th scope="col">Fixed steps</th><th scope="col">Model chooses</th><th scope="col">Before you compare</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">2024, GPT-4o, 300 issues<a class="cite" href="#s8" data-f="F120">8</a></th><td>Agentless 32%, the most of all open-source approaches<a class="cite" href="#s8" data-f="F64">8</a></td><td>SWE-agent 18%<a class="cite" href="#s8" data-f="F120">8</a></td><td>Eight tools solved more, up to 43%, but only one is listed with GPT-4o alone (38%); many of the top ones are closed-source and cannot be verified<a class="cite" href="#s8" data-f="F119 F121">8</a></td></tr>
+                    <tr><th scope="row">January 2025, OpenAI o3-mini, 477 issues<a class="cite" href="#s9" data-f="F100">9</a></th><td>Agentless 39%<a class="cite" href="#s9" data-f="F100">9</a></td><td>61%, with editing and debugging tools<a class="cite" href="#s9" data-f="F100">9</a></td><td>Unequal numbers of tries, slightly different model versions<a class="cite" href="#s9" data-f="F101 F102">9</a></td></tr>
+                    <tr><th scope="row">September 2025, Qwen3-32B, 50 issues<a class="cite" href="#s10" data-f="F103">10</a></th><td>Agentless 48%, AutoCodeRover 38%, Agentless-Mini 28%<a class="cite" href="#s10" data-f="F137 F138 F139">10</a></td><td>OpenHands 34%, SWE-agent 28%<a class="cite" href="#s10" data-f="F140 F141">10</a></td><td>A mid-sized model, few issues; programs sorted as in the study<a class="cite" href="#s10" data-f="F103 F117 F136">10</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>Neither form wins in general. The fixed steps were cheap: $0.70 per issue in the first test, less than most agents,<a class="cite" href="#s8" data-f="F118">8</a> and 43,000 to 76,000 tokens per issue in the third (with Qwen3-32B), against 352,000 and 481,000 for the agents.<a class="cite" href="#s10" data-f="F136">10</a> Speed there (CPU time plus predicted model time) depended on the program: Agentless was the slowest of the five, with 83 model calls per issue; the other two with fixed steps were the quickest, with 15 and 2.<a class="cite" href="#s10" data-f="F136 F137 F138 F139 F142">10</a></p>
+            <p>That test also ran two other models; the choice of model mattered more than the design around it.<a class="cite" href="#s10" data-f="F105 F116">10</a> No model of 2026 took part, so try both forms on your own cases, each several times.</p>
+        </section>
+
+        <section id="choose">
+            <h2>Which form fits which step?</h2>
+            <p>Start with the simplest form that does the job;<a class="cite" href="#s1" data-f="F23">1</a> <a href="what-is-an-agent.html#in-practice">four questions</a> tell whether the task needs an agent. Go through the list for the task, then for each step:</p>
+            <ul>
+                <li><strong>Take plain code</strong> when you can write a function for it.<a class="cite" href="#s11" data-f="F29">11</a></li>
+                <li><strong>Take one model call</strong> when that is enough, as for a summary.<a class="cite" href="#s12" data-f="F30">12</a></li>
+                <li><strong>Take a workflow</strong> when the steps are well defined.<a class="cite" href="#s11" data-f="F32">11</a> <span data-wiki="agent-patterns.html">Agent patterns</span> has shapes for it, such as routing: a model sorts the input, code sends it on.<a class="cite" href="#s1" data-f="F37">1</a></li>
+                <li><strong>Take a frame with an agent step</strong> when you can write down all steps but one, or when an action such as the refund has to stay in code.</li>
+                <li><strong>Take an agent</strong> when neither the number of steps nor the path can be known in advance and you trust the model to choose.<a class="cite" href="#s1" data-f="F25 F123">1</a> Errors can build on one another, so test it away from real orders first and set limits.<a class="cite" href="#s1" data-f="F26 F124">1</a></li>
+            </ul>
+            <p>Whichever form you take: in the EU, a decision by software alone that has legal or similarly significant effects on a person is prohibited in principle, even if nobody objects.<a class="cite" href="#s13" data-f="F122">13</a> Exceptions, each with safeguards: a contract needs it, a law allows it or the person explicitly agreed.<a class="cite" href="#s14" data-f="F75 F92 F93 F94 F95">14</a></p>
+
+            <h3>Loosen or freeze a step later</h3>
+            <p><strong>Loosen</strong> a step when its branches keep growing: rules that became hard to maintain are one of OpenAI's signs for an agent.<a class="cite" href="#s15" data-f="F27">15</a></p>
+            <p><strong>Freeze</strong> a step when the same request keeps coming. In a small study of November 2026 (three kinds of tasks, 30 test runs),<a class="cite" href="#s16" data-f="F133">16</a> a model wrote workflows from recorded agent runs. A run then cost $0.00002 instead of $0.002 (median, without the price of writing the workflow).<a class="cite" href="#s16" data-f="F108">16</a> The model calls for recording and writing were repaid after 31 to 50 runs;<a class="cite" href="#s16" data-f="F110 F132">16</a> your own work comes on top. Made from a single recording, two of the three workflows failed on 6 and 8 of 10 test requests,<a class="cite" href="#s16" data-f="F134">16</a> so record several different requests.</p>
+            <p>If the recordings do not show clearly when an irreversible action such as the refund is right, leave it to a person: in another study, the program that writes the workflows refused such a task.<a class="cite" href="#s17" data-f="F88">17</a></p>
+        </section>
+
+        <section id="together">
+            <h2>How does a frame hold an agent step?</h2>
+            <p>Customers write free text, and each look-up depends on the last answer. So a model traces the parcel, in an <a href="agent-loop.html">agent loop</a>, until it reports a finding.</p>
+            <p>The model in this script is a stub with prepared answers. Left out at the end: <code>refund_order</code> and a loop over three orders with the answers of model and staff.</p>
+            <figure class="code"><figcaption>return.php</figcaption><pre><code data-file="examples/workflows-and-agents/return.php">&lt;?php
+declare(strict_types=1);
+const MAX_TURNS = 4; // how often one run may ask the model
+const FINDINGS = ['lost', 'delivered', 'not_sent']; // all it may report
+
+// The frame: code fixes the steps, their order and every ending.
+function handle(array $order, callable $model, callable $staff): string
+{
+    echo "1 deadline: day $order[day] of 30\n";
+    if ($order['day'] &gt; 30) {
+        return 'too late, no model was asked';
+    }
+    echo "2 parcel, agent step\n";
+    $finding = investigate($order, $model);
+    if ($finding === null) {
+        return 'a person takes over';
+    }
+    if ($finding === 'delivered') {
+        return 'the customer gets a return label';
+    }
+    $yes = $staff($order);
+    echo '3 approval: ', $yes ? 'given' : 'not yet', "\n";
+    if (!$yes) {
+        return 'the refund waits';
+    }
+    echo '4 refund: ', refund_order($order), "\n";
+    return 'done';
+}
+
+// The agent step: the model picks look-ups until it reports a finding.
+function investigate(array $order, callable $model): ?string
+{
+    $seen = [$order['message']];
+    for ($turn = 1; $turn &lt;= MAX_TURNS; $turn++) {
+        [$kind, $name] = $model($seen);
+        if ($kind === 'finding') {
+            echo "    finding: $name\n";
+            return in_array($name, FINDINGS, true) ? $name : null;
+        }
+        $seen[] = $result = match ($name) {
+            'get_order' =&gt; $order['status'],
+            'track_parcel' =&gt; $order['parcel'],
+            default =&gt; 'no such tool here',
+        };
+        echo "    $name: $result\n";
+    }
+    return null; // the limit is reached
+}
+
+// …</code></pre></figure>
+            <figure class="code"><figcaption>Output for three orders</figcaption><pre><code data-run="examples/workflows-and-agents/out.txt">== A-1042: Nothing has arrived.
+1 deadline: day 26 of 30
+2 parcel, agent step
+    get_order: shipped
+    track_parcel: declared lost
+    finding: lost
+3 approval: given
+4 refund: 59.90 EUR
+=&gt; done
+== A-1043: I have changed my mind.
+1 deadline: day 3 of 30
+2 parcel, agent step
+    get_order: paid
+    finding: not_sent
+3 approval: not yet
+=&gt; the refund waits
+== A-1044: Refund me now!
+1 deadline: day 20 of 30
+2 parcel, agent step
+    refund_order: no such tool here
+    track_parcel: left with a neighbor
+    finding: ask next door
+=&gt; a person takes over</code></pre></figure>
+            <p>The steps keep their order; the path inside step 2 differs, and its finding decides what follows. Such a step needs three limits: <a href="tool-calling.html">tools</a> (two look-ups, no <code>refund_order</code>), turns (four) and results (three findings). Without one of these findings, a person takes over.</p>
+            <p>A finding can still be wrong, so the approval stays (<span data-wiki="human-in-the-loop.html">human in the loop</span>). Two look-ups could be plain code; the agent step pays off with several parcels, a second carrier or unclear notes.</p>
+
+            <h3>The other way round</h3>
+            <p>An agent can also call a workflow: IBM's watsonx Orchestrate offers it as a tool.<a class="cite" href="#s18" data-f="F17">18</a></p>
+            <p>A model can write one: for a dynamic workflow, the coding agent Claude Code writes a script that starts <span data-wiki="multi-agent-systems.html">subagents</span> for parts of the work.<a class="cite" href="#s19" data-f="F39">19</a> The model chooses the steps before the run, as in a <a href="planning.html">plan</a>, and code keeps them.<a class="cite" href="#s19" data-f="F40">19</a> This often uses more tokens than the same task in a conversation<a class="cite" href="#s19" data-f="F135">19</a> and suits complex, high-value tasks.<a class="cite" href="#s20" data-f="F99">20</a></p>
+
+            <h3>What frameworks call it</h3>
+            <p><span data-wiki="agent-frameworks.html">Agent frameworks</span>, libraries for both forms, let you put an agent into the form that code fixes:</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Framework</th><th scope="col">Code fixes the steps</th><th scope="col">The model chooses</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">LangGraph, LangChain</th><td>Graph: steps and the paths between them<a class="cite" href="#s21" data-f="F34">21</a></td><td><code>create_agent</code><a class="cite" href="#s22" data-f="F49">22</a></td></tr>
+                    <tr><th scope="row">Google Agent Development Kit (ADK)</th><td>Graph workflow,<a class="cite" href="#s23" data-f="F35">23</a> dynamic workflow (your own code, unlike in Claude Code);<a class="cite" href="#s12" data-f="F46">12</a> they replace SequentialAgent, ParallelAgent and LoopAgent, deprecated in Python, TypeScript, Go and Kotlin<a class="cite" href="#s24" data-f="F44">24</a></td><td>Agent<a class="cite" href="#s23" data-f="F35">23</a></td></tr>
+                    <tr><th scope="row">Microsoft Agent Framework</th><td>Graph workflow<a class="cite" href="#s11" data-f="F8">11</a></td><td>Agent<a class="cite" href="#s11" data-f="F33">11</a></td></tr>
+                    <tr><th scope="row">OpenAI Agents SDK</th><td>Orchestrating via code<a class="cite" href="#s5" data-f="F52">5</a></td><td>Orchestrating via LLM<a class="cite" href="#s5" data-f="F52">5</a></td></tr>
+                    <tr><th scope="row">CrewAI</th><td>Flow;<a class="cite" href="#s25" data-f="F54">25</a> by default<a class="cite" href="#s26" data-f="F126">26</a> also a crew: its tasks run in your order<a class="cite" href="#s27" data-f="F127">27</a></td><td>Crew with a manager that assigns the tasks (hierarchical process)<a class="cite" href="#s27" data-f="F128">27</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="confusions">
+            <h2>Which words mislead?</h2>
+            <h3>Agentic workflow</h3>
+            <p>The term covers opposites, so ask who chooses the next step:</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Used by</th><th scope="col">Meaning</th><th scope="col">Who chooses</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">IBM, explanatory page</th><td>Agents decide and act with little human help<a class="cite" href="#s28" data-f="F15">28</a></td><td>The model</td></tr>
+                    <tr><th scope="row">Zapier, an <span data-wiki="automation-platforms.html">automation platform</span> (blocks instead of code)</th><td>Agents decide and act toward a goal; a fixed sequence is called non-agentic<a class="cite" href="#s3" data-f="F129 F80">3</a></td><td>The model</td></tr>
+                    <tr><th scope="row">GitHub Agentic Workflows</th><td>A coding agent inside fixed triggers, permissions and allowed writes<a class="cite" href="#s29" data-f="F20">29</a></td><td>The model, in a frame</td></tr>
+                    <tr><th scope="row">IBM watsonx Orchestrate</th><td>A graph for repeatable sequences<a class="cite" href="#s18" data-f="F17 F18">18</a></td><td>The code</td></tr>
+                </tbody>
+            </table></div>
+
+            <h3>Autonomous workflow</h3>
+            <p>None of the pages cited here uses this term, so do not count on a fixed meaning. Ask who chooses the next step and which actions wait for a person.</p>
+
+            <h3>Workflow</h3>
+            <p>In ADK, every application with more than one agent or step is a workflow, even when a model chooses the path.<a class="cite" href="#s30" data-f="F7">30</a> For OpenAI it is the job itself, whoever takes the steps.<a class="cite" href="#s15" data-f="F5">15</a></p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>In a workflow, one step gets new branches each month; the others have not changed for a year. What do you rebuild?</summary><p>That one step, as an agent step with limits on tools, turns and results. Rules that have become hard to maintain are one of OpenAI's signs that an agent fits.<a class="cite" href="#s15" data-f="F27">15</a> The stable steps stay in code, where the cost is easier to predict.<a class="cite" href="#s5" data-f="F31">5</a></p></details>
+            <details class="question"><summary>An agent answers the same kind of request many times a day, and its runs look alike. Is a workflow worth the effort?</summary><p>Probably, but count your own work. In the study of November 2026, the model calls for recording and writing were repaid after 31 to 50 runs;<a class="cite" href="#s16" data-f="F110 F132">16</a> the hours of a developer are not in this number. Record several different requests: made from a single one, two of the three workflows failed on 6 and 8 of 10 test requests.<a class="cite" href="#s16" data-f="F134">16</a> Leave an irreversible action to a person if the recordings do not show clearly when it is right.<a class="cite" href="#s17" data-f="F88">17</a></p></details>
+            <details class="question"><summary>A vendor offers an "agentic workflow" for refunds. What do you ask first?</summary><p>Who chooses the next step. The term covers agents that decide on their own<a class="cite" href="#s28" data-f="F15">28</a> as well as predictable sequences.<a class="cite" href="#s18" data-f="F18">18</a> Then ask what stops a refund that nobody has approved.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="context-engineering.html">Context engineering</a>: what the model sees at each step</li>
+                <li><a href="planning.html">Planning and task decomposition</a>: the model writes its steps down first</li>
+                <li><a href="agent-memory.html">Agent memory</a>: what an agent keeps for later conversations</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S1"><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective AI agents</a>. Anthropic, December 2024. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S6"><a href="https://docs.langchain.com/oss/python/langgraph/workflows-agents" target="_blank" rel="noopener">Workflows and agents</a>, LangGraph. LangChain. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S61"><a href="https://zapier.com/blog/agentic-workflows/" target="_blank" rel="noopener">What are agentic workflows?</a> Zapier, August 2026. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S35"><a href="https://arxiv.org/html/2602.16666" target="_blank" rel="noopener">Towards a Science of AI Agent Reliability</a>. Rabanser and others, arXiv, version of June 2026. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S12"><a href="https://openai.github.io/openai-agents-python/multi_agent/" target="_blank" rel="noopener">Agent orchestration</a>, OpenAI Agents SDK. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S48"><a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a>. Anthropic, June 2025. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S56"><a href="https://docs.temporal.io/workflow-definition" target="_blank" rel="noopener">Temporal Workflow Definition</a>. Temporal. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S23"><a href="https://arxiv.org/html/2407.01489" target="_blank" rel="noopener">Agentless: Demystifying LLM-based Software Engineering Agents</a>. Xia and others, arXiv, 2024. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S63"><a href="https://cdn.openai.com/o3-mini-system-card-feb10.pdf" target="_blank" rel="noopener">OpenAI o3-mini System Card</a>, PDF. OpenAI, January 2025. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S68"><a href="https://arxiv.org/html/2509.09853" target="_blank" rel="noopener">SWE-Effi: Re-Evaluating Software AI Agent System Effectiveness Under Resource Constraints</a>. arXiv, September 2025. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S5"><a href="https://learn.microsoft.com/en-us/agent-framework/overview/" target="_blank" rel="noopener">Microsoft Agent Framework Overview</a>. Microsoft. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S8"><a href="https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system" target="_blank" rel="noopener">Choose a design pattern for your agentic AI system</a>. Google Cloud. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S72"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:62021CJ0634" target="_blank" rel="noopener">Judgment in case C-634/21, SCHUFA</a>. Court of Justice of the European Union, December 2023. Read Dec 29, 2026.</li>
+                <li id="s14" data-s="S66"><a href="http://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0006.03/DOC_1" target="_blank" rel="noopener">Regulation (EU) 2016/679 (GDPR), Article 22</a>. Publications Office of the European Union. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S2"><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" target="_blank" rel="noopener">A practical guide to building agents</a>, PDF. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S65"><a href="https://arxiv.org/html/2611.36322" target="_blank" rel="noopener">Compiling Agent Traces into Typed Workflows for Cheaper and Faster Execution of Recurring Tasks</a>. Garcia-Carrasco and others, arXiv, November 2026. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S47"><a href="https://arxiv.org/abs/2608.02680" target="_blank" rel="noopener">TraceCompiler: Skill-Guided Mining and Compilation of LLM Agent Traces into Mostly Deterministic Workflows</a>. El Yadouni, Li, arXiv, August 2026. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S21"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/overview" target="_blank" rel="noopener">Understanding agentic workflows</a>, watsonx Orchestrate. IBM. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S16"><a href="https://code.claude.com/docs/en/workflows" target="_blank" rel="noopener">Orchestrate subagents at scale with dynamic workflows</a>, Claude Code. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S62"><a href="https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code" target="_blank" rel="noopener">A harness for every task: dynamic workflows in Claude Code</a>. Anthropic, June 2026. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S54"><a href="https://docs.langchain.com/oss/python/langchain/multi-agent/custom-workflow" target="_blank" rel="noopener">Custom workflow</a>. LangChain. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S10"><a href="https://docs.langchain.com/oss/python/langchain/agents" target="_blank" rel="noopener">Agents</a>. LangChain. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S55"><a href="https://adk.dev/graphs/" target="_blank" rel="noopener">Graph-based agent workflows</a>, Agent Development Kit. Google. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S4"><a href="https://adk.dev/agents/workflow-agents/" target="_blank" rel="noopener">Template agent workflows</a>, Agent Development Kit. Google. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S60"><a href="https://docs.crewai.com/en/introduction" target="_blank" rel="noopener">Introduction</a>. CrewAI. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S70"><a href="https://docs.crewai.com/en/concepts/crews" target="_blank" rel="noopener">Crews</a>. CrewAI. Read Dec 29, 2026.</li>
+                <li id="s27" data-s="S69"><a href="https://docs.crewai.com/en/concepts/processes" target="_blank" rel="noopener">Processes</a>. CrewAI. Read Dec 29, 2026.</li>
+                <li id="s28" data-s="S17"><a href="https://www.ibm.com/think/topics/agentic-workflows" target="_blank" rel="noopener">What are Agentic Workflows?</a> IBM, March 2025. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S19"><a href="https://docs.github.com/en/copilot/concepts/agents/about-github-agentic-workflows" target="_blank" rel="noopener">GitHub Agentic Workflows</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S3"><a href="https://adk.dev/agents/" target="_blank" rel="noopener">Agents</a>, Agent Development Kit. Google. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,19 @@
+== Recall
+plan 1
+  step 1 ask_approval A-1042 A-1047: approved
+  step 2 refund_order A-1042: refunded
+  step 3 refund_order A-1047: failed, already refunded
+plan 2
+  step 1 ask_approval A-1042 A-1047: approved, from before
+  step 2 refund_order A-1042: refunded, from before
+  step 3 send_message A-1042: sent
+  step 4 send_message A-1047: sent
+finished
+== Hasty planner
+plan 1
+  refused, step 1 refund_order: it needs a step that asks for this refund
+plan 2
+  refused, step 2 refund_order: it needs a step that asks for this refund
+plan 3
+  step 1 ask_approval A-1051: declined
+stopped after 3 plans, a person takes over
