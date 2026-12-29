@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Client Protocol (ACP) - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="How ACP connects a code editor to a coding agent: one turn message by message, a small agent in PHP, what it does not protect, and when a terminal is enough.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Agent Client Protocol (ACP) - AI Wiki">
+    <meta property="og:description" content="How ACP connects a code editor to a coding agent: one turn message by message, a small agent in PHP, what it does not protect, and when a terminal is enough.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/acp">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/acp">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#protocols">Protocols</a><span aria-current="page">Agent Client Protocol (ACP)</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="advanced">Advanced</span></p>
+        <h1>Agent Client Protocol (ACP)</h1>
+        <p class="lead">The Agent Client Protocol (ACP) is how a code editor starts a coding <a href="what-is-an-agent.html">agent</a> and talks to it.<a class="cite" href="#s1" data-f="F10">1</a> It pays off when one editor should offer several agents, or when one agent should run in several editors; for a single agent, a terminal or its own SDK is less work. ACP does not limit the agent, which runs with whatever rights its process has.<a class="cite" href="#s2" data-f="F16">2</a></p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">14 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Decide between ACP, the SDK of one agent and a plain terminal</li>
+                <li>Read a turn on the wire, from <code>initialize</code> to the stop reason</li>
+                <li>Enter an agent of your own in Zed or a JetBrains IDE</li>
+                <li>Say what stops an agent, and why a permission request does not</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>Two agents in one editor</h2>
+            <p>A developer of a small online shop works in the code editor Zed and wants two coding agents there, Claude Code and Codex. Before ACP, every editor had to build an integration for each agent it wanted to offer, and every agent had to learn the interface of each editor.<a class="cite" href="#s3" data-f="F1">3</a></p>
+            <p>The makers of Zed published ACP on August 27, 2025, with Google's Gemini CLI as the first agent;<a class="cite" href="#s4" data-f="F4">4</a> JetBrains joined the work in October.<a class="cite" href="#s5" data-f="F5">5</a> ACP follows the Language Server Protocol (LSP), which solved the same problem for language support in editors,<a class="cite" href="#s3" data-f="F2">3</a> and takes three things from it:<a class="cite" href="#s6" data-f="F3">6</a> messages in JSON-RPC 2.0 (calls and answers written as JSON), a subprocess that talks over standard input and output (stdio), and a first exchange in which both sides name their <strong>capabilities</strong>, the optional parts they support.</p>
+            <aside class="note"><p>IBM's Agent Communication Protocol, also called ACP, is a separate protocol for messages between agents, applications and people.<a class="cite" href="#s6" data-f="F160">6</a> It has merged into <a href="a2a.html">Agent2Agent (A2A)</a>, and its repository was archived in August 2025.<a class="cite" href="#s6" data-f="F161">6</a> <a href="mcp-a2a-acp.html#confusions">A table of all five ACPs</a> tells which one an article means.</p></aside>
+        </section>
+
+        <section id="architecture">
+            <h2>Who starts whom, and what goes past the editor</h2>
+            <dl>
+                <dt>Client</dt>
+                <dd>The editor, or another program between user and agent.<a class="cite" href="#s7" data-f="F8">7</a> It starts the agent on demand.<a class="cite" href="#s1" data-f="F10">1</a> It may itself be an agent that runs others as helpers, called subagents.<a class="cite" href="#s6" data-f="F9">6</a></dd>
+                <dt>Agent</dt>
+                <dd>A program that changes code with the help of a model.<a class="cite" href="#s7" data-f="F7">7</a> It holds the <strong>sessions</strong>: conversations, each with its own history and state.<a class="cite" href="#s8" data-f="F12">8</a> One connection can carry several.<a class="cite" href="#s1" data-f="F11">1</a></dd>
+                <dt>MCP servers</dt>
+                <dd>Programs that offer tools and data over the <a href="mcp.html">Model Context Protocol (MCP)</a>. The client passes on the user's list, and the agent connects to them directly.<a class="cite" href="#s6" data-f="F13">6</a></dd>
+            </dl>
+            <figure class="diagram">
+                <svg viewBox="0 0 720 300" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The user works in the editor, which is the ACP client. The editor talks ACP over stdio to the agent, its subprocess. The agent itself reaches files and shell, the model and the MCP servers. A dashed line from the editor to files and shell is open to the agent only if the editor offers it.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="10" y="115" width="90" height="70" rx="10"/>
+                    <text class="d-text strong" x="55" y="155" text-anchor="middle">User</text>
+                    <line class="d-line" x1="102" y1="150" x2="148" y2="150" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="150" y="115" width="150" height="70" rx="10"/>
+                    <text class="d-text strong" x="225" y="145" text-anchor="middle">Editor</text>
+                    <text class="d-text small" x="225" y="168" text-anchor="middle">ACP client</text>
+                    <line class="d-line hot" x1="302" y1="150" x2="398" y2="150" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <text class="d-text strong" x="350" y="138" text-anchor="middle">ACP</text>
+                    <text class="d-text small" x="350" y="172" text-anchor="middle">stdio</text>
+                    <rect class="d-box hot" x="400" y="115" width="150" height="70" rx="10"/>
+                    <text class="d-text strong" x="475" y="145" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="475" y="168" text-anchor="middle">subprocess</text>
+                    <path class="d-line dash" d="M225 113 V45 H598" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="400" y="33" text-anchor="middle">only if the editor offers it</text>
+                    <line class="d-line" x1="552" y1="130" x2="598" y2="78" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="552" y1="150" x2="598" y2="150" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="552" y1="170" x2="598" y2="222" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="600" y="20" width="110" height="70" rx="10"/>
+                    <text class="d-text strong" x="655" y="50" text-anchor="middle">Files</text>
+                    <text class="d-text small" x="655" y="73" text-anchor="middle">and shell</text>
+                    <rect class="d-box" x="600" y="115" width="110" height="70" rx="10"/>
+                    <text class="d-text strong" x="655" y="155" text-anchor="middle">Model</text>
+                    <rect class="d-box" x="600" y="210" width="110" height="70" rx="10"/>
+                    <text class="d-text strong" x="655" y="240" text-anchor="middle">MCP</text>
+                    <text class="d-text small" x="655" y="263" text-anchor="middle">servers</text>
+                </svg>
+                <figcaption>ACP is the colored part; what lies to its right, the agent reaches on its own.</figcaption>
+            </figure>
+            <p>Agents run their <a href="tool-calling.html">tool calls</a>, such as an edit or a command, themselves.<a class="cite" href="#s9" data-f="F50">9</a> The dashed line is an optional detour of version 1, the stable one: the client can offer to read and write files<a class="cite" href="#s10" data-f="F48">10</a> and to run commands<a class="cite" href="#s11" data-f="F49">11</a> for the agent, which then sees unsaved text, while the editor can track the changes.<a class="cite" href="#s10" data-f="F47">10</a> Version 2, still a preview, removes it,<a class="cite" href="#s12" data-f="F69">12</a> so do not build on it.</p>
+        </section>
+
+        <section id="on-the-wire">
+            <h2>One turn, message by message</h2>
+            <p>ACP messages follow JSON-RPC 2.0: a request has an <code>id</code> and gets an answer, a notification has none and gets none.<a class="cite" href="#s7" data-f="F18">7</a> On the pipe each message is one line;<a class="cite" href="#s13" data-f="F20">13</a> here they are indented for reading. One prompt and the work that follows it is a <strong>turn</strong>.<a class="cite" href="#s14" data-f="F33">14</a></p>
+            <figure class="code"><figcaption>Agree on a version</figcaption><pre><code data-run="examples/acp/out.txt">editor -&gt; agent
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": 1,
+    "clientCapabilities": {},
+    "clientInfo": {"name": "shop-editor", "version": "1.0.0"}
+  }
+}
+
+agent -&gt; editor
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "result": {
+    "protocolVersion": 1,
+    "agentCapabilities": {},
+    "agentInfo": {"name": "shop-agent", "version": "1.0.0"},
+    "authMethods": []
+  }
+}</code></pre></figure>
+            <p>The client sends the latest version it speaks.<a class="cite" href="#s15" data-f="F26">15</a> The agent repeats it if it can and otherwise names its own latest; a client that cannot speak that one should close the connection.<a class="cite" href="#s15" data-f="F27">15</a> A capability that is not named counts as unsupported,<a class="cite" href="#s15" data-f="F28">15</a> so these two use no optional part. <code>authMethods</code> lists the ways to log in,<a class="cite" href="#s16" data-f="F83">16</a> here none.</p>
+            <figure class="code"><figcaption>Open a session and send the prompt</figcaption><pre><code data-run="examples/acp/out.txt">editor -&gt; agent
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "session/new",
+  "params": {
+    "cwd": "/tmp/shop",
+    "mcpServers": []
+  }
+}
+
+agent -&gt; editor
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {"sessionId": "sess_b77a3b44a226"}
+}
+
+editor -&gt; agent
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "session/prompt",
+  "params": {
+    "sessionId": "sess_b77a3b44a226",
+    "prompt": [
+      {"type": "text", "text": "Customers now have 30 days to ask for a refund"}
+    ]
+  }
+}</code></pre></figure>
+            <p>A session belongs to a working directory, given as an absolute path.<a class="cite" href="#s8" data-f="F32">8</a> The agent finds the line to change and announces the edit in a <code>session/update</code>, the notification for its texts, tool calls and plans:<a class="cite" href="#s14" data-f="F34">14</a></p>
+            <figure class="code"><figcaption>The agent announces an edit</figcaption><pre><code data-run="examples/acp/out.txt">agent -&gt; editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_b77a3b44a226",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "call_1",
+      "title": "Raise the refund limit to 30 days",
+      "kind": "edit",
+      "status": "pending",
+      "locations": [
+        {"path": "/tmp/shop/refund.php"}
+      ],
+      "content": [
+        {
+          "type": "diff",
+          "path": "/tmp/shop/refund.php",
+          "oldText": "&lt;?php\n\nreturn $days &gt; 14 ? 'too late' : 'refund';\n",
+          "newText": "&lt;?php\n\nreturn $days &gt; 30 ? 'too late' : 'refund';\n"
+        }
+      ]
+    }
+  }
+}</code></pre></figure>
+            <p>Then it asks; this time the request comes from the agent:</p>
+            <figure class="code"><figcaption>The agent asks, the user allows</figcaption><pre><code data-run="examples/acp/out.txt">agent -&gt; editor
+{
+  "jsonrpc": "2.0",
+  "id": "ask_call_1",
+  "method": "session/request_permission",
+  "params": {
+    "sessionId": "sess_b77a3b44a226",
+    "toolCall": {"toolCallId": "call_1"},
+    "options": [
+      {"optionId": "yes", "name": "Allow", "kind": "allow_once"},
+      {"optionId": "no", "name": "Reject", "kind": "reject_once"}
+    ]
+  }
+}
+
+editor -&gt; agent
+{
+  "jsonrpc": "2.0",
+  "id": "ask_call_1",
+  "result": {
+    "outcome": {"outcome": "selected", "optionId": "yes"}
+  }
+}</code></pre></figure>
+            <p>The options and their ids are the agent's own; <code>kind</code> says which of four choices an option stands for: allow or reject, once or always.<a class="cite" href="#s9" data-f="F39">9</a> An "always" is remembered by the agent, which also decides how far it reaches and how long it lasts.<a class="cite" href="#s9" data-f="F40">9</a> The editor may answer by itself if the user's settings say so.<a class="cite" href="#s9" data-f="F41">9</a></p>
+            <figure class="code"><figcaption>The result and the end of the turn</figcaption><pre><code data-run="examples/acp/out.txt">agent -&gt; editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_b77a3b44a226",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "call_1",
+      "status": "completed"
+    }
+  }
+}
+
+agent -&gt; editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_b77a3b44a226",
+    "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {"type": "text", "text": "Refunds are open for 30 days now."}
+    }
+  }
+}
+
+agent -&gt; editor
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {"stopReason": "end_turn"}
+}</code></pre></figure>
+            <p>A tool call is <code>pending</code>, <code>in_progress</code>, <code>completed</code> or <code>failed</code>;<a class="cite" href="#s9" data-f="F35">9</a> this quick edit skips the second, although the protocol recommends it.<a class="cite" href="#s14" data-f="F179">14</a> The answer to <code>session/prompt</code> ends the turn and says why: <code>end_turn</code>, <code>max_tokens</code>, <code>max_turn_requests</code>, <code>refusal</code> or <code>cancelled</code>.<a class="cite" href="#s14" data-f="F42">14</a></p>
+            <p>To stop a turn, the client sends the notification <code>session/cancel</code><a class="cite" href="#s14" data-f="F43">14</a> and answers open permission requests with <code>cancelled</code>;<a class="cite" href="#s14" data-f="F44">14</a> the agent then ends the turn with that stop reason, not with an error.<a class="cite" href="#s14" data-f="F45">14</a></p>
+            <aside class="note warn"><p>Standard output belongs to the protocol: an <code>echo</code> or a PHP warning there is an invalid message.<a class="cite" href="#s13" data-f="F22">13</a> Logs go to standard error, which the client may show or ignore.<a class="cite" href="#s13" data-f="F21">13</a></p></aside>
+
+            <h3>Optional parts</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">What it adds</th><th scope="col">Methods</th><th scope="col">Capability, and who names it</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Open an earlier session</th><td><code>session/load</code>, or <code>session/resume</code> without a replay of the history<a class="cite" href="#s8" data-f="F57">8</a></td><td>agent: <code>loadSession</code>,<a class="cite" href="#s7" data-f="F56">7</a> <code>sessionCapabilities.resume</code><a class="cite" href="#s8" data-f="F57">8</a></td></tr>
+                    <tr><th scope="row">List, delete, close sessions</th><td><code>session/list</code>, <code>session/delete</code>, <code>session/close</code></td><td>agent: <code>sessionCapabilities</code> with <code>list</code>,<a class="cite" href="#s17" data-f="F59">17</a> <code>delete</code>,<a class="cite" href="#s18" data-f="F60">18</a> <code>close</code><a class="cite" href="#s8" data-f="F58">8</a></td></tr>
+                    <tr><th scope="row">Files and commands through the editor</th><td><code>fs/read_text_file</code>, <code>fs/write_text_file</code>, <code>terminal/create</code> and four more</td><td>client: <code>fs.readTextFile</code>, <code>fs.writeTextFile</code>,<a class="cite" href="#s10" data-f="F48">10</a> <code>terminal</code><a class="cite" href="#s11" data-f="F49">11</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="example">
+            <h2>The same agent, asking and not asking</h2>
+            <p>The agent behind these messages is a stub in plain PHP: its one edit is written into the code, and no model is asked.</p>
+            <figure class="code"><figcaption>agent.php, the turn and the question</figcaption><pre><code data-file="examples/acp/agent.php">/** Announces the edit, asks, writes, reports. Returns the stop reason. */
+private function turn(string $session): string
+{
+    // …
+    $path = $this-&gt;folders[$session] . '/refund.php';
+    // An agent with a model would ask it here what to do.
+    $old = is_file($path) ? file_get_contents($path) : '';
+    $new = str_replace('$days &gt; 14', '$days &gt; 30', $old);
+    // …
+    $call = 'call_' . ++$this-&gt;calls;
+    $diff = ['path' =&gt; $path, 'oldText' =&gt; $old, 'newText' =&gt; $new];
+    $this-&gt;update($session, 'tool_call', [
+        'toolCallId' =&gt; $call,
+        'title' =&gt; 'Raise the refund limit to 30 days',
+        'kind' =&gt; 'edit',
+        'status' =&gt; 'pending',
+        'locations' =&gt; [['path' =&gt; $path]],
+        'content' =&gt; [['type' =&gt; 'diff'] + $diff],
+    ]);
+    $allowed = !$this-&gt;asks || $this-&gt;ask($session, $call);
+    // The agent writes the file itself. The editor only hears about it.
+    $done = $allowed &amp;&amp; file_get_contents($path) === $old // still the same?
+        &amp;&amp; file_put_contents($path, $new) !== false;
+    $this-&gt;update($session, 'tool_call_update', [
+        'toolCallId' =&gt; $call,
+        'status' =&gt; $done ? 'completed' : 'failed',
+    ]);
+    return $this-&gt;finish($session, $done
+        ? 'Refunds are open for 30 days now.'
+        : 'refund.php is unchanged.');
+}
+
+/** Asks the user and waits. Anything but the option "yes" is a no. */
+private function ask(string $session, string $call): bool
+{
+    $id = "ask_{$call}";
+    // …
+    while (!isset($this-&gt;answers[$id]) &amp;&amp; !isset($this-&gt;cancelled[$session])) {
+        $this-&gt;receive(fgets(STDIN) ?: exit(1)); // no line: the editor is gone
+    }
+    return ($this-&gt;answers[$id]['optionId'] ?? '') === 'yes';
+}</code></pre></figure>
+            <p><code>update()</code> sends its fields as a <code>session/update</code>, <code>finish()</code> sends the closing words and returns the stop reason, and <code>receive()</code> handles one incoming message. The lines left out forget an earlier cancel, stop when the file has no such limit, and send the permission request shown above. The whole file is <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/acp/agent.php" target="_blank" rel="noopener"><code>agent.php</code></a>; a second program, <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/acp/editor.php" target="_blank" rel="noopener"><code>editor.php</code></a>, plays the editor.</p>
+            <p>The same prompt, sent four times:</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Run</th><th scope="col">Permission request</th><th scope="col">Last status</th><th scope="col">Refund limit afterwards</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">The user allows the edit</th><td>sent</td><td><code>completed</code></td><td>30 days</td></tr>
+                    <tr><th scope="row">The user rejects the edit</th><td>sent</td><td><code>failed</code></td><td>14 days</td></tr>
+                    <tr><th scope="row"><code>--never-ask</code> switches the question off</th><td>none</td><td><code>completed</code></td><td>30 days</td></tr>
+                    <tr><th scope="row">The same, under a user who may not write the file</th><td>none</td><td><code>failed</code></td><td>14 days</td></tr>
+                </tbody>
+            </table></div>
+            <p>In the third run <code>$this-&gt;asks</code> is false. The messages are valid ACP all the same, and the editor was told, not asked.</p>
+            <aside class="key-idea"><p class="label">Key idea</p><p>ACP carries the conversation and does not fence the agent in: an agent asks before an edit only if it was written to ask.<a class="cite" href="#s2" data-f="F16 F51">2</a><a class="cite" href="#s9" data-f="F37">9</a></p></aside>
+
+            <h3>Test it without an editor</h3>
+            <p>The ACP project has a test kit that starts an agent and reports which requirements it passes and fails.<a class="cite" href="#s19" data-f="F130">19</a> Run it with <code>uv</code>, a package manager for Python, in the folder of <code>agent.php</code>:<a class="cite" href="#s20" data-f="F167">20</a></p>
+            <figure class="code"><figcaption>The test kit</figcaption><pre><code data-shown="S52">uvx --from git+https://github.com/agentclientprotocol/acp-tck@v0.6.0 \
+    acp-tck -- php agent.php</code></pre></figure>
+            <p>This agent comes out as conformant: 62 tests passed, 120 were skipped, most for parts it does not offer, and one advisory test failed: the stub ignores the MCP servers it is given. The kit is experimental, and a pass is no official statement.<a class="cite" href="#s19" data-f="F131">19</a> The messages also fit the JSON schema of version 1 and work with the official Python SDK.</p>
+
+            <h3>Enter it in Zed or a JetBrains IDE</h3>
+            <p>In Zed, open the agent settings, page "External Agents", click "Add Agent" and choose "Add Custom Agent": Zed opens its settings file at <code>agent_servers</code>.<a class="cite" href="#s21" data-f="F107 F177">21</a> In the JetBrains IDEs a custom agent stands in <code>~/.jetbrains/acp.json</code>;<a class="cite" href="#s22" data-f="F106">22</a> they support no ACP agents under WSL, the Linux inside Windows.<a class="cite" href="#s22" data-f="F105">22</a> The editor starts <code>php</code> on your machine;<a class="cite" href="#s1" data-f="F10">1</a> a JetBrains IDE may not know your shell's PATH, so give it the full path that <code>which php</code> prints.<a class="cite" href="#s22" data-f="F186">22</a><a class="cite" href="#s23" data-f="F187">23</a></p>
+            <figure class="code"><figcaption>Zed, settings file</figcaption><pre><code data-shown="S44">{
+  "agent_servers": {
+    "shop-agent": {
+      "type": "custom",
+      "command": "php",
+      "args": ["/srv/shop-agent/agent.php"],
+      "env": {}
+    }
+  }
+}</code></pre></figure>
+            <figure class="code"><figcaption>JetBrains IDEs, ~/.jetbrains/acp.json</figcaption><pre><code data-shown="S45">{
+  "default_mcp_settings": {},
+  "agent_servers": {
+    "Shop Agent": {
+      "command": "/usr/local/bin/php",
+      "args": ["/srv/shop-agent/agent.php"],
+      "env": {}
+    }
+  }
+}</code></pre></figure>
+            <p>To see the messages in Zed, run its command <code>dev: open acp logs</code>.<a class="cite" href="#s21" data-f="F109">21</a></p>
+
+            <h3>Claude Code and Codex use adapters</h3>
+            <p>An adapter speaks ACP to the editor and drives the agent behind it. The ACP project has one for each of the two,<a class="cite" href="#s24" data-f="F92 F93">24</a> both in its registry, a curated list of agents to install.<a class="cite" href="#s25" data-f="F110 F171">25</a> In Zed the command <code>zed: acp registry</code> opens it; an installed agent stands in the new-thread menu.<a class="cite" href="#s21" data-f="F177">21</a></p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Question</th><th scope="col">Claude Code</th><th scope="col">Codex</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Which npm package, by whom?</th><td><code>@agentclientprotocol/claude-agent-acp</code> 0.120.1, Zed Industries<a class="cite" href="#s26" data-f="F115">26</a></td><td><code>@agentclientprotocol/codex-acp</code> 2.18.0, the ACP project<a class="cite" href="#s27" data-f="F117">27</a></td></tr>
+                    <tr><th scope="row">What does it drive?</th><td>the Claude Agent SDK, a library by Anthropic,<a class="cite" href="#s28" data-f="F114">28</a> or your own Claude Code from 2.1.327,<a class="cite" href="#s26" data-f="F116">26</a> named in <code>CLAUDE_CODE_EXECUTABLE</code><a class="cite" href="#s28" data-f="F188">28</a></td><td>the Codex it brings along, or your own from 0.166.0, named in <code>CODEX_PATH</code><a class="cite" href="#s29" data-f="F118">29</a></td></tr>
+                    <tr><th scope="row">Does it need Node.js?</th><td>as npm package yes, 22 or newer;<a class="cite" href="#s26" data-f="F116">26</a> the ready programs for macOS, Linux and Windows need none<a class="cite" href="#s28" data-f="F188">28</a></td><td>yes: the registry has it only through <code>npx</code>, which comes with Node.js<a class="cite" href="#s25" data-f="F189">25</a></td></tr>
+                    <tr><th scope="row">How does the user log in?</th><td>with <code>/login</code> in the chat, by API key or, where supported, with Claude Code<a class="cite" href="#s21" data-f="F86">21</a></td><td>with ChatGPT or an API key in <code>CODEX_API_KEY</code> or <code>OPENAI_API_KEY</code><a class="cite" href="#s29" data-f="F88">29</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>If you log in with a Claude plan, the adapter draws on the limits of your subscription; a billing change put on hold in June 2026 was still on hold in October.<a class="cite" href="#s30" data-f="F192">30</a> If you ship a client to others, use API keys: a claude.ai login needs Anthropic's approval.<a class="cite" href="#s31" data-f="F90">31</a></p>
+        </section>
+
+        <section id="security">
+            <h2>What stops an agent, and what does not</h2>
+            <p>ACP assumes a model you trust.<a class="cite" href="#s1" data-f="F15">1</a> A malicious agent program, the detection of prompt injection (instructions hidden in what the agent reads) and operating-system sandboxing are declared out of scope.<a class="cite" href="#s2" data-f="F17">2</a> The answer to a permission request is carried out by the agent itself,<a class="cite" href="#s2" data-f="F51">2</a> and the specification lists an agent that acts without asking as a remaining risk.<a class="cite" href="#s2" data-f="F52">2</a></p>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Taking a read-only mode or a permission request for a lock. In the Codex adapter the read-only mode let Codex create and change files in the workspace without asking, even with an editor set to reject every request, from version 1.7.0 until 2.0.0 fixed it.<a class="cite" href="#s32" data-f="F151 F185">32</a> The ACP project's advice if you cannot upgrade: enforce read-only access independently of the adapter.<a class="cite" href="#s32" data-f="F180">32</a></p></aside>
+            <p>What stops an agent is a limit on its process:<a class="cite" href="#s2" data-f="F16">2</a> a container, a sandbox or a user with few rights, as in the fourth run. More in <span data-wiki="permissions-and-sandboxing.html">permissions and sandboxing</span>, the walls around an agent's tools.</p>
+            <p>A session's working directory confines shell commands only when a sandbox enforces it,<a class="cite" href="#s8" data-f="F54">8</a> and the folder can bring commands of its own. The Claude adapter, like <code>claude -p</code>, does not ask whether you trust the folder and runs the commands in the settings files of its <code>.claude</code> folder: hooks, which Claude Code starts by itself, and login commands such as <code>awsAuthRefresh</code>.<a class="cite" href="#s28" data-f="F181">28</a><a class="cite" href="#s33" data-f="F196">33</a> <code>claude -p</code> also connects the MCP servers in the folder's <code>.mcp.json</code> without asking.<a class="cite" href="#s34" data-f="F182">34</a> <code>claude -p --setting-sources user</code> reads none of these files.<a class="cite" href="#s33" data-f="F194">33</a> <code>--bare</code> also leaves out the folder's skills and subagents and needs an API key,<a class="cite" href="#s34" data-f="F183">34</a> but alone it still runs such login commands.<a class="cite" href="#s33" data-f="F195">33</a> Neither is a sandbox: open a stranger's repository in a container first.</p>
+            <p>If you write the client:</p>
+            <ul>
+                <li>Treat text, paths and addresses from the agent as untrusted, and reveal or remove invisible characters in them.<a class="cite" href="#s2" data-f="F142 F145">2</a></li>
+                <li>Describe an operation by its <code>kind</code>, <code>locations</code> and <code>content</code>, show commands and paths in full, and mark <code>title</code> as the agent's own words: no automatic approval may rest on it alone.<a class="cite" href="#s9" data-f="F143 F193">9</a></li>
+                <li>If you offer the <code>fs/…</code> methods, check each path against the folders of the session, permission or not.<a class="cite" href="#s10" data-f="F53">10</a></li>
+                <li>Pass on an MCP server from the files of a repository only after the user has approved its exact command, arguments and environment variable names.<a class="cite" href="#s8" data-f="F148">8</a></li>
+                <li>Open sessions only in folders that the user trusts.<a class="cite" href="#s28" data-f="F181">28</a></li>
+            </ul>
+            <p>If you write the agent, do only what the approved request described, and ask again when the command or the target changes.<a class="cite" href="#s9" data-f="F144">9</a> Treat what it reads as data, not as instructions.<a class="cite" href="#s2" data-f="F184">2</a> Let it ask before it writes files that control execution or approval, such as git hooks or the MCP configuration,<a class="cite" href="#s2" data-f="F146">2</a> and before it sends data out after reading untrusted content.<a class="cite" href="#s2" data-f="F184">2</a></p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>Terminal, SDK or ACP?</h2>
+            <p>The first yes decides:</p>
+            <ol class="flow tall">
+                <li data-icon="terminal"><strong>Is a terminal enough?</strong><p>You use one agent and look at its changes in git. Zed can run the agent's command line inside the editor.<a class="cite" href="#s21" data-f="F136">21</a></p><p class="gist">Yes: its command line</p></li>
+                <li data-icon="wrench"><strong>Is it one agent, and does your editor have an extension for it?</strong><p>Claude Code has one for VS Code<a class="cite" href="#s35" data-f="F141">35</a> and a plugin for JetBrains IDEs,<a class="cite" href="#s36" data-f="F176">36</a> Codex one for VS Code; JetBrains IDEs integrate it themselves.<a class="cite" href="#s37" data-f="F175">37</a></p><p class="gist">Yes: the extension</p></li>
+                <li data-icon="list-checks"><strong>Does a script, a CI job or your own product drive one agent?</strong><p>Claude has <code>claude -p</code> and the Agent SDK;<a class="cite" href="#s34" data-f="F137">34</a> Codex has an SDK for jobs<a class="cite" href="#s38" data-f="F139">38</a> and, for deep integration, its app-server,<a class="cite" href="#s38" data-f="F138">38</a> which is not ACP.<a class="cite" href="#s38" data-f="F140">38</a></p><p class="gist">Yes: command line, SDK or server</p></li>
+                <li data-icon="split"><strong>Several agents in one program, one agent in several editors, or no extension for your editor?</strong><p>Zed and the JetBrains IDEs speak ACP.<a class="cite" href="#s39" data-f="F98 F99">39</a></p><p class="gist">Yes: ACP</p></li>
+            </ol>
+            <p>VS Code speaks ACP only through extensions by others;<a class="cite" href="#s39" data-f="F101">39</a> the request to build it in has been open since September 2025.<a class="cite" href="#s40" data-f="F102 F178">40</a> Version 1 defines one transport, stdio, so the client starts the agent on its own machine; a remote transport is still being specified.<a class="cite" href="#s13" data-f="F78">13</a></p>
+        </section>
+
+        <section id="status">
+            <h2>Versions, libraries and who speaks it</h2>
+            <p>Version 1 is stable.<a class="cite" href="#s41" data-f="F120">41</a> Version 2 has been a Preview since November 20, 2026:<a class="cite" href="#s42" data-f="F66">42</a> ready to build on, says the project, but not frozen,<a class="cite" href="#s42" data-f="F67">42</a> and without a release date.<a class="cite" href="#s42" data-f="F75">42</a></p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Question</th><th scope="col">Version 1</th><th scope="col">Version 2, Preview</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">What ends a turn?</th><td>the answer to <code>session/prompt</code><a class="cite" href="#s14" data-f="F42">14</a></td><td>a <code>state_update</code>; the answer only confirms the prompt<a class="cite" href="#s12" data-f="F68">12</a></td></tr>
+                    <tr><th scope="row">Files and commands through the client?</th><td>optional<a class="cite" href="#s10" data-f="F48">10</a><a class="cite" href="#s11" data-f="F49">11</a></td><td>removed<a class="cite" href="#s12" data-f="F69">12</a></td></tr>
+                    <tr><th scope="row">How is an earlier session opened?</th><td><code>session/load</code><a class="cite" href="#s7" data-f="F56">7</a> or <code>session/resume</code><a class="cite" href="#s8" data-f="F57">8</a></td><td><code>session/resume</code>, with <code>replayFrom</code> for the history<a class="cite" href="#s12" data-f="F70">12</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>Build for version 1 and serve version 2 beside it, chosen for each connection;<a class="cite" href="#s12" data-f="F72">12</a> the SDKs for Rust and TypeScript have a router for that.<a class="cite" href="#s42" data-f="F76">42</a></p>
+            <p>Official libraries exist for Kotlin, Java, Python, Rust and TypeScript.<a class="cite" href="#s41" data-f="F119">41</a> For PHP there are two community packages: <code>ineersa/acp-sdk</code> 0.3.0<a class="cite" href="#s43" data-f="F126">43</a> for both sides of version 1,<a class="cite" href="#s44" data-f="F125">44</a> with 13 downloads on December 28, 2026,<a class="cite" href="#s43" data-f="F127">43</a> and <code>particle-academy/prism-acp</code> 0.3.1,<a class="cite" href="#s45" data-f="F129">45</a> an adapter for Claude Code and Codex on Windows only,<a class="cite" href="#s46" data-f="F128 F191">46</a> with 1,609 downloads.<a class="cite" href="#s45" data-f="F190">45</a></p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Who speaks ACP</th><th scope="col">Examples</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Agents, built in</th><td>Antigravity CLI (<code>agy acp</code>),<a class="cite" href="#s23" data-f="F172">23</a> into which Google has been moving Gemini CLI since May 2026;<a class="cite" href="#s47" data-f="F97">47</a> GitHub Copilot CLI (<code>copilot --acp --stdio</code>, public preview) and OpenCode (<code>opencode acp</code>);<a class="cite" href="#s24" data-f="F94">24</a> Grok Build (<code>grok agent stdio</code>),<a class="cite" href="#s24" data-f="F94">24</a> since November 2026 also the name of Cursor<a class="cite" href="#s48" data-f="F96">48</a></td></tr>
+                    <tr><th scope="row">Agents, through an adapter</th><td>Claude Code,<a class="cite" href="#s24" data-f="F92">24</a> Codex<a class="cite" href="#s24" data-f="F93">24</a></td></tr>
+                    <tr><th scope="row">Clients</th><td>Zed,<a class="cite" href="#s39" data-f="F98">39</a> the JetBrains IDEs through AI Assistant,<a class="cite" href="#s39" data-f="F99">39</a> Devin Desktop<a class="cite" href="#s39" data-f="F100">39</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>The registry listed 46 agents on December 28, 2026;<a class="cite" href="#s25" data-f="F171">25</a> its documents describe automatic checks of login methods and downloads, but no review of the code.<a class="cite" href="#s49" data-f="F111">49</a><a class="cite" href="#s50" data-f="F112">50</a> Zed and JetBrains govern the protocol together for now.<a class="cite" href="#s51" data-f="F155">51</a> Contributions are under the Apache License 2.0.<a class="cite" href="#s41" data-f="F158">41</a></p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>Claude Code is to review pull requests in a CI job. Is ACP the way in?</summary><p>No. One agent in a script is started through its own command line, <code>claude -p</code>, or its SDK.<a class="cite" href="#s34" data-f="F137">34</a> ACP pays off when a program offers several agents or an agent has to run in several editors. For pull requests by strangers write <code>claude -p --setting-sources user --bare</code>: the first flag keeps out their settings files and their <code>.mcp.json</code>, with the commands in them,<a class="cite" href="#s33" data-f="F194">33</a> the second, which needs an API key,<a class="cite" href="#s34" data-f="F183">34</a> their skills and subagents.<a class="cite" href="#s33" data-f="F195">33</a> Instructions hidden in their code still reach the agent, so run the job in a container with few rights.</p></details>
+            <details class="question"><summary>Your editor asks for permission before an agent edits a file. Is it safe to start that agent where it could read production keys?</summary><p>No. The request is advisory: the agent carries out its own operations<a class="cite" href="#s2" data-f="F51">2</a> and can act without asking.<a class="cite" href="#s2" data-f="F52">2</a> Start it in a container or under a user that cannot reach the keys, because the agent has the rights of its process.<a class="cite" href="#s2" data-f="F16">2</a></p></details>
+            <details class="question"><summary>Your PHP agent works when you type messages into a terminal, but an editor drops the connection after the first deprecation warning. What do you change?</summary><p>Where the warning goes. Standard output may hold nothing but ACP messages;<a class="cite" href="#s13" data-f="F22">13</a> warnings and logs belong on standard error.<a class="cite" href="#s13" data-f="F21">13</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="mcp-a2a-acp.html">MCP, A2A and ACP compared</a>: which protocol fits which pair of programs</li>
+                <li><a href="mcp-security.html">MCP security</a>: what an MCP server can do to an agent</li>
+                <li><a href="agent-loop.html">The agent loop</a>: what an agent does between the prompt and the stop reason</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S2"><a href="https://agentclientprotocol.com/get-started/architecture" target="_blank" rel="noopener">Architecture</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S18"><a href="https://agentclientprotocol.com/protocol/v1/security" target="_blank" rel="noopener">Security Considerations</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S1"><a href="https://agentclientprotocol.com/get-started/introduction" target="_blank" rel="noopener">Introduction</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S41"><a href="https://zed.dev/blog/bring-your-own-agent-to-zed" target="_blank" rel="noopener">Bring Your Own Agent to Zed — Featuring Gemini CLI</a>. Zed. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S42"><a href="https://zed.dev/blog/jetbrains-on-acp" target="_blank" rel="noopener">ACP Brings JetBrains on Board</a>. Zed. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S3"><a href="https://agentclientprotocol.com/get-started/related-protocols" target="_blank" rel="noopener">ACP and other protocols</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S6"><a href="https://agentclientprotocol.com/protocol/v1/overview" target="_blank" rel="noopener">Overview, version 1</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S9"><a href="https://agentclientprotocol.com/protocol/v1/session-setup" target="_blank" rel="noopener">Session Setup</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S11"><a href="https://agentclientprotocol.com/protocol/v1/tool-calls" target="_blank" rel="noopener">Tool Calls</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S19"><a href="https://agentclientprotocol.com/protocol/v1/file-system" target="_blank" rel="noopener">File System</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S20"><a href="https://agentclientprotocol.com/protocol/v1/terminals" target="_blank" rel="noopener">Terminals</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S28"><a href="https://agentclientprotocol.com/protocol/v2/migration" target="_blank" rel="noopener">Migrating from v1</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S12"><a href="https://agentclientprotocol.com/protocol/v1/transports" target="_blank" rel="noopener">Transports</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S10"><a href="https://agentclientprotocol.com/protocol/v1/prompt-turn" target="_blank" rel="noopener">Prompt Turn</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S7"><a href="https://agentclientprotocol.com/protocol/v1/initialization" target="_blank" rel="noopener">Initialization</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S8"><a href="https://agentclientprotocol.com/protocol/v1/authentication" target="_blank" rel="noopener">Authentication</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S24"><a href="https://agentclientprotocol.com/protocol/v1/session-list" target="_blank" rel="noopener">Session List</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S25"><a href="https://agentclientprotocol.com/protocol/v1/session-delete" target="_blank" rel="noopener">Session Delete</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S31"><a href="https://agentclientprotocol.com/libraries/testing" target="_blank" rel="noopener">Testing</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S52"><a href="https://github.com/agentclientprotocol/acp-tck" target="_blank" rel="noopener">Repository acp-tck, README</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S44"><a href="https://zed.dev/docs/ai/external-agents" target="_blank" rel="noopener">External Agents</a>. Zed. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S45"><a href="https://www.jetbrains.com/help/ai-assistant/acp.html" target="_blank" rel="noopener">Agent Client Protocol (ACP), AI Assistant documentation</a>. JetBrains. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S95"><a href="https://antigravity.google/docs/ide/extensions/acp/" target="_blank" rel="noopener">Agent Client Protocol (ACP), IDE extensions</a>. Google Antigravity. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S4"><a href="https://agentclientprotocol.com/get-started/agents" target="_blank" rel="noopener">Agents</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S30 S88"><a href="https://agentclientprotocol.com/get-started/registry" target="_blank" rel="noopener">ACP Registry</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S48"><a href="https://github.com/agentclientprotocol/claude-agent-acp/blob/HEAD/package.json" target="_blank" rel="noopener">Repository claude-agent-acp, file package.json</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S50"><a href="https://github.com/agentclientprotocol/codex-acp/blob/HEAD/package.json" target="_blank" rel="noopener">Repository codex-acp, file package.json</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S47"><a href="https://github.com/agentclientprotocol/claude-agent-acp" target="_blank" rel="noopener">Repository claude-agent-acp</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S49"><a href="https://github.com/agentclientprotocol/codex-acp" target="_blank" rel="noopener">Repository codex-acp</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S97"><a href="https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan" target="_blank" rel="noopener">Use the Claude Agent SDK with your Claude plan</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s31" data-s="S72"><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Agent SDK overview</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S63"><a href="https://github.com/agentclientprotocol/codex-acp/security/advisories/GHSA-q7r6-hpr8-86cj" target="_blank" rel="noopener">codex-acp allows workspace edits without approval in read-only mode</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S98"><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Configure permissions</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s34" data-s="S73"><a href="https://code.claude.com/docs/en/headless" target="_blank" rel="noopener">Run Claude Code programmatically</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s35" data-s="S74"><a href="https://code.claude.com/docs/en/ide-integrations" target="_blank" rel="noopener">Use Claude Code in VS Code</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s36" data-s="S94"><a href="https://code.claude.com/docs/en/jetbrains" target="_blank" rel="noopener">JetBrains IDEs</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s37" data-s="S77"><a href="https://developers.openai.com/codex/ide" target="_blank" rel="noopener">Codex IDE extension</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s38" data-s="S75"><a href="https://developers.openai.com/codex/app-server" target="_blank" rel="noopener">Codex App Server</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s39" data-s="S5"><a href="https://agentclientprotocol.com/get-started/clients" target="_blank" rel="noopener">Clients</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s40" data-s="S83"><a href="https://github.com/microsoft/vscode/issues/265496" target="_blank" rel="noopener">Issue 265496: Add support in vscode for Agent Client Protocol (ACP)</a>. GitHub, microsoft/vscode. Read Dec 28, 2026.</li>
+                <li id="s41" data-s="S37"><a href="https://github.com/agentclientprotocol/agent-client-protocol" target="_blank" rel="noopener">Repository agent-client-protocol, README</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s42" data-s="S14"><a href="https://agentclientprotocol.com/announcements/acp-v2-preview" target="_blank" rel="noopener">ACP v2 is available in Preview</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+                <li id="s43" data-s="S57 S65"><a href="https://packagist.org/packages/ineersa/acp-sdk" target="_blank" rel="noopener">Package ineersa/acp-sdk</a>. Packagist. Read Dec 28, 2026.</li>
+                <li id="s44" data-s="S64"><a href="https://github.com/ineersa/acp-sdk" target="_blank" rel="noopener">Repository ineersa/acp-sdk</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s45" data-s="S57 S66"><a href="https://packagist.org/packages/particle-academy/prism-acp" target="_blank" rel="noopener">Package particle-academy/prism-acp</a>. Packagist. Read Dec 28, 2026.</li>
+                <li id="s46" data-s="S67"><a href="https://github.com/Particle-Academy/prism-acp" target="_blank" rel="noopener">Repository Particle-Academy/prism-acp</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s47" data-s="S84"><a href="https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/" target="_blank" rel="noopener">Transitioning Gemini CLI to Antigravity CLI</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s48" data-s="S85"><a href="https://grok.com/news/cursor-is-now-grok-build" target="_blank" rel="noopener">Cursor is now Grok Build</a>. SpaceXSI. Read Dec 28, 2026.</li>
+                <li id="s49" data-s="S55"><a href="https://github.com/agentclientprotocol/registry" target="_blank" rel="noopener">Repository registry, README</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s50" data-s="S56"><a href="https://github.com/agentclientprotocol/registry/blob/HEAD/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing to the ACP Registry</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s51" data-s="S13"><a href="https://agentclientprotocol.com/community/governance" target="_blank" rel="noopener">Governance</a>. Agent Client Protocol. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

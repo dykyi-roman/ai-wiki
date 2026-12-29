@@ -1,0 +1,536 @@
+=== 1. The user allows the edit
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": 1,
+    "clientCapabilities": {},
+    "clientInfo": {"name": "shop-editor", "version": "1.0.0"}
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "result": {
+    "protocolVersion": 1,
+    "agentCapabilities": {},
+    "agentInfo": {"name": "shop-agent", "version": "1.0.0"},
+    "authMethods": []
+  }
+}
+
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "session/new",
+  "params": {
+    "cwd": "/tmp/shop",
+    "mcpServers": []
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {"sessionId": "sess_b77a3b44a226"}
+}
+
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "session/prompt",
+  "params": {
+    "sessionId": "sess_b77a3b44a226",
+    "prompt": [
+      {"type": "text", "text": "Customers now have 30 days to ask for a refund"}
+    ]
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_b77a3b44a226",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "call_1",
+      "title": "Raise the refund limit to 30 days",
+      "kind": "edit",
+      "status": "pending",
+      "locations": [
+        {"path": "/tmp/shop/refund.php"}
+      ],
+      "content": [
+        {
+          "type": "diff",
+          "path": "/tmp/shop/refund.php",
+          "oldText": "<?php\n\nreturn $days > 14 ? 'too late' : 'refund';\n",
+          "newText": "<?php\n\nreturn $days > 30 ? 'too late' : 'refund';\n"
+        }
+      ]
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": "ask_call_1",
+  "method": "session/request_permission",
+  "params": {
+    "sessionId": "sess_b77a3b44a226",
+    "toolCall": {"toolCallId": "call_1"},
+    "options": [
+      {"optionId": "yes", "name": "Allow", "kind": "allow_once"},
+      {"optionId": "no", "name": "Reject", "kind": "reject_once"}
+    ]
+  }
+}
+
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": "ask_call_1",
+  "result": {
+    "outcome": {"outcome": "selected", "optionId": "yes"}
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_b77a3b44a226",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "call_1",
+      "status": "completed"
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_b77a3b44a226",
+    "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {"type": "text", "text": "Refunds are open for 30 days now."}
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {"stopReason": "end_turn"}
+}
+
+refund.php afterwards
+<?php
+
+return $days > 30 ? 'too late' : 'refund';
+
+=== 2. The user rejects the edit
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": 1,
+    "clientCapabilities": {},
+    "clientInfo": {"name": "shop-editor", "version": "1.0.0"}
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "result": {
+    "protocolVersion": 1,
+    "agentCapabilities": {},
+    "agentInfo": {"name": "shop-agent", "version": "1.0.0"},
+    "authMethods": []
+  }
+}
+
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "session/new",
+  "params": {
+    "cwd": "/tmp/shop",
+    "mcpServers": []
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {"sessionId": "sess_d0e44f1f5a85"}
+}
+
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "session/prompt",
+  "params": {
+    "sessionId": "sess_d0e44f1f5a85",
+    "prompt": [
+      {"type": "text", "text": "Customers now have 30 days to ask for a refund"}
+    ]
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_d0e44f1f5a85",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "call_1",
+      "title": "Raise the refund limit to 30 days",
+      "kind": "edit",
+      "status": "pending",
+      "locations": [
+        {"path": "/tmp/shop/refund.php"}
+      ],
+      "content": [
+        {
+          "type": "diff",
+          "path": "/tmp/shop/refund.php",
+          "oldText": "<?php\n\nreturn $days > 14 ? 'too late' : 'refund';\n",
+          "newText": "<?php\n\nreturn $days > 30 ? 'too late' : 'refund';\n"
+        }
+      ]
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": "ask_call_1",
+  "method": "session/request_permission",
+  "params": {
+    "sessionId": "sess_d0e44f1f5a85",
+    "toolCall": {"toolCallId": "call_1"},
+    "options": [
+      {"optionId": "yes", "name": "Allow", "kind": "allow_once"},
+      {"optionId": "no", "name": "Reject", "kind": "reject_once"}
+    ]
+  }
+}
+
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": "ask_call_1",
+  "result": {
+    "outcome": {"outcome": "selected", "optionId": "no"}
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_d0e44f1f5a85",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "call_1",
+      "status": "failed"
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_d0e44f1f5a85",
+    "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {"type": "text", "text": "refund.php is unchanged."}
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {"stopReason": "end_turn"}
+}
+
+refund.php afterwards
+<?php
+
+return $days > 14 ? 'too late' : 'refund';
+
+=== 3. The agent does not ask
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": 1,
+    "clientCapabilities": {},
+    "clientInfo": {"name": "shop-editor", "version": "1.0.0"}
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "result": {
+    "protocolVersion": 1,
+    "agentCapabilities": {},
+    "agentInfo": {"name": "shop-agent", "version": "1.0.0"},
+    "authMethods": []
+  }
+}
+
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "session/new",
+  "params": {
+    "cwd": "/tmp/shop",
+    "mcpServers": []
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {"sessionId": "sess_7952b1bb9db6"}
+}
+
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "session/prompt",
+  "params": {
+    "sessionId": "sess_7952b1bb9db6",
+    "prompt": [
+      {"type": "text", "text": "Customers now have 30 days to ask for a refund"}
+    ]
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_7952b1bb9db6",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "call_1",
+      "title": "Raise the refund limit to 30 days",
+      "kind": "edit",
+      "status": "pending",
+      "locations": [
+        {"path": "/tmp/shop/refund.php"}
+      ],
+      "content": [
+        {
+          "type": "diff",
+          "path": "/tmp/shop/refund.php",
+          "oldText": "<?php\n\nreturn $days > 14 ? 'too late' : 'refund';\n",
+          "newText": "<?php\n\nreturn $days > 30 ? 'too late' : 'refund';\n"
+        }
+      ]
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_7952b1bb9db6",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "call_1",
+      "status": "completed"
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_7952b1bb9db6",
+    "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {"type": "text", "text": "Refunds are open for 30 days now."}
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {"stopReason": "end_turn"}
+}
+
+refund.php afterwards
+<?php
+
+return $days > 30 ? 'too late' : 'refund';
+
+=== 4. The agent does not ask and runs as a user without write access
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": 1,
+    "clientCapabilities": {},
+    "clientInfo": {"name": "shop-editor", "version": "1.0.0"}
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 0,
+  "result": {
+    "protocolVersion": 1,
+    "agentCapabilities": {},
+    "agentInfo": {"name": "shop-agent", "version": "1.0.0"},
+    "authMethods": []
+  }
+}
+
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "session/new",
+  "params": {
+    "cwd": "/tmp/shop",
+    "mcpServers": []
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {"sessionId": "sess_004b226bea1e"}
+}
+
+editor -> agent
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "session/prompt",
+  "params": {
+    "sessionId": "sess_004b226bea1e",
+    "prompt": [
+      {"type": "text", "text": "Customers now have 30 days to ask for a refund"}
+    ]
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_004b226bea1e",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "call_1",
+      "title": "Raise the refund limit to 30 days",
+      "kind": "edit",
+      "status": "pending",
+      "locations": [
+        {"path": "/tmp/shop/refund.php"}
+      ],
+      "content": [
+        {
+          "type": "diff",
+          "path": "/tmp/shop/refund.php",
+          "oldText": "<?php\n\nreturn $days > 14 ? 'too late' : 'refund';\n",
+          "newText": "<?php\n\nreturn $days > 30 ? 'too late' : 'refund';\n"
+        }
+      ]
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_004b226bea1e",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "call_1",
+      "status": "failed"
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "method": "session/update",
+  "params": {
+    "sessionId": "sess_004b226bea1e",
+    "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {"type": "text", "text": "refund.php is unchanged."}
+    }
+  }
+}
+
+agent -> editor
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {"stopReason": "end_turn"}
+}
+
+refund.php afterwards
+<?php
+
+return $days > 14 ? 'too late' : 'refund';
+

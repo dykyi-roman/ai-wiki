@@ -1,0 +1,27 @@
+{
+  "created": "2026-12-28T10:00:00Z",
+  "id": "v1_1",
+  "model": "gemini-helium",
+  "object": "interaction",
+  "status": "completed",
+  "steps": [
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "text",
+          "text": "The lamp you ordered is on its way."
+        }
+      ]
+    }
+  ],
+  "updated": "2026-12-28T10:00:02Z",
+  "usage": {
+    "total_cached_tokens": 0,
+    "total_input_tokens": 38,
+    "total_output_tokens": 9,
+    "total_thought_tokens": 27,
+    "total_tokens": 74,
+    "total_tool_use_tokens": 0
+  }
+}

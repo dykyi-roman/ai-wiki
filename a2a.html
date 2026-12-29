@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent2Agent protocol (A2A) - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="How A2A hands work to another team's agent: Agent Card, the life of a task, a server in PHP, who speaks 1.0 and who 0.3, and when HTTP or MCP is enough.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Agent2Agent protocol (A2A) - AI Wiki">
+    <meta property="og:description" content="How A2A hands work to another team's agent: Agent Card, the life of a task, a server in PHP, who speaks 1.0 and who 0.3, and when HTTP or MCP is enough.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/a2a">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/a2a">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#protocols">Protocols</a><span aria-current="page">Agent2Agent protocol (A2A)</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="advanced">Advanced</span></p>
+        <h1>Agent2Agent protocol (A2A)</h1>
+        <p class="lead">Agent2Agent (A2A, also written Agent-to-Agent) is an open protocol<a class="cite" href="#s1" data-f="F8">1</a> for handing work to an <a href="what-is-an-agent.html">agent</a> that another team or company runs.<a class="cite" href="#s2" data-f="F190">2</a> It pays off when that agent decides by itself how to do the work. For a question with a fixed answer or a job with fixed steps, an HTTP API or a tool of the <a href="mcp.html">Model Context Protocol (MCP)</a> is less work.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">14 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Decide between A2A, an MCP tool and a plain HTTP API for work that another team does</li>
+                <li>Read an exchange in which the other agent asks back</li>
+                <li>List what the server and the client of an A2A connection have to build</li>
+                <li>Recognize a tutorial or a product that still speaks the old version</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>Why a function call is not enough</h2>
+            <p>The customer of order <code>A-1042</code> was not at home. Whether the parcel comes again, and when, is up to the agent of the shipping partner. The support agent of the shop can ask it, but does not know what will come back: a booking, a question or a refusal.</p>
+            <p>Without a common protocol, both sides write integration code for this one pair,<a class="cite" href="#s3" data-f="F6">3</a> and again for the next partner. Google published A2A on April 9, 2025,<a class="cite" href="#s4" data-f="F1">4</a> and the first stable version, 1.0, followed in March 2026.<a class="cite" href="#s3" data-f="F4">3</a> In August 2026 the Agentic AI Foundation, the home of MCP at the Linux Foundation, announced that A2A joins it.<a class="cite" href="#s3" data-f="F5 F234">3</a> IBM's Agent Communication Protocol has merged into A2A.<a class="cite" href="#s5" data-f="F3">5</a></p>
+        </section>
+
+        <section id="architecture">
+            <h2>Two agents, and what stays hidden</h2>
+            <p>The <strong>A2A client</strong>, an agent or an ordinary application, sends the request.<a class="cite" href="#s6" data-f="F10">6</a> The <strong>A2A server</strong>, also called the remote agent, takes the work<a class="cite" href="#s6" data-f="F11">6</a> and need not show its internal state, memory or tools.<a class="cite" href="#s1" data-f="F24">1</a></p>
+
+            <figure class="diagram">
+                <svg viewBox="0 0 720 250" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The support agent of the shop is the A2A client. It sends a message to the shipping agent of the partner, the A2A server, and gets a task back. The model, the tools and the rules of the partner stand behind a wall, hidden from the shop.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box soft" x="8" y="8" width="200" height="234" rx="12"/>
+                    <text class="d-text small" x="22" y="31">Shop</text>
+                    <rect class="d-box" x="20" y="85" width="176" height="80" rx="10"/>
+                    <text class="d-text strong" x="108" y="119" text-anchor="middle">Support agent</text>
+                    <text class="d-text small" x="108" y="143" text-anchor="middle">A2A client</text>
+
+                    <rect class="d-box soft" x="346" y="8" width="366" height="234" rx="12"/>
+                    <text class="d-text small" x="360" y="31">Shipping partner</text>
+                    <rect class="d-box hot" x="358" y="85" width="170" height="80" rx="10"/>
+                    <text class="d-text strong" x="443" y="119" text-anchor="middle">Shipping agent</text>
+                    <text class="d-text small" x="443" y="143" text-anchor="middle">A2A server</text>
+                    <line class="d-line dash" x1="550" y1="46" x2="550" y2="226"/>
+                    <text class="d-text small" x="636" y="31" text-anchor="middle">hidden</text>
+                    <rect class="d-box" x="572" y="46" width="128" height="50" rx="10"/>
+                    <text class="d-text" x="636" y="76" text-anchor="middle">Model</text>
+                    <rect class="d-box" x="572" y="110" width="128" height="50" rx="10"/>
+                    <text class="d-text" x="636" y="140" text-anchor="middle">Tools</text>
+                    <rect class="d-box" x="572" y="174" width="128" height="50" rx="10"/>
+                    <text class="d-text" x="636" y="204" text-anchor="middle">Rules</text>
+
+                    <line class="d-line hot" x1="198" y1="108" x2="356" y2="108" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="277" y="97" text-anchor="middle">message</text>
+                    <line class="d-line hot" x1="356" y1="142" x2="198" y2="142" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="277" y="164" text-anchor="middle">task</text>
+                </svg>
+                <figcaption>The shop sees messages and tasks; how the partner decides stays hidden.</figcaption>
+            </figure>
+
+            <aside class="key-idea"><p class="label">Key idea</p><p>With A2A you hand over work, not a function call. The work becomes a task, and a task may ask back, still be running, be refused or fail.<a class="cite" href="#s6" data-f="F15 F50 F51 F52">6</a></p></aside>
+
+            <div class="table"><table>
+                <thead><tr><th scope="col">Part</th><th scope="col">What it is</th><th scope="col">In the shop</th><th scope="col">Who creates it</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Agent Card</th><td>A JSON document about the server: identity, skills (what it can do), endpoint, required login<a class="cite" href="#s6" data-f="F12">6</a></td><td>Skill "Second delivery" at <code>/rpc</code>, with a bearer token</td><td>The server<a class="cite" href="#s6" data-f="F12">6</a></td></tr>
+                    <tr><th scope="row">Message</th><td>One turn of the conversation, made of parts;<a class="cite" href="#s6" data-f="F13">6</a> a part is a text, structured data, or content as bytes or URL<a class="cite" href="#s6" data-f="F14">6</a></td><td>The request for a second delivery</td><td>The sender; it also makes the id<a class="cite" href="#s6" data-f="F21">6</a></td></tr>
+                    <tr><th scope="row">Task</th><td>The unit of work, with an id and a state<a class="cite" href="#s6" data-f="F15">6</a></td><td>The second delivery, waiting for the date</td><td>The server; a client cannot choose the id<a class="cite" href="#s6" data-f="F20">6</a></td></tr>
+                    <tr><th scope="row">Artifact</th><td>A result of a task, made of parts<a class="cite" href="#s6" data-f="F16">6</a></td><td>Booking <code>B-1</code> for December 30</td><td>The server<a class="cite" href="#s6" data-f="F16">6</a></td></tr>
+                    <tr><th scope="row"><code>contextId</code></th><td>An id that groups related tasks and messages<a class="cite" href="#s6" data-f="F18">6</a></td><td>Everything about this parcel</td><td>The server; a client creates one only if it knows that this server accepts it<a class="cite" href="#s6" data-f="F18 F19">6</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>For a simple exchange, the server may answer with a message instead of a task,<a class="cite" href="#s6" data-f="F23">6</a> so a client has to expect both.<a class="cite" href="#s6" data-f="F62">6</a> Results belong in artifacts.<a class="cite" href="#s6" data-f="F17">6</a></p>
+        </section>
+
+        <section id="discovery">
+            <h2>Agent discovery: how the client finds the agent</h2>
+            <p>The support agent knows the domain of the partner and asks there for the Agent Card, at the fixed address <code>/.well-known/agent-card.json</code>:<a class="cite" href="#s6" data-f="F31">6</a></p>
+            <figure class="code"><figcaption>agent-card.json</figcaption><pre><code data-file="examples/a2a/agent-card.json">{
+  "name": "Shipping agent",
+  "description": "Decides about second deliveries of parcels.",
+  "version": "2.3.0",
+  "supportedInterfaces": [
+    {
+      "url": "http://agent.shipping.example/rpc",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {"streaming": false, "pushNotifications": false},
+  "securitySchemes": {
+    "partnerToken": {"httpAuthSecurityScheme": {"scheme": "Bearer"}}
+  },
+  "securityRequirements": [
+    {"schemes": {"partnerToken": {"list": []}}}
+  ],
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "second-delivery",
+      "name": "Second delivery",
+      "description": "Books another day when nobody was at home.",
+      "tags": ["parcel", "delivery"]
+    }
+  ]
+}</code></pre></figure>
+            <p>The two fields that start with <code>security</code> name the login and may be left out; the other fields at the top level are required.<a class="cite" href="#s6" data-f="F35">6</a> The token itself reaches the client outside the protocol.<a class="cite" href="#s6" data-f="F101">6</a> <code>2.3.0</code> is the version of this agent; the version of the protocol stands in <code>supportedInterfaces</code>.<a class="cite" href="#s6" data-f="F36">6</a> The example runs in a closed network without TLS; in production HTTPS is required.<a class="cite" href="#s6" data-f="F100">6</a></p>
+            <p>A client can also take the card from a registry (a catalog of cards) or, for a few known partners, from its own configuration.<a class="cite" href="#s6" data-f="F31">6</a> A2A prescribes no standard interface for registries,<a class="cite" href="#s7" data-f="F32">7</a> so each one needs its own code. Cards may be signed, so that a client can check who wrote them.<a class="cite" href="#s6" data-f="F40 F41">6</a></p>
+        </section>
+
+        <section id="on-the-wire">
+            <h2>Agent-to-agent messaging, step by step</h2>
+            <p>A2A messages travel as JSON-RPC, gRPC, or HTTP with JSON; other ways are allowed.<a class="cite" href="#s6" data-f="F72">6</a> Here it is JSON-RPC 2.0 over HTTP:<a class="cite" href="#s6" data-f="F60">6</a> a method, its parameters, and an id that the answer repeats. The support agent starts in plain words:</p>
+            <figure class="code"><figcaption>First request: hand the work over</figcaption><pre><code data-run="examples/a2a/out.txt">POST /rpc HTTP/1.1
+Host: agent.shipping.example
+Content-Type: application/json
+Authorization: Bearer ...
+A2A-Version: 1.0
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "SendMessage",
+  "params": {
+    "message": {
+      "messageId": "msg-dd188f6ebfca9720",
+      "role": "ROLE_USER",
+      "parts": [{"text": "Nobody was at home for A-1042. Please come again."}]
+    }
+  }
+}</code></pre></figure>
+            <p><code>ROLE_USER</code> marks the direction from client to server, also when the client is an agent.<a class="cite" href="#s6" data-f="F22">6</a> <code>A2A-Version</code> belongs in each request;<a class="cite" href="#s6" data-f="F63">6</a> without it a server has to assume version 0.3.<a class="cite" href="#s6" data-f="F64">6</a> The partner needs a date to book, so its answer is a task that waits:</p>
+            <figure class="code"><figcaption>First answer: the partner asks back</figcaption><pre><code data-run="examples/a2a/out.txt">{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "task": {
+      "id": "task-668b7fedbd4c7367",
+      "contextId": "ctx-2778a7740461a752",
+      "status": {
+        "state": "TASK_STATE_INPUT_REQUIRED",
+        "message": {
+          "messageId": "msg-09e2b45a2eb65959",
+          "contextId": "ctx-2778a7740461a752",
+          "taskId": "task-668b7fedbd4c7367",
+          "role": "ROLE_AGENT",
+          "parts": [{"text": "Which day suits the customer?"}]
+        }
+      }
+    }
+  }
+}</code></pre></figure>
+            <p>The support agent asks the customer and sends a new message with the same <code>taskId</code> and <code>contextId</code>:<a class="cite" href="#s6" data-f="F54">6</a></p>
+            <figure class="code"><figcaption>Second request: the date (headers as before)</figcaption><pre><code data-run="examples/a2a/out.txt">{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "SendMessage",
+  "params": {
+    "message": {
+      "messageId": "msg-aefa50f832cfe212",
+      "taskId": "task-668b7fedbd4c7367",
+      "contextId": "ctx-2778a7740461a752",
+      "role": "ROLE_USER",
+      "parts": [{"text": "2026-12-30, please."}]
+    }
+  }
+}</code></pre></figure>
+            <figure class="code"><figcaption>Second answer: the task is completed</figcaption><pre><code data-run="examples/a2a/out.txt">"result": {
+  "task": {
+    "id": "task-668b7fedbd4c7367",
+    "contextId": "ctx-2778a7740461a752",
+    "status": {
+      "state": "TASK_STATE_COMPLETED"
+    },
+    "artifacts": [
+      {
+        "artifactId": "booking",
+        "parts": [
+          {
+            "data": {
+              "booking": "B-1",
+              "day": "2026-12-30"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre></figure>
+
+            <h3>Repeated, late and foreign requests</h3>
+            <p>Seven more requests; the negative numbers are error codes of A2A.<a class="cite" href="#s6" data-f="F67 F68">6</a> The florist is another customer of the partner with a valid token.</p>
+            <figure class="code"><figcaption>The requests and their answers</figcaption><pre><code data-run="examples/a2a/out.txt">first message again          the same task, booking B-1
+date again                   the same task, booking B-1
+another date for this task   -32004 Task is final, start a new one
+GetTask by the florist       -32001 Task not found
+GetTask for an unknown id    -32001 Task not found
+no A2A-Version               -32009 This agent speaks A2A 1.0
+no token                     HTTP 401</code></pre></figure>
+            <p>If an answer is lost, the client does not know whether the parcel is booked, so it looks first: <code>GetTask</code> returns the state and the artifacts of the task.<a class="cite" href="#s6" data-f="F226">6</a> If even the first answer is missing, there is no task id yet; <code>ListTasks</code> then shows the client's tasks, the latest change on top.<a class="cite" href="#s6" data-f="F227">6</a> Sending the message again with the same <code>messageId</code> is safe only if the server recognizes the id; A2A allows that but does not require it.<a class="cite" href="#s6" data-f="F90 F228">6</a> An agent that books or pays should recognize the id, as this partner does; otherwise a repetition books twice.</p>
+
+            <h3>The life of a task</h3>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 274" role="img" aria-labelledby="d2t">
+                    <title id="d2t">A task in progress has the state SUBMITTED or WORKING. A task that waits for you has the state INPUT_REQUIRED or AUTH_REQUIRED, and your answer or authorization brings it back into progress. From both sides a task can become final: COMPLETED, FAILED, CANCELED or REJECTED.</title>
+                    <rect class="d-box" x="8" y="8" width="210" height="92" rx="10"/>
+                    <text class="d-text strong" x="113" y="36" text-anchor="middle">In progress</text>
+                    <text class="d-text small" x="113" y="61" text-anchor="middle">SUBMITTED</text>
+                    <text class="d-text small" x="113" y="83" text-anchor="middle">WORKING</text>
+                    <rect class="d-box hot" x="8" y="174" width="210" height="92" rx="10"/>
+                    <text class="d-text strong" x="113" y="202" text-anchor="middle">Waits for you</text>
+                    <text class="d-text small" x="113" y="227" text-anchor="middle">INPUT_REQUIRED</text>
+                    <text class="d-text small" x="113" y="249" text-anchor="middle">AUTH_REQUIRED</text>
+                    <rect class="d-box" x="292" y="62" width="160" height="150" rx="10"/>
+                    <text class="d-text strong" x="372" y="94" text-anchor="middle">Final</text>
+                    <text class="d-text small" x="372" y="122" text-anchor="middle">COMPLETED</text>
+                    <text class="d-text small" x="372" y="146" text-anchor="middle">FAILED</text>
+                    <text class="d-text small" x="372" y="170" text-anchor="middle">CANCELED</text>
+                    <text class="d-text small" x="372" y="194" text-anchor="middle">REJECTED</text>
+                    <line class="d-line" x1="44" y1="102" x2="44" y2="172" marker-end="url(#arrow)"/>
+                    <line class="d-line hot" x1="84" y1="172" x2="84" y2="102" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="96" y="132">your answer</text>
+                    <text class="d-text small" x="96" y="152">or authorization</text>
+                    <line class="d-line" x1="220" y1="82" x2="290" y2="82" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="220" y1="192" x2="290" y2="192" marker-end="url(#arrow)"/>
+                </svg>
+                <figcaption>The names on the wire start with <code>TASK_STATE_</code>.</figcaption>
+            </figure>
+            <p>A final task accepts no more messages<a class="cite" href="#s6" data-f="F53">6</a> and cannot be restarted.<a class="cite" href="#s8" data-f="F113">8</a> For another date after the booking, the client starts a new task: a message without <code>taskId</code>, with the same <code>contextId</code> and the old task in <code>referenceTaskIds</code>.<a class="cite" href="#s6" data-f="F55">6</a></p>
+
+            <h3>When the work takes longer</h3>
+            <p>By default, <code>SendMessage</code> waits until the task is final or needs something from you.<a class="cite" href="#s6" data-f="F58">6</a><a class="cite" href="#s9" data-f="F215">9</a> With <code>returnImmediately: true</code> in the <code>configuration</code> of the request, it returns as soon as the task exists.<a class="cite" href="#s6" data-f="F58 F224">6</a> The specification contradicts itself about the default<a class="cite" href="#s6" data-f="F59">6</a> (an open issue),<a class="cite" href="#s10" data-f="F216">10</a> so set the field yourself. There are three ways to follow a task that is still running:<a class="cite" href="#s6" data-f="F80">6</a></p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Way</th><th scope="col">The card declares</th><th scope="col">When the connection breaks</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Polling: repeat <code>GetTask</code></th><td>nothing</td><td>Call again</td></tr>
+                    <tr><th scope="row"><span data-wiki="streaming.html">Streaming</span>: <code>SendStreamingMessage</code> keeps one HTTP answer open and sends events (Server-Sent Events)<a class="cite" href="#s6" data-f="F60">6</a></th><td><code>streaming</code><a class="cite" href="#s6" data-f="F81">6</a></td><td><code>SubscribeToTask</code> reconnects<a class="cite" href="#s11" data-f="F114">11</a> and first sends the current task;<a class="cite" href="#s6" data-f="F84">6</a> if the task is final by then, you get an error: ask <code>GetTask</code>.<a class="cite" href="#s6" data-f="F230">6</a> Status messages in between may be lost<a class="cite" href="#s6" data-f="F92">6</a></td></tr>
+                    <tr><th scope="row">Webhook: the server calls an address of yours<a class="cite" href="#s6" data-f="F85">6</a></th><td><code>pushNotifications</code><a class="cite" href="#s6" data-f="F82">6</a></td><td>The server may give up after one try,<a class="cite" href="#s6" data-f="F87 F88">6</a> so ask <code>GetTask</code> when nothing arrives; ignore an event that arrives twice<a class="cite" href="#s6" data-f="F87">6</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="example">
+            <h2>What each side has to build</h2>
+            <h3>The server</h3>
+            <p>This PHP script gave the answers above on PHP's built-in web server. Its agent is a stub, the function <code>decide</code>: without a date it asks for one, with a date it books. First come the caller, the lock and the version:</p>
+            <figure class="code"><figcaption>server.php, before the work starts</figcaption><pre><code data-file="examples/a2a/server.php">// Who is calling? Every request has to prove it again.
+$client = CLIENTS[$_SERVER['HTTP_AUTHORIZATION'] ?? ''] ?? null;
+if ($client === null) {
+    http_response_code(401);
+    header('WWW-Authenticate: Bearer');
+    exit;
+}
+
+// One file holds all tasks and stays locked until the answer is ready.
+$file = fopen('/tmp/a2a-tasks.json', 'c+');
+flock($file, LOCK_EX);
+$store = json_decode(stream_get_contents($file), true) ?? [];
+
+// Each client has a drawer of its own. A foreign task is not in it.
+$store[$client] ??= ['tasks' =&gt; [], 'seen' =&gt; [], 'bookings' =&gt; 0];
+$mine = &amp;$store[$client];
+// …
+    // No version means 0.3, and this agent speaks only 1.0.
+    if (!preg_match('/^1\.0\b/', $_SERVER['HTTP_A2A_VERSION'] ?? '')) {
+        throw new DomainException('This agent speaks A2A 1.0', -32009);
+    }
+    $answer['result'] = match ($call['method'] ?? null) {
+        'SendMessage' =&gt; ['task' =&gt; receive($params['message'] ?? [], $mine)],
+        'GetTask' =&gt; findTask($params['id'] ?? '', $mine),
+        'SendStreamingMessage', 'SubscribeToTask' =&gt;
+            throw new DomainException('This agent does not stream', -32004),
+        default =&gt; throw new DomainException('Method not found', -32601),
+    };</code></pre></figure>
+            <p>Then a message becomes a task:</p>
+            <figure class="code"><figcaption>server.php, one message in, one task out</figcaption><pre><code data-file="examples/a2a/server.php">function receive(array $message, array &amp;$mine): array
+{
+    $text = textOf($message);
+
+    // The same message again gets the same task. Nothing is booked twice.
+    $messageId = $message['messageId'];
+    if (isset($mine['seen'][$messageId])) {
+        return findTask($mine['seen'][$messageId], $mine);
+    }
+
+    if (isset($message['taskId'])) {
+        $task = findTask($message['taskId'], $mine);
+        // A task of this partner waits for an answer or is final.
+        if ($task['status']['state'] !== 'TASK_STATE_INPUT_REQUIRED') {
+            throw new DomainException('Task is final, start a new one', -32004);
+        }
+        $context = $message['contextId'] ?? $task['contextId'];
+        if ($context !== $task['contextId']) {
+            throw new DomainException('contextId is not of this task', -32602);
+        }
+    } else {
+        $task = newTask($message['contextId'] ?? newId('ctx'));
+    }
+
+    // A question waits for the client, a result ends the task.
+    $decision = decide($text, $mine);
+    if (is_string($decision)) {
+        $task['status'] = [
+            'state' =&gt; 'TASK_STATE_INPUT_REQUIRED',
+            // …
+        ];
+    } else {
+        $task['status'] = ['state' =&gt; 'TASK_STATE_COMPLETED'];
+        $task['artifacts'] = [
+            ['artifactId' =&gt; 'booking', 'parts' =&gt; [['data' =&gt; $decision]]],
+        ];
+    }
+    $mine['tasks'][$task['id']] = $task;
+    $mine['seen'][$messageId] = $task['id'];
+
+    return $task;
+}</code></pre></figure>
+            <p>Your agent takes the place of <code>decide</code>. Left out: tokens, card, JSON-RPC envelope, the message with the question and the write at the end. <code>textOf</code> refuses anything but text, <code>findTask</code> throws -32001 for a task that this client does not have, <code>newTask</code> and <code>newId</code> make random ids. A full server also answers methods such as <code>ListTasks</code> and <code>CancelTask</code>.<a class="cite" href="#s6" data-f="F61">6</a></p>
+            <p>The lock (<code>flock</code>) holds from the first read to the last write, because a repetition can arrive while the first request is still running: without the lock, both would book. With a database, save client and message id under a unique key before the work starts.</p>
+            <p>A client built with the official Python SDK, a2a-sdk 1.4.1 of December 8, 2026,<a class="cite" href="#s12" data-f="F142">12</a> also gets the question, a booking, and the errors for a final and an unknown task.</p>
+
+            <h3>The client</h3>
+            <p>The state of the task decides the next step:</p>
+            <figure class="code"><figcaption>client.php</figcaption><pre><code data-file="examples/a2a/client.php">function nextStep(array $result): string
+{
+    return match ($result['task']['status']['state'] ?? null) {
+        null =&gt; 'read the message, there is no task to follow',
+        'TASK_STATE_SUBMITTED', 'TASK_STATE_WORKING' =&gt; 'ask later with GetTask',
+        'TASK_STATE_INPUT_REQUIRED' =&gt; 'ask the customer',
+        'TASK_STATE_AUTH_REQUIRED' =&gt; 'ask a person, then ask later with GetTask',
+        'TASK_STATE_COMPLETED' =&gt; 'tell the customer',
+        default =&gt; 'hand the case to a person',
+    };
+}</code></pre></figure>
+            <p>In short:</p>
+            <ul>
+                <li><strong>The server</strong> needs a card, a check of the caller, tasks kept apart for each client, a memory for message ids, and an agent that can ask back or refuse.</li>
+                <li><strong>The client</strong> needs the address of the card, a token bound to one address, a next step for each state, and a store for open task ids, to ask for them after a restart.</li>
+            </ul>
+
+            <h3>From Claude Code and Codex</h3>
+            <p>The project's command line client <code>a2a</code> (0.5.0 of November 19, 2026)<a class="cite" href="#s13" data-f="F210">13</a> has a plugin that teaches coding agents to find remote agents and hand them tasks.<a class="cite" href="#s14" data-f="F160">14</a> It calls the client, so install that first, with Homebrew or winget as the README shows.<a class="cite" href="#s14" data-f="F162 F225">14</a></p>
+            <p>In Claude Code the plugin also acts without being asked: when a URL appears in a prompt or a <code>WebFetch</code> or <code>WebSearch</code> call, it looks for an Agent Card at that site, lists a found agent as unverified, and tells Claude to ask you before handing it work.<a class="cite" href="#s15" data-f="F222">15</a> To turn this off, set <code>discovery: false</code> in <code>~/.config/a2a-cli/config.yaml</code>.<a class="cite" href="#s15" data-f="F223">15</a></p>
+            <figure class="code"><figcaption>Claude Code</figcaption><pre><code data-shown="S50">/plugin marketplace add a2aproject/agent-plugins
+/plugin install a2a-cli@a2a-plugins</code></pre></figure>
+            <figure class="code"><figcaption>Codex</figcaption><pre><code data-shown="S91">codex plugin marketplace add a2aproject/agent-plugins</code></pre></figure>
+            <p>In Codex, open <code>/plugins</code> afterwards, pick the tab "A2A Agent Plugins" and install <code>a2a-cli</code>.<a class="cite" href="#s15" data-f="F213">15</a> The other way round, <code>a2a-serve</code>, another program of the project, offers Claude Code, opencode or any other coding agent that speaks the <a href="acp.html">Agent Client Protocol (ACP)</a> as an A2A server.<a class="cite" href="#s14" data-f="F161">14</a></p>
+        </section>
+
+        <section id="security">
+            <h2>What to check on each side</h2>
+            <h3>When your agent is the server</h3>
+            <ul>
+                <li>Authenticate every request,<a class="cite" href="#s6" data-f="F102">6</a> and check on every operation what this caller may see.<a class="cite" href="#s6" data-f="F103">6</a> Answer alike for a foreign task and for one that does not exist.<a class="cite" href="#s6" data-f="F104">6</a></li>
+                <li>Validate every input and limit its size.<a class="cite" href="#s6" data-f="F107">6</a></li>
+                <li>With webhooks, your server calls an address that the client names. Refuse private, localhost and link-local ones,<a class="cite" href="#s6" data-f="F89">6</a> or a stranger reaches your internal services (server-side request forgery, SSRF).</li>
+            </ul>
+            <h3>When your agent is the client</h3>
+            <p>Everything from an agent outside your control is untrusted input: its card, messages, artifacts and task states.<a class="cite" href="#s16" data-f="F120">16</a> A description in the card can carry instructions. If it goes into a prompt unfiltered, your model may follow them (<span data-wiki="prompt-injection.html">prompt injection</span>).<a class="cite" href="#s16" data-f="F121">16</a></p>
+            <p>A webhook address is open to anybody: refuse calls without the credential that you gave the server, and accept only ids of tasks that you started.<a class="cite" href="#s6" data-f="F229">6</a></p>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Choosing the token by the name of the login scheme in the card, such as <code>partnerToken</code>. The other side writes the card. A security advisory for the client of the Java SDK shows what can happen: an application calls several agents with one credential store and one session; a malicious agent puts the scheme name of another agent into its card and is sent that agent's bearer token.<a class="cite" href="#s17" data-f="F127 F232">17</a> The advisory names 1.5.1.Final, the version its proof of concept ran against; whatever older version you have, take 1.6.0.Final or newer.<a class="cite" href="#s17" data-f="F232">17</a> Choose the token by the address it was issued for.</p></aside>
+            <p><code>TASK_STATE_AUTH_REQUIRED</code> means that the remote agent needs an authorization to go on.<a class="cite" href="#s6" data-f="F105">6</a> Show the request to a person who may decide (<span data-wiki="human-in-the-loop.html">human in the loop</span>), and keep credentials out of the messages: by default they travel outside the protocol.<a class="cite" href="#s6" data-f="F105">6</a> Once the agent has them, it may go on without a message from you, so keep asking with <code>GetTask</code>.<a class="cite" href="#s6" data-f="F231">6</a></p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>A2A, an MCP tool or plain HTTP?</h2>
+            <p>Take the first row that fits:</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">The other side</th><th scope="col">Take</th><th scope="col">In the shop</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">answers a well-defined question the same way each time</th><td>An HTTP API, or an MCP tool when a model decides whether to ask<a class="cite" href="#s2" data-f="F191 F192">2</a></td><td>Status of a parcel</td></tr>
+                    <tr><th scope="row">is an agent inside your own application</th><td>A sub-agent that your code calls directly<a class="cite" href="#s18" data-f="F195">18</a></td><td>The support agent passes a complaint to a refund agent</td></tr>
+                    <tr><th scope="row">runs a long job with fixed steps, perhaps with a question in between</th><td>An HTTP API with a job id, or an MCP tool with the Tasks extension if your client supports it<a class="cite" href="#s19" data-f="F194">19</a></td><td>Export of all orders of a year</td></tr>
+                    <tr><th scope="row">is an agent that runs as a service of its own, often at another team or company, and plans its steps itself</th><td>A2A<a class="cite" href="#s2" data-f="F190 F191">2</a></td><td>The second delivery</td></tr>
+                </tbody>
+            </table></div>
+            <p>Asking back alone is no reason for A2A: an MCP tool with the Tasks extension can do that too.<a class="cite" href="#s19" data-f="F194">19</a> What counts is who plans the steps. A2A costs more than a plain call: open tasks to store, questions to pass on, answers to treat as foreign input.</p>
+        </section>
+
+        <section id="status">
+            <h2>Which version is current, and who speaks it</h2>
+            <p>The newest release of the specification is 1.0.1 of May 26, 2026.<a class="cite" href="#s20" data-f="F200">20</a> Requests and cards say <code>1.0</code>, because patch numbers do not affect compatibility.<a class="cite" href="#s6" data-f="F65">6</a> Version 1.0 broke names and fields of 0.3 (July 2025):<a class="cite" href="#s20" data-f="F200">20</a><a class="cite" href="#s9" data-f="F201">9</a></p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Look at</th><th scope="col">0.3</th><th scope="col">1.0</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Methods</th><td><code>message/send</code>, <code>tasks/get</code></td><td><code>SendMessage</code>, <code>GetTask</code><a class="cite" href="#s9" data-f="F45">9</a></td></tr>
+                    <tr><th scope="row">States and roles</th><td><code>completed</code>, <code>user</code></td><td><code>TASK_STATE_COMPLETED</code>, <code>ROLE_USER</code><a class="cite" href="#s9" data-f="F46">9</a></td></tr>
+                    <tr><th scope="row">Parts</th><td>three types, told apart by <code>kind</code></td><td>one type without <code>kind</code><a class="cite" href="#s9" data-f="F47">9</a></td></tr>
+                    <tr><th scope="row">Agent Card</th><td><code>protocolVersion</code> and <code>preferredTransport</code> at the top</td><td>a list <code>supportedInterfaces</code>, each entry with its <code>protocolVersion</code><a class="cite" href="#s9" data-f="F42 F43">9</a></td></tr>
+                    <tr><th scope="row"><code>A2A-Version</code></th><td>not required</td><td>in each request<a class="cite" href="#s6" data-f="F63">6</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>Code with the names on the left works with agents that speak 0.3; an agent that speaks only 1.0 refuses it.<a class="cite" href="#s6" data-f="F64">6</a> Appendix A of the specification helps to migrate,<a class="cite" href="#s6" data-f="F204">6</a> and the Python SDK has a compatibility mode for 0.3.<a class="cite" href="#s21" data-f="F141">21</a></p>
+
+            <h3>What products support</h3>
+            <p>"Supports A2A" can mean either version. The documentation of six products says:</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Product</th><th scope="col">Version</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Microsoft Foundry Agent Service</th><td>1.0 with the tool <code>a2a</code>, 0.3 with the older <code>a2a_preview</code><a class="cite" href="#s22" data-f="F173">22</a></td></tr>
+                    <tr><th scope="row">Amazon Bedrock AgentCore Runtime</th><td>0.3 in the sample card<a class="cite" href="#s23" data-f="F178">23</a> and in the SDK that the guide installs<a class="cite" href="#s24" data-f="F185">24</a></td></tr>
+                    <tr><th scope="row">Gemini Enterprise</th><td>As a preview: 0.3; an agent on 1.0 adds 0.3 with the compatibility package of its SDK<a class="cite" href="#s25" data-f="F171 F235">25</a></td></tr>
+                    <tr><th scope="row">Agent Runtime on the Gemini Enterprise Agent Platform</th><td>As a preview: 1.0<a class="cite" href="#s26" data-f="F172">26</a></td></tr>
+                    <tr><th scope="row">LangSmith Agent Server</th><td>1.0 from release 0.19.0 on, if the request carries <code>A2A-Version: 1.0</code>; otherwise answers in the form of 0.3<a class="cite" href="#s27" data-f="F180 F233">27</a></td></tr>
+                    <tr><th scope="row">ServiceNow</th><td>0.3, or 1.0 when Premium Chat is enabled<a class="cite" href="#s28" data-f="F182">28</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>Before you build, read <code>protocolVersion</code> in the card of the agent you want to reach.</p>
+
+            <h3>Libraries, tests and governance</h3>
+            <p>Official SDKs exist for Python, Go, Java, JavaScript, .NET (a preview so far)<a class="cite" href="#s29" data-f="F146">29</a> and Rust, but not for PHP.<a class="cite" href="#s30" data-f="F140">30</a> The community package <code>neuron-core/a2a</code> (2.1.0 of December 16, 2026)<a class="cite" href="#s31" data-f="F148">31</a> brings a 1.0 server and client to PHP 8.1 or later;<a class="cite" href="#s32" data-f="F147">32</a> it speaks JSON-RPC only and does not serve 0.3 clients.<a class="cite" href="#s32" data-f="F149">32</a></p>
+            <p>For tests, the project has the Inspector, which checks the card and tells 1.0 from 0.3,<a class="cite" href="#s33" data-f="F152">33</a> and the TCK, a compatibility test suite.<a class="cite" href="#s34" data-f="F153">34</a></p>
+            <p>A steering committee with nine seats governs A2A;<a class="cite" href="#s35" data-f="F9">35</a> the license is Apache 2.0.<a class="cite" href="#s1" data-f="F8">1</a></p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>A customer asks where parcel A-1042 is. The partner offers an A2A agent and an HTTP API for parcel status. Which one do you call?</summary><p>The HTTP API. The question is well defined and gets the same kind of answer each time, so there is nothing to negotiate.<a class="cite" href="#s2" data-f="F191 F192">2</a> A task would add a state that you have to store and follow.</p></details>
+            <details class="question"><summary>The delivery is booked, and the customer now prefers the day after. What does the support agent send?</summary><p>A message without <code>taskId</code>, with the same <code>contextId</code> and the old task in <code>referenceTaskIds</code>.<a class="cite" href="#s6" data-f="F55">6</a> A final task accepts no more messages:<a class="cite" href="#s6" data-f="F53">6</a> the server above answers -32004.</p></details>
+            <details class="question"><summary><code>SendMessage</code> ends in a timeout. May the support agent send the message again?</summary><p>Not before it has looked. With a task id, <code>GetTask</code> tells what happened; without one, <code>ListTasks</code> shows the tasks that changed last.<a class="cite" href="#s6" data-f="F226 F227">6</a> It repeats the message, with the same <code>messageId</code>, only if the partner has confirmed that its server recognizes repeated ids: A2A does not require that,<a class="cite" href="#s6" data-f="F90">6</a> and a server that ignores the id may book the delivery twice. Without that promise, ask the partner first.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="mcp-a2a-acp.html">MCP, A2A and ACP compared</a>: one order in all three protocols, and which ACP is which</li>
+                <li><a href="mcp-security.html">MCP security</a>: OAuth, and text that gives orders to your model</li>
+                <li><span data-wiki="multi-agent-systems.html">Multi-agent systems</span>: whether a second agent pays off at all</li>
+                <li><span data-wiki="agent-identity.html">Agent identity and authorization</span>: on whose behalf an agent acts</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S8"><a href="https://github.com/a2aproject/A2A/blob/HEAD/README.md" target="_blank" rel="noopener">Agent2Agent (A2A) Protocol, README</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S3"><a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/" target="_blank" rel="noopener">A2A and MCP</a>. A2A Protocol. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S12"><a href="https://aaif.io/blog/a2a-joins-aaif" target="_blank" rel="noopener">A2A joins AAIF's open agentic stack</a>. Agentic AI Foundation, Aug 17, 2026. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S13"><a href="https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/" target="_blank" rel="noopener">Announcing the Agent2Agent Protocol (A2A)</a>. Google Developers Blog, Apr 9, 2025. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S15"><a href="https://lfaidata.foundation/communityblog/2025/08/29/acp-joins-forces-with-a2a-under-the-linux-foundations-lf-ai-data/" target="_blank" rel="noopener">ACP Joins Forces with A2A</a>. LF AI &amp; Data, Aug 29, 2025. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S1"><a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">Agent2Agent (A2A) Protocol Specification</a>. A2A Protocol. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S2"><a href="https://a2a-protocol.org/latest/topics/agent-discovery/" target="_blank" rel="noopener">Agent Discovery</a>. A2A Protocol. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S17"><a href="https://a2a-protocol.org/latest/topics/life-of-a-task/" target="_blank" rel="noopener">Life of a Task</a>. A2A Protocol. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S5"><a href="https://a2a-protocol.org/latest/whats-new-v1/" target="_blank" rel="noopener">What's New in v1.0</a>. A2A Protocol. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S89"><a href="https://github.com/a2aproject/A2A/issues/2135" target="_blank" rel="noopener">Spec contradiction for async behavior, issue 2135</a>. A2A project, GitHub, Aug 13, 2026. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S18"><a href="https://a2a-protocol.org/latest/topics/streaming-and-async/" target="_blank" rel="noopener">Streaming &amp; Asynchronous Operations</a>. A2A Protocol. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S21"><a href="https://github.com/a2aproject/a2a-python/releases" target="_blank" rel="noopener">Releases of the A2A Python SDK</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S80"><a href="https://github.com/a2aproject/a2a-cli/releases" target="_blank" rel="noopener">Releases of a2a-cli</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S50"><a href="https://github.com/a2aproject/a2a-cli" target="_blank" rel="noopener">a2a-cli, README</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S91"><a href="https://github.com/a2aproject/a2a-cli/blob/HEAD/docs/guide/coding-agents.md" target="_blank" rel="noopener">Coding Agents, guide of a2a-cli</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S19"><a href="https://github.com/a2aproject/a2a-samples/blob/HEAD/README.md" target="_blank" rel="noopener">Agent2Agent (A2A) Samples, README</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S61"><a href="https://github.com/a2aproject/a2a-java/security/advisories/GHSA-5v7g-8v7c-2wg5" target="_blank" rel="noopener">Cross-agent bearer credential disclosure via Agent Card scheme-name collision</a>. A2A Java SDK, GitHub, Dec 18, 2026. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S72"><a href="https://adk.dev/a2a/intro/" target="_blank" rel="noopener">Introduction to A2A</a>. Agent Development Kit, Google. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S51"><a href="https://modelcontextprotocol.io/extensions/tasks/overview" target="_blank" rel="noopener">Tasks</a>. Model Context Protocol. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S11"><a href="https://github.com/a2aproject/A2A/releases" target="_blank" rel="noopener">Releases of the A2A specification</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S20"><a href="https://github.com/a2aproject/a2a-python/blob/HEAD/README.md" target="_blank" rel="noopener">A2A Python SDK, README</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S55"><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/agent-to-agent" target="_blank" rel="noopener">Connect to an A2A agent endpoint from Foundry Agent Service</a>. Microsoft Learn. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S59"><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a-protocol-contract.html" target="_blank" rel="noopener">A2A protocol contract</a>. Amazon Web Services. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S58"><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a.html" target="_blank" rel="noopener">Deploy A2A servers in AgentCore Runtime</a>. Amazon Web Services. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S54"><a href="https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-a2a-agent" target="_blank" rel="noopener">Register and manage an A2A agent</a>. Google Cloud, Gemini Enterprise. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S76"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-an-a2a-agent" target="_blank" rel="noopener">Create an A2A agent</a>. Google Cloud, Gemini Enterprise Agent Platform. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S60"><a href="https://docs.langchain.com/langsmith/server-a2a" target="_blank" rel="noopener">A2A endpoint in Agent Server</a>. LangChain. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S74"><a href="https://www.servicenow.com/docs/r/intelligent-experiences/a2a-protocol.html" target="_blank" rel="noopener">Agent2Agent Protocol</a>. ServiceNow, Sep 10, 2026. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S35"><a href="https://github.com/a2aproject/a2a-dotnet/releases" target="_blank" rel="noopener">Releases of the A2A .NET SDK</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S4"><a href="https://a2a-protocol.org/latest/sdk/" target="_blank" rel="noopener">A2A SDK</a>. A2A Protocol. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S38"><a href="https://packagist.org/packages/neuron-core/a2a" target="_blank" rel="noopener">neuron-core/a2a</a>. Packagist. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S39"><a href="https://github.com/neuron-core/a2a" target="_blank" rel="noopener">neuron-core/a2a, README</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S30"><a href="https://github.com/a2aproject/a2a-inspector" target="_blank" rel="noopener">A2A Inspector</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s34" data-s="S31"><a href="https://github.com/a2aproject/a2a-tck" target="_blank" rel="noopener">A2A TCK</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+                <li id="s35" data-s="S9"><a href="https://github.com/a2aproject/A2A/blob/HEAD/GOVERNANCE.md" target="_blank" rel="noopener">Agent2Agent (A2A) Governance</a>. A2A project, GitHub. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

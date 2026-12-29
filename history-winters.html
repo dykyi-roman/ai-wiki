@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1974 to 1996: expert systems and two AI winters - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Year by year from 1974 to 1996: what expert systems could do, what their upkeep cost, why the money left and how neural networks came back.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="1974 to 1996: expert systems and two AI winters - AI Wiki">
+    <meta property="og:description" content="Year by year from 1974 to 1996: what expert systems could do, what their upkeep cost, why the money left and how neural networks came back.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/history-winters">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/history-winters">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#history">History</a><span aria-current="page">1974 to 1996: expert systems and two AI winters</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>1974 to 1996: expert systems and two AI winters</h1>
+        <p class="lead">The hope of these years was the expert system, a program that applies rules taken from the knowledge of specialists. It did useful work, but its rules became hard to change, and faith and money for artificial intelligence (AI) ran short; such a time is called an AI winter. The questions on which expert systems failed fit any prompt, rule set or agent. Meanwhile better ways were found to let a machine learn from examples; one of them, sending errors back through a network (backpropagation), still trains the models of today.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">25 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Put four questions to a system of rules, or to a promise, before you rely on it</li>
+                <li>Follow in 45 lines of PHP how a neural network learns from its errors</li>
+                <li>Tell the two AI winters apart and say what went on in spite of them</li>
+            </ul>
+        </aside>
+
+        <section id="at-a-glance">
+            <h2>The period on one screen</h2>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Year</th><th scope="col">What appeared</th><th scope="col">What came of it</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row"><a href="#y1976">1976</a></th><td>MYCIN, a program that advises on infections and can say why it asks</td><td>As good as specialists in a blind test with ten patients,<a class="cite" href="#s1" data-f="F25 F26">1</a> never tried on a hospital ward<a class="cite" href="#s2" data-f="F24">2</a></td></tr>
+                    <tr><th scope="row"><a href="#y1980">1980</a></th><td>R1, which plans how the parts of an ordered computer fit together</td><td>Saved $40 million a year by its owner's own estimate of the mid-1980s<a class="cite" href="#s3" data-f="F216">3</a> and got harder and harder to change<a class="cite" href="#s4" data-f="F214">4</a></td></tr>
+                    <tr><th scope="row"><a href="#y1982">1982</a></th><td>Japan's ten-year project for computers that draw conclusions</td><td>Reached the lower end of the planned speed; the applications stayed demonstrations<a class="cite" href="#s5" data-f="F48 F49">5</a></td></tr>
+                    <tr><th scope="row"><a href="#y1986">1986</a></th><td>Errors sent back through the layers of a <a href="ai-ml-llm.html#how-it-works">neural network</a></td><td>Networks could learn tasks that are out of reach without a middle layer<a class="cite" href="#s6" data-f="F212">6</a></td></tr>
+                    <tr><th scope="row"><a href="#y1987">1987</a></th><td>The bill for the expert systems: rules, special machines, public money</td><td>The late 1980s count as the beginning of the "AI winter"; an earlier one, from 1974, is disputed<a class="cite" href="#s7" data-f="F70 F66">7</a></td></tr>
+                    <tr><th scope="row"><a href="#y1988">1988</a></th><td>Translation learned from pairs of sentences, with hardly any grammar</td><td>Two years later, 48% of 73 new sentences translated reasonably<a class="cite" href="#s8" data-f="F236">8</a></td></tr>
+                    <tr><th scope="row"><a href="#y1989">1989</a></th><td>A network that reads handwritten digits</td><td>From the mid-1990s several American banks read checks with such networks<a class="cite" href="#s6" data-f="F261">6</a></td></tr>
+                    <tr><th scope="row"><a href="#y1992">1992</a></th><td>TD-Gammon, which learned backgammon by playing against itself</td><td>Changed an opening that experts had played for 30 years<a class="cite" href="#s9" data-f="F244">9</a></td></tr>
+                    <tr><th scope="row"><a href="#y1996">1996</a></th><td>Deep Blue wins one game of chess against the world champion</td><td>Lost that match 4 to 2,<a class="cite" href="#s10" data-f="F262">10</a> won the next one in <a href="history-learning.html#y1997">1997</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="y1974">
+            <h2>1974: Frames, and a winter named later</h2>
+            <p>An AI winter is a time of dwindling faith and funding, and the years from 1974 to 1980 are increasingly described as one.<a class="cite" href="#s7" data-f="F70">7</a> The expression itself is younger, see <a href="#y1984">1984</a>. In Britain it fits: after the <a href="history-origins.html#y1973">Lighthill report</a> the universities and their funding body lost confidence in AI for almost a decade.<a class="cite" href="#s11" data-f="F10">11</a> In the United States the Pentagon's budget for <a href="history-origins.html#y1970">1970</a> had already tied research to a military need; a law of 1973 named ARPA, the Pentagon's research agency, and forbade it to pay for anything else.<a class="cite" href="#s7" data-f="F8">7</a> Yet the historian Thomas Haigh finds no broad winter in the data: SIGART, the AI group of the computing society ACM, grew from 1,241 members in 1973 to 3,500 in mid-1978.<a class="cite" href="#s7" data-f="F66 F11">7</a></p>
+            <p><strong>Frames.</strong> Whoever is invited to a birthday party knows roughly what to expect. Marvin Minsky's memo of June 1974 wanted the same for programs. A frame is a data structure for a typical situation;<a class="cite" href="#s12" data-f="F1">12</a> its slots normally hold default values, which give way to better data.<a class="cite" href="#s12" data-f="F2">12</a> Haigh sees a strong parallel to object-oriented programming:<a class="cite" href="#s13" data-f="F4">13</a> a frame reads like a class with defaults.</p>
+            <p><strong>Derivatives, backwards.</strong> In August Paul Werbos's thesis at Harvard showed how to go backwards through a long calculation, line by line, and find out how strongly the result depends on each line.<a class="cite" href="#s14" data-f="F5">14</a> The network of <a href="#y1986">1986</a> learns by this method. By Jürgen Schmidhuber's account the thesis does not use it on a network yet, and a master's thesis of <a href="history-origins.html#y1970">1970</a> had described it before.<a class="cite" href="#s15" data-f="F6 F7">15</a></p>
+        </section>
+
+        <section id="y1975">
+            <h2>1975: Are symbols enough to think?</h2>
+            <p>What does a machine need in order to think? Symbols, and rules that change them, said Allen Newell and Herbert Simon in their Turing Award lecture of 1975, printed in March 1976: "A physical symbol system has the necessary and sufficient means for general intelligent action."<a class="cite" href="#s16" data-f="F12">16</a> "Sufficient" says that nothing else has to be added. "Necessary" says that whatever thinks, a person included, works this way. If the two were right, the road was clear: write down enough symbols and rules. An expert system is built this way.</p>
+        </section>
+
+        <section id="y1976">
+            <h2>1976: MYCIN says why it asks</h2>
+            <p>The program asked whether the infection had been acquired in the hospital. Instead of an answer its user could type <code>WHY</code>, and the program explained why it wanted to know.<a class="cite" href="#s17" data-f="F82">17</a> This was MYCIN, made at Stanford in the 1970s to give advice on infections;<a class="cite" href="#s18" data-f="F13">18</a> Edward Shortliffe's book about it came out in 1976.<a class="cite" href="#s19" data-f="F77">19</a> MYCIN was an expert system: what it knew stood in rules, apart from the code that applied them.</p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 352" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The five parts of an expert system. The rules, which come from specialists, and the facts of the case go into the program that applies the rules. Out come the next question or the advice, and the answer to the question why.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box hot" x="10" y="10" width="210" height="76" rx="10"/>
+                    <text class="d-text strong" x="115" y="43" text-anchor="middle">Rules</text>
+                    <text class="d-text small" x="115" y="67" text-anchor="middle">from specialists</text>
+                    <rect class="d-box soft" x="240" y="10" width="210" height="76" rx="10"/>
+                    <text class="d-text strong" x="345" y="43" text-anchor="middle">Facts</text>
+                    <text class="d-text small" x="345" y="67" text-anchor="middle">of the case</text>
+                    <line class="d-line hot" x1="125" y1="88" x2="180" y2="136" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="335" y1="88" x2="280" y2="136" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="110" y="138" width="240" height="76" rx="10"/>
+                    <text class="d-text strong" x="230" y="171" text-anchor="middle">Program</text>
+                    <text class="d-text small" x="230" y="195" text-anchor="middle">applies the rules</text>
+                    <line class="d-line" x1="180" y1="216" x2="125" y2="264" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="280" y1="216" x2="335" y2="264" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="10" y="266" width="210" height="76" rx="10"/>
+                    <text class="d-text strong" x="115" y="299" text-anchor="middle">Question</text>
+                    <text class="d-text small" x="115" y="323" text-anchor="middle">or advice</text>
+                    <rect class="d-box" x="240" y="266" width="210" height="76" rx="10"/>
+                    <text class="d-text strong" x="345" y="299" text-anchor="middle">WHY</text>
+                    <text class="d-text small" x="345" y="323" text-anchor="middle">the reason</text>
+                </svg>
+                <figcaption>The rules hold the knowledge, so they are the part that somebody has to keep current.</figcaption>
+            </figure>
+
+            <p>The original version had 200 rules.<a class="cite" href="#s18" data-f="F13">18</a> Rule 85, in plain words: if a bacterium found in the blood is a gram-negative rod (one class of bacteria) and the patient's defenses are weak, there is suggestive evidence, .6, that it is Pseudomonas aeruginosa.<a class="cite" href="#s19" data-f="F15">19</a> The .6 is a certainty factor, a number from -1 to +1: above zero it speaks for the conclusion, below zero against it, and at 1 the conclusion counts as certain.<a class="cite" href="#s18" data-f="F14 F78">18</a></p>
+            <p><strong>Harpy.</strong> For speech the target dated from <a href="history-origins.html#y1971">1971</a>: less than 10% errors in meaning. Harpy, demonstrated by Carnegie Mellon University in September 1976,<a class="cite" href="#s20" data-f="F17">20</a> knew 1,011 words and took spoken requests for documents. It made 5% errors in meaning and answered about ten times faster than expected, its makers write.<a class="cite" href="#s20" data-f="F18 F81">20</a></p>
+        </section>
+
+        <section id="y1977">
+            <h2>1977: What the expert knows is what counts</h2>
+            <p>Where does the strength of such a program come from? From the specialist's knowledge in it, concluded Edward Feigenbaum from the experience of the Stanford group, and "only very secondarily" from its method of drawing conclusions.<a class="cite" href="#s19" data-f="F21">19</a> The hard part is to get this knowledge out of a person's head; the paper calls it "the bottleneck problem".<a class="cite" href="#s19" data-f="F22">19</a></p>
+            <p><strong>Same engine, other rules.</strong> For PUFF, another medical program, the engineers took MYCIN, removed the rules about infectious diseases and kept the part that draws the conclusions.<a class="cite" href="#s19" data-f="F83">19</a> With new rules it was ready after less than 50 hours with the expert and less than ten person-weeks of engineers' work.<a class="cite" href="#s19" data-f="F23">19</a> That was the price of writing rules; the price of keeping them current showed in <a href="#y1987">1987</a>.</p>
+        </section>
+
+        <section id="y1979">
+            <h2>1979: A blind test, a match and a slow cart</h2>
+            <p><strong>MYCIN in a blind test.</strong> Ten patients with meningitis; outside specialists judged the treatments and were not told that one of the advisers was a program.<a class="cite" href="#s1" data-f="F25">1</a> They accepted 65% of MYCIN's prescriptions and, on average, 55.5% of those by five specialists of the Stanford faculty.<a class="cite" href="#s1" data-f="F26">1</a> The planned trial on a ward was "never undertaken", and the rules were "laid to rest in 1978", before the result was printed.<a class="cite" href="#s2" data-f="F24">2</a> Computers that could run MYCIN cost too much for a tool that covered only meningitis and bacteria in the blood.<a class="cite" href="#s2" data-f="F28">2</a></p>
+            <p><strong>Backgammon.</strong> On July 15 the program BKG 9.8 beat the world champion 7 to 1 in a match for $5,000.<a class="cite" href="#s21" data-f="F29">21</a> Its author, Hans Berliner, analyzed the games and found that the loser was "certainly the better player".<a class="cite" href="#s21" data-f="F30">21</a> A short match with dice is a weak measurement.</p>
+            <p><strong>The Stanford Cart.</strong> A robot with a camera crossed a room by itself and drove around a chair.<a class="cite" href="#s22" data-f="F68">22</a> It moved one meter every ten to fifteen minutes.<a class="cite" href="#s23" data-f="F31">23</a> It saw every chair in its way, but half the time it missed a tree or a rock made of clean white cardboard: plain surfaces gave its program nothing to hold on to, and only the test showed it.<a class="cite" href="#s23" data-f="F33 F84">23</a></p>
+        </section>
+
+        <section id="y1980">
+            <h2>1980: An expert system goes to work</h2>
+            <p><strong>R1.</strong> In goes a customer's order for a computer, out come the diagrams that show how its parts fit together.<a class="cite" href="#s24" data-f="F34">24</a> John McDermott presented R1 in August:<a class="cite" href="#s25" data-f="F41">25</a> 772 rules,<a class="cite" href="#s24" data-f="F35">24</a> applied 1,056 times for an average order, in two and a half minutes of computing.<a class="cite" href="#s24" data-f="F36">24</a> Six experts checked 50 orders and found 12 pieces of wrong knowledge.<a class="cite" href="#s24" data-f="F37">24</a> Digital Equipment, the maker of the computers, put it to work in the same year. Some called it XCON,<a class="cite" href="#s26" data-f="F64">26</a> its name in <a href="#y1987">1987</a>.</p>
+            <p><strong>Neocognitron.</strong> Kunihiko Fukushima's network learned to tell patterns apart by itself: nobody told it the right answers.<a class="cite" href="#s27" data-f="F38">27</a> The networks that read digits in <a href="#y1989">1989</a> have their roots in it; what it lacked was a way to train all its layers from errors.<a class="cite" href="#s28" data-f="F39">28</a></p>
+            <p><strong>The Chinese room.</strong> The philosopher John Searle imagined sitting in a room and answering Chinese messages by following a program, without understanding a word.<a class="cite" href="#s29" data-f="F73">29</a> In the same way, runs the argument, a program may make a computer seem to understand language, but can never give it real understanding.<a class="cite" href="#s29" data-f="F40">29</a></p>
+            <p><strong>A price list.</strong> In August Symbolics announced a computer specialized for AI:<a class="cite" href="#s30" data-f="F42">30</a> a Lisp machine, made for programs in the language <a href="history-origins.html#y1960">Lisp</a>. The processor alone cost $79,600 and the first license of its operating system another $20,000; disk, screen and keyboard came on top.<a class="cite" href="#s31" data-f="F43 F87">31</a></p>
+        </section>
+
+        <section id="y1981">
+            <h2>1981: Japan announces a fifth generation</h2>
+            <p>A plan was enough to alarm a government. In October Japan unveiled its plan for a "fifth generation" of computers, machines that were to draw conclusions and not only calculate. The project itself began the next year, and in March 1982 Britain set up a committee to advise on a research program of its own (<a href="#y1983">1983</a>). The catalyst, says its report, "was the unveiling last October of Japan's Fifth Generation Computer Programme", together with Japan's invitation to take part.<a class="cite" href="#s32" data-f="F44 F85">32</a></p>
+        </section>
+
+        <section id="y1982">
+            <h2>1982: A ten-year plan and a network's memory</h2>
+            <p><strong>The Fifth Generation.</strong> The Japanese government gave its project ten years<a class="cite" href="#s5" data-f="F45">5</a> and a target that can be measured: 100 million to 1 billion logical inferences per second.<a class="cite" href="#s5" data-f="F47">5</a> An inference is one small conclusion: paid orders may be shipped, A-1042 is paid, so A-1042 may be shipped. The plan named uses as well: translating, giving advice, writing and checking programs. The machine was to understand speech, with a vocabulary of 50,000 words or more.<a class="cite" href="#s5" data-f="F86">5</a> What came of it: see <a href="#y1992">1992</a>.</p>
+            <p><strong>Hopfield's network.</strong> A database finds a record by its key. John Hopfield's network finds a memory by a piece of it: any part that is large enough brings back the whole.<a class="cite" href="#s33" data-f="F50">33</a> Its units are simple elements that switch each other on and off; what it remembers lies in the strengths of their connections.<a class="cite" href="#s34" data-f="F74">34</a> An example in the article has 30 units and 435 connections.<a class="cite" href="#s34" data-f="F53">34</a> The store is small: beyond about 0.15 memories per unit the errors become severe,<a class="cite" href="#s35" data-f="F51">35</a> so 30 units hold four or five. It was not the first network: the article itself compares it with the older <a href="history-origins.html#y1958">Perceptron</a>.<a class="cite" href="#s35" data-f="F52">35</a></p>
+        </section>
+
+        <section id="y1983">
+            <h2>1983: America and Britain answer Japan</h2>
+            <p>A vehicle without a driver, an assistant for a pilot, a system that helps to lead the ships around an aircraft carrier: these were the first three applications in the American plan, "Strategic Computing".<a class="cite" href="#s36" data-f="F55">36</a> DARPA, the ARPA of earlier years, estimated about $600 million for the first five years.<a class="cite" href="#s36" data-f="F54">36</a> One application was expected to need about 6,500 rules, applied 7,000 times a second, while systems of the day had 2,000 on average.<a class="cite" href="#s36" data-f="F56">36</a> The vehicle got as far as <a href="#y1987">1987</a>. Britain's answer, the Alvey research program, had £350 million at 1982 prices and ran until 1988.<a class="cite" href="#s37" data-f="F57">37</a></p>
+        </section>
+
+        <section id="y1984">
+            <h2>1984: A warning with a name: AI winter</h2>
+            <p>The alarm was raised in the middle of a boom: expert system startups sprang up, and "government money was flooding in".<a class="cite" href="#s13" data-f="F76">13</a> A panel called "The Dark Ages of AI" talked about the fear "that perhaps expectations about AI are too high, and that this will eventually result in disaster".<a class="cite" href="#s38" data-f="F58">38</a> Drew McDermott, who introduced it (not the John McDermott of R1),<a class="cite" href="#s38" data-f="F88">38</a> described the worst case: "you can't get money for anything connected with AI. Everybody hurriedly changes the names of their research projects to something else". McDermott called this unlikely; some called it the "AI Winter",<a class="cite" href="#s13" data-f="F67">13</a> after the nuclear winter that scientists of the time feared.<a class="cite" href="#s13" data-f="F75">13</a></p>
+            <p><strong>Cyc.</strong> No specialist mentions that a parcel cannot be in two places at once. Douglas Lenat and Mary Shepherd began to write down such common sense by hand, "seeing no alternative but to try".<a class="cite" href="#s39" data-f="F59">39</a> By 2023 it had taken 2,000 person-years.<a class="cite" href="#s40" data-f="F60">40</a></p>
+            <p><strong>Learning, defined.</strong> Leslie Valiant went the other way: a paper of November treated learning as gaining knowledge without explicit programming, and asked what a machine can provably learn that way with a feasible amount of computing.<a class="cite" href="#s41" data-f="F61 F80">41</a></p>
+            <p><strong>The makers of MYCIN look back.</strong> Their book gives one person the job of keeping the growing rules consistent.<a class="cite" href="#s2" data-f="F63">2</a></p>
+        </section>
+
+        <section id="y1985">
+            <h2>1985: Hidden units learn, very slowly</h2>
+            <p>Between the input and the output of a network there can be hidden units: nobody tells them what they should stand for. The Boltzmann machine by David Ackley, Geoffrey Hinton and Terrence Sejnowski trains them. It changes the strengths of its connections until the network itself produces examples like those it was shown.<a class="cite" href="#s42" data-f="F201">42</a> In one task 40 patterns had to go through only ten hidden units and come out unchanged; 98.6% of the answers were right, but the authors call the learning "very slow".<a class="cite" href="#s42" data-f="F202 F270">42</a></p>
+            <p><strong>Robot control.</strong> At MIT Rodney Brooks built it from simple behaviors, one added on top of the other. The robot itself was still a simulation.<a class="cite" href="#s43" data-f="F203">43</a></p>
+        </section>
+
+        <section id="y1986">
+            <h2>1986: Errors travel back through the layers</h2>
+            <p>Some days after an order came in, it should be both paid and shipped, or neither; one without the other means that something is wrong. A single artificial neuron, a unit that multiplies its inputs by weights (the strengths of its connections) and adds them up, cannot learn this check (<a href="history-origins.html#y1969">1969</a>); a network with hidden units in between can.<a class="cite" href="#s6" data-f="F212">6</a> But who tells a hidden unit what it did wrong?</p>
+            <p>In October David Rumelhart, Geoffrey Hinton and Ronald Williams showed in Nature that a simple procedure is enough.<a class="cite" href="#s44" data-f="F204">44</a> Compare the answer with the right one, send the error back through the layers, give each unit its share, and move each weight a little against the error. The name is backpropagation. Networks of many layers still find out this way what each weight has contributed to the error.<a class="cite" href="#s45" data-f="F266">45</a></p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 236" role="img" aria-labelledby="d2t">
+                    <title id="d2t">A network for one check. The two inputs, paid and shipped, are each connected to two hidden units, and both hidden units are connected to the answer. Two dashed lines lead from the answer back to the hidden units: each of them gets its share of the error.</title>
+                    <rect class="d-box" x="10" y="42" width="106" height="52" rx="10"/>
+                    <text class="d-text strong" x="63" y="74" text-anchor="middle">paid</text>
+                    <rect class="d-box" x="10" y="142" width="106" height="52" rx="10"/>
+                    <text class="d-text strong" x="63" y="174" text-anchor="middle">shipped</text>
+                    <rect class="d-box hot" x="176" y="42" width="106" height="52" rx="10"/>
+                    <text class="d-text strong" x="229" y="74" text-anchor="middle">hidden 1</text>
+                    <rect class="d-box hot" x="176" y="142" width="106" height="52" rx="10"/>
+                    <text class="d-text strong" x="229" y="174" text-anchor="middle">hidden 2</text>
+                    <rect class="d-box" x="344" y="92" width="106" height="52" rx="10"/>
+                    <text class="d-text strong" x="397" y="124" text-anchor="middle">answer</text>
+                    <line class="d-line" x1="118" y1="62" x2="174" y2="62" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="118" y1="76" x2="174" y2="152" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="118" y1="160" x2="174" y2="84" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="118" y1="174" x2="174" y2="174" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="284" y1="72" x2="342" y2="108" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="284" y1="164" x2="342" y2="128" marker-end="url(#arrow)"/>
+                    <path class="d-line hot dash" d="M397 90 V16 H229 V40" marker-end="url(#arrow)"/>
+                    <path class="d-line hot dash" d="M397 146 V220 H229 V196" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="318" y="38" text-anchor="middle">error</text>
+                    <text class="d-text small" x="318" y="209" text-anchor="middle">error</text>
+                </svg>
+                <figcaption>Signals go forward, the error goes back. Each hidden unit gets the share that went through its own weight.</figcaption>
+            </figure>
+
+            <figure class="code"><figcaption>backprop.php</figcaption><pre><code data-file="examples/history-winters/backprop.php">&lt;?php
+declare(strict_types=1);
+// paid, shipped, right answer: 1 = something is wrong with the order
+$orders = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+$rate = 0.5; // how far one error may move the weights
+
+// A unit: a bias, added each time, and a weight for each of its two inputs.
+$seed = (int) ($argv[1] ?? 1986); // another number, another random start
+$random = new Random\Randomizer(new Random\Engine\Mt19937($seed));
+$newUnit = fn(): array =&gt; [$random-&gt;getFloat(-1, 1),
+    $random-&gt;getFloat(-1, 1), $random-&gt;getFloat(-1, 1)];
+[$hidden1, $hidden2, $output] = [$newUnit(), $newUnit(), $newUnit()];
+// What a unit sends on: the weighted sum, squeezed between 0 and 1.
+$signal = fn(array $unit, float $a, float $b): float =&gt;
+    1 / (1 + exp(-($unit[0] + $unit[1] * $a + $unit[2] * $b)));
+// The unit after an error: the stronger an input, the more its weight moves.
+$corrected = fn(array $unit, float $error, float $a, float $b): array =&gt;
+    [$unit[0] + $error, $unit[1] + $error * $a, $unit[2] + $error * $b];
+
+for ($pass = 1; $pass &lt;= 5000; $pass++) {
+    $sum = 0.0;
+    foreach ($orders as [$paid, $shipped, $right]) {
+        // 1. Forward: through the hidden units to the answer.
+        $h1 = $signal($hidden1, $paid, $shipped);
+        $h2 = $signal($hidden2, $paid, $shipped);
+        $answer = $signal($output, $h1, $h2);
+        // 2. Error back: each hidden unit gets its share through its weight.
+        $error = $rate * ($right - $answer) * $answer * (1 - $answer);
+        $error1 = $error * $output[1] * $h1 * (1 - $h1);
+        $error2 = $error * $output[2] * $h2 * (1 - $h2);
+        // 3. Change the weights, each a little against the error.
+        $output = $corrected($output, $error, $h1, $h2);
+        $hidden1 = $corrected($hidden1, $error1, $paid, $shipped);
+        $hidden2 = $corrected($hidden2, $error2, $paid, $shipped);
+        $sum += ($right - $answer) ** 2;
+    }
+    if (in_array($pass, [1, 1000, 1500, 5000], true)) {
+        printf("pass %4d: error %.4f\n", $pass, $sum);
+    }
+}
+echo "\npaid  shipped  answer  hidden 1  hidden 2\n";
+foreach ($orders as [$a, $b]) {
+    $h = [$signal($hidden1, $a, $b), $signal($hidden2, $a, $b)];
+    printf("%4d%9d%8.2f%10.2f%10.2f\n", $a, $b, $signal($output, ...$h), ...$h);
+}</code></pre></figure>
+            <figure class="code"><figcaption>Output</figcaption><pre><code data-run="examples/history-winters/out.txt">pass    1: error 1.0832
+pass 1000: error 0.9151
+pass 1500: error 0.0459
+pass 5000: error 0.0030
+
+paid  shipped  answer  hidden 1  hidden 2
+   0        0    0.03      0.04      0.04
+   0        1    0.97      0.92      0.00
+   1        0    0.97      0.00      0.92
+   1        1    0.03      0.04      0.03</code></pre></figure>
+
+            <p>The factor <code>$answer * (1 - $answer)</code> is the slope of the curve that squeezes the sum: how much the signal moves when the sum changes a little. It is largest in the middle, 0.25, and almost zero near 0 and 1.</p>
+            <p>For 1,000 passes through the four orders the error hardly moves, then it falls. In the end hidden unit 1 answers only to "shipped, not paid" and hidden unit 2 only to "paid, not shipped". Nobody gave them these jobs. A network in the article was trained on 100 of 104 family relations and then got the four right that it had never seen.<a class="cite" href="#s44" data-f="F205">44</a></p>
+            <p>The program can also get stuck. From 83 of 100 random starts it ends with four right answers; from the other 17 it stays near 0.5 for two of the orders (try <code>php backprop.php 8</code>). In hundreds of runs with this check the three authors got stuck twice, both times with two hidden units.<a class="cite" href="#s46" data-f="F208">46</a> The method may stop at a low point that is not the lowest, says the article, but that happened only in networks with just enough connections for the task, like this one; a few extra connections open a way around it.<a class="cite" href="#s44" data-f="F206 F274">44</a></p>
+            <p>The calculation was not new. Several people had proposed it since the late 1960s;<a class="cite" href="#s47" data-f="F72">47</a> the three "reinvented a scheme", writes the Nobel committee, and trained hidden layers with it.<a class="cite" href="#s6" data-f="F212">6</a></p>
+            <p><strong>Rules from examples.</strong> Interviews with specialists yield "a few rules per man day", wrote J. R. Quinlan, whose program ID3 of 1979 made its own: from a fifth of 715 chess cases it built a decision tree, a chain of questions that classified over 84% of the others correctly. Always giving the more frequent of the two answers would have made 65%.<a class="cite" href="#s48" data-f="F213 F273">48</a></p>
+        </section>
+
+        <section id="y1987">
+            <h2>1987: The bill for the expert systems</h2>
+            <p><strong>The rules.</strong> XCON had started as R1 with 772 rules. Now it had 6,200; about half of them changed every year.<a class="cite" href="#s4" data-f="F214">4</a> By Digital's own estimate of the mid-1980s it saved $40 million a year.<a class="cite" href="#s3" data-f="F216">3</a> But its developers, often unsure what a rule was for, were "afraid to modify" it and had to understand a major part of the rules before changing one.<a class="cite" href="#s49" data-f="F215">49</a> So Digital was already writing its successor,<a class="cite" href="#s4" data-f="F275">4</a> in a language that divides the rules by task and gives a template for each kind of rule.<a class="cite" href="#s49" data-f="F276">49</a></p>
+
+            <aside class="key-idea">
+                <p class="label">Key idea</p>
+                <p>XCON's rules were never finished: about half of them changed every year. Ask of a long prompt, too, who keeps it current.</p>
+            </aside>
+
+            <p><strong>The machines.</strong> By early 1986 researchers paid by DARPA chose ordinary workstations over Lisp machines, which even at a discount cost three to four times as much.<a class="cite" href="#s3" data-f="F217">3</a> Lisp ran there "not quite as good as ours, but good enough for most purposes", recalled Dan Weinreb, a founder of Symbolics.<a class="cite" href="#s50" data-f="F219">50</a></p>
+            <p><strong>The money.</strong> In the autumn Jack Schwartz took over DARPA's computing office. The sum planned for AI and robotics went from $47 million for 1987 to less than $31 million for 1989.<a class="cite" href="#s3" data-f="F220">3</a> "If you don't have the idea," said Schwartz, "you can't create it by a crash program."<a class="cite" href="#s3" data-f="F221">3</a> DARPA also gave up its driverless vehicle.<a class="cite" href="#s13" data-f="F71">13</a> About this winter there is no dispute, writes the historian Thomas Haigh: it began in the late 1980s<a class="cite" href="#s7" data-f="F70">7</a> and lasted about two decades.<a class="cite" href="#s13" data-f="F271">13</a></p>
+            <p><strong>Meanwhile in Denver.</strong> About 600 scientists came in November to the first NIPS, a conference on neural networks, now NeurIPS.<a class="cite" href="#s51" data-f="F222">51</a></p>
+            <p><strong>A network that reads aloud.</strong> NETtalk learned to pronounce English. After training on 1,024 words of a child's speech it got 78% of the sounds right in the next 439.<a class="cite" href="#s52" data-f="F223">52</a></p>
+        </section>
+
+        <section id="y1988">
+            <h2>1988: Counting words instead of grammar</h2>
+            <p>"The crude force of computers is not science", a reviewer wrote about a paper from IBM.<a class="cite" href="#s53" data-f="F225">53</a> Its authors wanted to learn translation by statistics from the debates of the Canadian parliament, 30 million words in English and French, with very little grammar.<a class="cite" href="#s54" data-f="F224">54</a> Translation by rules had lost its money in <a href="history-origins.html#y1966">1966</a>.</p>
+            <p><strong>ALVINN.</strong> Once people had built a generator of artificial road pictures, half an hour of training was enough for Dean Pomerleau's network: it steered a van along 400 meters of sunny path at half a meter per second. A program written by hand had taken many months; it was as accurate there and, on a faster computer, twice as fast.<a class="cite" href="#s55" data-f="F226 F272">55</a></p>
+            <p><strong>Bayesian networks.</strong> Judea Pearl's book about them came out. They are graphs of causes and effects, with probabilities that say how strong each influence is, and they filled a gap in the expert systems, as Pearl wrote later: reasoning from cause to effect and back.<a class="cite" href="#s56" data-f="F227 F268">56</a></p>
+        </section>
+
+        <section id="y1989">
+            <h2>1989: A network reads handwritten digits</h2>
+            <p><strong>Digits.</strong> Three days on a workstation,<a class="cite" href="#s57" data-f="F229">57</a> 7,291 handwritten digits and 2,549 printed ones: that was the training. Then the network of Yann LeCun and six colleagues at Bell Labs misread 3.4% of 2,707 others, and all the errors were on handwritten ones, not on the 700 printed.<a class="cite" href="#s57" data-f="F228 F277">57</a> What makes a 7 a 7 it had to find out by itself, but people had built its structure for this task. It is a convolutional network: the same few weights look at every part of the picture, so that 98,442 connections share 2,578 adjustable values.<a class="cite" href="#s57" data-f="F230">57</a> Its layers go back to <a href="#y1980">1980</a>, its training to <a href="#y1986">1986</a>.</p>
+            <p><strong>What one hidden layer can do.</strong> In principle, nearly everything: Kurt Hornik, Maxwell Stinchcombe and Halbert White proved that with enough units it comes as close as you like to virtually any function. How many units are enough, they left open.<a class="cite" href="#s58" data-f="F232">58</a></p>
+            <p><strong>Rewards that come late.</strong> Which move won the game, the last one or the tenth? Chris Watkins's thesis at Cambridge describes Q-learning, a method that learns which action pays off later.<a class="cite" href="#s59" data-f="F231">59</a> It returns with the video games of <a href="history-learning.html#y2013">2013</a>.</p>
+            <p>In November Barry Boehm took over DARPA's computing office and restored the money that Schwartz had cut from AI.<a class="cite" href="#s3" data-f="F233">3</a></p>
+        </section>
+
+        <section id="y1990">
+            <h2>1990: A network guesses the next word</h2>
+            <p><strong>Kinds of words.</strong> Jeffrey Elman's network had one job: read short artificial sentences and predict the next word. It is a recurrent network, one that reads word after word and carries its own last state along. It could not name the exact next word. But inside, the 29 words had sorted themselves into nouns and verbs, which was never part of the job.<a class="cite" href="#s60" data-f="F234">60</a> Predicting the next piece of text is also how the training of a <a href="how-llms-work.html#weights">language model</a> begins today.</p>
+            <p><strong>Look instead of remembering.</strong> In "Elephants Don't Play Chess" Rodney Brooks argued that a robot can do without an inner model of its surroundings: "the world is its own best model", because it is "always exactly up to date".<a class="cite" href="#s61" data-f="F235">61</a> An agent that asks the order service for the status again, instead of trusting a line from ten messages ago, follows the same advice.</p>
+            <p><strong>Half of the sentences.</strong> IBM's translator of <a href="#y1988">1988</a> rendered 48% of 73 new French sentences reasonably, but only 5% exactly, with a vocabulary of the 1,000 most frequent English words.<a class="cite" href="#s8" data-f="F236">8</a> Translation by statistics was an idea of <a href="history-origins.html#y1949">1949</a>. It had been given up with objections from theory; the true obstacles, the group believed, had been weak computers and too little text that machines could read.<a class="cite" href="#s8" data-f="F237">8</a></p>
+        </section>
+
+        <section id="y1991">
+            <h2>1991: The error fades on its way back</h2>
+            <p><strong>Why deep networks learned badly.</strong> Sepp Hochreiter's diploma thesis found the reason: on its way back through the layers the error shrinks or grows exponentially.<a class="cite" href="#s62" data-f="F238">62</a> The program of <a href="#y1986">1986</a> shows how. The share of a hidden unit is the error times a weight times the slope <code>$h1 * (1 - $h1)</code>, which is never more than 0.25. With weights of 1, ten such layers leave less than a millionth of the error, and the first layers learn next to nothing. In a recurrent network every word further back counts as one more layer. One way out followed in <a href="history-learning.html#y1997">1997</a>.</p>
+            <p><strong>An expert system in a war.</strong> The winter had not ended the expert systems. DART, a planning program that used them, cut the planning of military transports from days or weeks to hours, and in 1990 it helped to move an army corps from Europe to the Persian Gulf, for the war of 1991. Two historians of the plan of <a href="#y1983">1983</a> repeat the claim that this justified all its spending on AI.<a class="cite" href="#s3" data-f="F239">3</a></p>
+            <p><strong>Judges at a keyboard.</strong> The first Loebner contest, in Boston on November 8, put the test of <a href="history-origins.html#y1950">1950</a> on a stage, with strictly limited topics. Ten judges talked for about seven minutes with each of six programs and two people. Of their 60 verdicts on programs, eight took one for a human, five of them the winner. Stuart Shieber, a referee there, concluded that the contest "has no clear purpose".<a class="cite" href="#s63" data-f="F241">63</a></p>
+        </section>
+
+        <section id="y1992">
+            <h2>1992: A program teaches itself backgammon</h2>
+            <p><strong>TD-Gammon.</strong> The teacher was the program itself. Gerald Tesauro's network played both sides, at first at random, and learned from the results: reinforcement learning. A version with 40 hidden units and no expert knowledge reached a strong intermediate level after 200,000 games.<a class="cite" href="#s9" data-f="F242">9</a> With features designed by people added, the program went to the World Cup of Backgammon and lost only 7 points net in 38 games against top players.<a class="cite" href="#s9" data-f="F243">9</a> Then people learned from it: an opening move that experts had preferred for 30 years came out worse in its analysis, and by 1995 it had almost disappeared from tournaments.<a class="cite" href="#s9" data-f="F244">9</a> For games without dice Tesauro expected more trouble, because chance, which made the program try new moves, would have to be added.<a class="cite" href="#s9" data-f="F245">9</a> Go followed in <a href="history-learning.html#y2016">2016</a>.</p>
+            <p><strong>The end of the Fifth Generation.</strong> After 11 years and about ¥54 billion Japan closed the project of <a href="#y1982">1982</a>.<a class="cite" href="#s64" data-f="F246">64</a> It had reached the lower end of the planned speed, 150 million inferences a second, but its applications were only demonstrations.<a class="cite" href="#s5" data-f="F48 F49">5</a> A panel from the United States credited it with a new generation of trained specialists;<a class="cite" href="#s65" data-f="F248">65</a> Prolog, a language for logic, and expensive machines had cut it off from industry.<a class="cite" href="#s65" data-f="F247">65</a></p>
+            <p>Boser, Guyon and Vapnik found a way to draw very complex boundaries between two groups of examples without the huge calculation behind them,<a class="cite" href="#s66" data-f="F250">66</a> the core of the support vector machine of <a href="#y1995">1995</a>.</p>
+        </section>
+
+        <section id="y1993">
+            <h2>1993: Text becomes the raw material</h2>
+            <p>1,778,620 pairs of sentences went into IBM's five models of translation, and of language their program knew only how to split a text into sentences and words.<a class="cite" href="#s67" data-f="F251">67</a> For the Penn Treebank people checked and corrected the part of speech of each word in more than 4.5 million words of American English.<a class="cite" href="#s68" data-f="F252">68</a></p>
+            <p>Symbolics, the maker of the Lisp machine of <a href="#y1980">1980</a>, filed for bankruptcy.<a class="cite" href="#s3" data-f="F253">3</a> The expert systems worked on: the American panel that judged the Fifth Generation wrote of thousands in routine use worldwide, while investment in the United States was falling.<a class="cite" href="#s65" data-f="F249">65</a></p>
+        </section>
+
+        <section id="y1994">
+            <h2>1994: A title without a won game</h2>
+            <p><strong>Checkers.</strong> Six games, six draws; then the champion Marion Tinsley resigned for health reasons, and the man-machine title went to the program Chinook. Two years earlier Tinsley had beaten it by four wins to two.<a class="cite" href="#s69" data-f="F254">69</a></p>
+            <p><strong>Cars in traffic.</strong> On highways near Paris two cars of Ernst Dickmanns's project drove themselves in normal traffic at up to 130 km/h (81 mph), more than 1,000 km in all by Dickmanns's account.<a class="cite" href="#s70" data-f="F256">70</a></p>
+            <p><strong>Long memory.</strong> Yoshua Bengio, Patrice Simard and Paolo Frasconi showed that the method of <a href="#y1986">1986</a> works worse the longer a network has to remember something:<a class="cite" href="#s71" data-f="F255">71</a> the trouble of <a href="#y1991">1991</a>, with time in the place of layers.</p>
+        </section>
+
+        <section id="y1995">
+            <h2>1995: Across America, feet on the pedals</h2>
+            <p><strong>The van.</strong> In July Dean Pomerleau, the author of ALVINN (<a href="#y1988">1988</a>), and Todd Jochem of Carnegie Mellon University let their program RALPH<a class="cite" href="#s72" data-f="F278">72</a> steer a van from Pittsburgh to San Diego.<a class="cite" href="#s73" data-f="F269">73</a> With a drive to Washington counted in,<a class="cite" href="#s74" data-f="F279">74</a> it steered 2,797 of 2,849 miles; throttle and brake stayed with the two researchers.<a class="cite" href="#s72" data-f="F257">72</a> On its weakest leg, from Denver into the mountains and toward the setting sun, it steered 95%.<a class="cite" href="#s74" data-f="F279">74</a></p>
+            <p><strong>The agent.</strong> The textbook of Stuart Russell and Peter Norvig put the agent, a program that perceives its surroundings and acts, in the center of the field;<a class="cite" href="#s75" data-f="F259">75</a> <a href="what-is-an-agent.html#words">today</a> the word is used in several ways.</p>
+            <p><strong>Digits.</strong> A support vector machine misread 1.1% of 10,000 handwritten digits, with nothing about images built in.<a class="cite" href="#s66" data-f="F260">66</a> From the middle of the decade several American banks read checks with networks like that of <a href="#y1989">1989</a>.<a class="cite" href="#s6" data-f="F261">6</a></p>
+        </section>
+
+        <section id="y1996">
+            <h2>1996: Deep Blue wins a game, not the match</h2>
+            <p>In February in Philadelphia Garry Kasparov lost the first of six games of chess to IBM's Deep Blue. By IBM's account no computer had beaten a reigning world chess champion under regular time controls before. Kasparov won the match 4 to 2.<a class="cite" href="#s10" data-f="F262">10</a> Unlike TD-Gammon (<a href="#y1992">1992</a>) the machine had not taught itself the game: people had programmed it, and IBM speaks of "brute force computing power",<a class="cite" href="#s10" data-f="F280">10</a> about 100 million positions a second.<a class="cite" href="#s76" data-f="F263">76</a> Kasparov changed strategy in the middle of a game, and that defeated it, IBM wrote.<a class="cite" href="#s76" data-f="F264">76</a> For the rematch, and for what people had built in by hand, see <a href="history-learning.html#y1997">1997</a>.</p>
+            <p><strong>What was left.</strong> As a field AI was in another winter; as a part of other things it was at work in cars, consumer electronics and medical devices, two historians of <a href="#y1983">Strategic Computing</a> wrote in 2002.<a class="cite" href="#s3" data-f="F265">3</a> Even the name "artificial intelligence" became far rarer in print during the 1990s,<a class="cite" href="#s13" data-f="F69">13</a> much as the worst case of <a href="#y1984">1984</a> had foretold. The field came back in the 2010s with networks of many layers.<a class="cite" href="#s13" data-f="F267">13</a></p>
+            <p>By 1996 the ideas were on the shelf: errors sent back through the layers, convolution, translation by counting, learning by playing, the prediction of the next word. Translation by counting had waited some forty years for stronger computers and machine-readable text, IBM's group believed.<a class="cite" href="#s8" data-f="F237">8</a> What all of them became with far more of both: see <a href="history-learning.html">1997 to 2016</a>.</p>
+        </section>
+
+        <section id="questions">
+            <h2>Four questions for a system of today</h2>
+            <p>Ask them about a set of rules, a prompt or an agent, also when somebody wants to sell you one.</p>
+            <ol>
+                <li><strong>Who keeps the rules current, and how many change in a year?</strong> At XCON it was half of them (<a href="#y1987">1987</a>),<a class="cite" href="#s4" data-f="F214">4</a> and people were afraid to touch them.<a class="cite" href="#s49" data-f="F215">49</a> A bad answer today is a system prompt to which everybody adds and from which nobody dares to delete. Ask for the owner, and for the test that runs after each change.</li>
+                <li><strong>What does it do in a case that nobody foresaw?</strong> The Cart saw every chair and missed half of the cardboard trees (<a href="#y1979">1979</a>).<a class="cite" href="#s23" data-f="F33">23</a> "That does not happen" is a bad answer. A good one names the point at which the system stops and a person takes over.</li>
+                <li><strong>Does it need a machine, a language or a supplier that exists only for this?</strong> Lisp machines lost to computers that were good enough (<a href="#y1987">1987</a>),<a class="cite" href="#s50" data-f="F219">50</a> and Prolog helped to cut a whole project off from industry (<a href="#y1992">1992</a>).<a class="cite" href="#s65" data-f="F247">65</a> It is a warning sign when nobody can say what a move to another model or supplier would take.</li>
+                <li><strong>Against whom was it measured, on how many cases, and who judged?</strong> MYCIN met specialists, and its judges did not know which advice came from the program, but there were only ten patients (<a href="#y1979">1979</a>).<a class="cite" href="#s1" data-f="F25">1</a> A demonstration with cases chosen by the seller answers nothing, and neither does a percentage without the number behind it.</li>
+            </ol>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="history-origins.html">Origins to 1973: the first thinking machines</a>: the programs and promises before, up to the report that cost British AI its trust</li>
+                <li><a href="history-learning.html">1997 to 2016: machines learn from data</a>: what happened when computers and data had grown enough</li>
+                <li><a href="how-llms-work.html">How an LLM produces text</a>: guessing the next word, on the scale of today</li>
+                <li><a href="what-is-an-agent.html">What is an AI agent</a>: what the word means in a product today, and four questions before you build one</li>
+                <li><span data-wiki="ai-people.html">People who shaped AI</span>: what the people named here made before and after</li>
+                <li><span data-wiki="ai-history.html">History of AI, year by year</span>: the whole road on one page</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S34"><a href="https://www.shortliffe.net/Buchanan-Shortliffe-1984/Chapter-31.pdf" target="_blank" rel="noopener">An Evaluation of MYCIN's Advice</a>, chapter 31 of Rule-Based Expert Systems, edited by Bruce G. Buchanan and Edward H. Shortliffe, 1984. Victor L. Yu and others, first printed in 1979. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S36"><a href="https://www.shortliffe.net/Buchanan-Shortliffe-1984/Chapter-36.pdf" target="_blank" rel="noopener">Major Lessons from This Work</a>, chapter 36 of Rule-Based Expert Systems. Bruce G. Buchanan and Edward H. Shortliffe, 1984. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S148"><a href="https://archive.org/details/strategiccomputi0000rola" target="_blank" rel="noopener">Strategic Computing: DARPA and the Quest for Machine Intelligence, 1983-1993</a>. Alex Roland with Philip Shiman, MIT Press, 2002, a book in the library of the Internet Archive. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S130"><a href="https://aaai.org/?p=41885" target="_blank" rel="noopener">Assessing the Maintainability of XCON-in-RIME: Coping with the Problems of a VERY Large Rule-Base</a>, abstract. Elliot Soloway, Judy Bachant and Keith Jensen, AAAI-87, 1987. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S68"><a href="https://stacks.stanford.edu/file/druid:kv359wz9060/kv359wz9060.pdf" target="_blank" rel="noopener">The Japanese National Fifth Generation Project: Introduction, survey, and evaluation</a>. Edward Feigenbaum and Howard Shrobe, Future Generation Computer Systems 9, 1993, copy at Stanford. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S169"><a href="https://www.nobelprize.org/uploads/2024/11/advanced-physicsprize2024-3.pdf" target="_blank" rel="noopener">Scientific Background to the Nobel Prize in Physics 2024</a>. Nobel Committee for Physics, 2024. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S25"><a href="https://zoo.cs.yale.edu/classes/cs200/lectures/AIACMDec2023.pdf" target="_blank" rel="noopener">There Was No 'First AI Winter'</a>. Thomas Haigh, Communications of the ACM, December 2023, copy at Yale. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S118"><a href="https://aclanthology.org/J90-2002/" target="_blank" rel="noopener">A Statistical Approach to Machine Translation</a>. Peter F. Brown and others, IBM, Computational Linguistics 16(2), June 1990. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S113"><a href="https://bkgm.com/articles/tesauro/tdl.html" target="_blank" rel="noopener">Temporal Difference Learning and TD-Gammon</a>. Gerald Tesauro, Communications of the ACM 38(3), March 1995, copy at bkgm.com. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S121"><a href="https://www.ibm.com/history/deep-blue" target="_blank" rel="noopener">Deep Blue</a>. IBM. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S45"><a href="http://www.chilton-computing.org.uk/inf/literature/reports/lighthill_report/overview.htm" target="_blank" rel="noopener">Lighthill Report, overview</a>. Chilton Computing. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S50"><a href="https://www.mit.edu/~dxh/marvin/web.media.mit.edu/~minsky/papers/Frames/frames.html" target="_blank" rel="noopener">A Framework for Representing Knowledge</a>. Marvin Minsky, MIT AI Laboratory Memo 306, June 1974, copy at MIT. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S37"><a href="https://zoo.cs.yale.edu/classes/cs200/lectures/AIACMFeb2024.pdf" target="_blank" rel="noopener">How the AI Boom Went Bust</a>. Thomas Haigh, Communications of the ACM, February 2024, copy at Yale. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S2"><a href="https://gwern.net/doc/ai/nn/1974-werbos.pdf" target="_blank" rel="noopener">Beyond Regression: New Tools for Prediction and Analysis in the Behavioral Sciences</a>. Paul J. Werbos, thesis, Harvard University, August 1974, copy at gwern.net. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S3"><a href="https://people.idsia.ch/~juergen/who-invented-backpropagation.html" target="_blank" rel="noopener">Who Invented Backpropagation?</a>. Jürgen Schmidhuber, IDSIA. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S38"><a href="https://home.csulb.edu/~cwallis/382/readings/482/Newell&amp;Simonpssh.1976.html" target="_blank" rel="noopener">1975 ACM Turing Award Lecture</a>. Allen Newell and Herbert A. Simon, Communications of the ACM, March 1976, copy at CSU Long Beach. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S51"><a href="https://www.shortliffe.net/Buchanan-Shortliffe-1984/Chapter-18.pdf" target="_blank" rel="noopener">Methods for Generating Explanations</a>, chapter 18 of Rule-Based Expert Systems. A. Carlisle Scott, William J. Clancey, Randall Davis and Edward H. Shortliffe, 1984. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S31"><a href="https://www.shortliffe.net/Buchanan-Shortliffe-1984/Chapter-05.pdf" target="_blank" rel="noopener">Details of the Consultation System</a>, chapter 5 of Rule-Based Expert Systems. Edward H. Shortliffe, 1984. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S5"><a href="https://www.ijcai.org/Proceedings/77-2/Papers/092.pdf" target="_blank" rel="noopener">The Art of Artificial Intelligence: Themes and Case Studies of Knowledge Engineering</a>. Edward A. Feigenbaum, IJCAI, 1977. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S27"><a href="https://ntrs.nasa.gov/api/citations/19930075166/downloads/19930075166.pdf" target="_blank" rel="noopener">Multi-System Approach to Speech Understanding</a>. Raj Reddy, Carnegie Mellon University, copy at NASA. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S6"><a href="https://bkgm.com/articles/Berliner/BackgammonProgramBeatsWorldChamp/" target="_blank" rel="noopener">Backgammon Computer Program Beats World Champion</a>. Hans J. Berliner, Artificial Intelligence 14, 1980, copy at bkgm.com. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S171"><a href="https://www.computerhistory.org/timeline/ai-robotics/" target="_blank" rel="noopener">Timeline of Computer History: AI &amp; Robotics</a>. Computer History Museum. Read Dec 29, 2026.</li>
+                <li id="s23" data-s="S7"><a href="https://frc.ri.cmu.edu/~hpm/project.archive/robot.papers/1983/ieee83.mss" target="_blank" rel="noopener">The Stanford Cart and the CMU Rover</a>. Hans P. Moravec, February 1983, Carnegie Mellon University. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S8"><a href="https://cdn.aaai.org/AAAI/1980/AAAI80-076.pdf" target="_blank" rel="noopener">R1: an Expert in the Computer Systems Domain</a>. John McDermott, AAAI-80, 1980. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S58"><a href="https://aaai.org/conference/aaai/aaai80/" target="_blank" rel="noopener">AAAI-80</a>, page of the conference. AAAI. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S65"><a href="https://aitopics.org/doc/journals:53DCE62D" target="_blank" rel="noopener">R1 Revisited: Four Years in the Trenches</a>, abstract. Judith Bachant and John McDermott, AI Magazine, September 1984, at AITopics. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S10"><a href="https://www.cs.princeton.edu/courses/archive/spr08/cos598B/Readings/Fukushima1980.pdf" target="_blank" rel="noopener">Neocognitron: A Self-organizing Neural Network Model for a Mechanism of Pattern Recognition Unaffected by Shift in Position</a>. Kunihiko Fukushima, Biological Cybernetics 36, 1980, copy at Princeton. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S63"><a href="https://www.cs.toronto.edu/~hinton/absps/NatureDeepReview.pdf" target="_blank" rel="noopener">Deep learning</a>. Yann LeCun, Yoshua Bengio and Geoffrey Hinton, Nature, 2015, copy at Toronto. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S12"><a href="https://plato.stanford.edu/entries/chinese-room/" target="_blank" rel="noopener">The Chinese Room Argument</a>. Stanford Encyclopedia of Philosophy. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S60"><a href="https://bitsavers.org/pdf/symbolics/LM-2/LM-2_Product_Annoucement.pdf" target="_blank" rel="noopener">LM-2 product announcement</a>. Symbolics, August 11, 1980, copy at bitsavers.org. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S59"><a href="https://bitsavers.org/pdf/symbolics/LM-2/LM-2_Price_List_Oct1980.pdf" target="_blank" rel="noopener">LM-2 Price List</a>. Symbolics, October 1980, copy at bitsavers.org. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S22"><a href="http://www.chilton-computing.org.uk/inf/literature/reports/alvey_report/p001.htm" target="_blank" rel="noopener">Alvey Report</a>. 1982, copy at Chilton Computing. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S17"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC346238/" target="_blank" rel="noopener">Neural networks and physical systems with emergent collective computational abilities</a>, abstract. J. J. Hopfield, PNAS 79, April 1982. Read Dec 28, 2026.</li>
+                <li id="s34" data-s="S19"><a href="https://www.nobelprize.org/prizes/physics/2024/popular-information/" target="_blank" rel="noopener">The Nobel Prize in Physics 2024, popular science background</a>. Nobel Prize. Read Dec 28, 2026.</li>
+                <li id="s35" data-s="S55"><a href="https://hasler.ece.gatech.edu/Courses/ECE6435/Unit5/hopfield-1982-neural-networks-and-physical-systems-with-emergent-collective-computational-abilities.pdf" target="_blank" rel="noopener">The same article by Hopfield</a>, full text. PNAS 79, April 1982, copy at Georgia Tech. Read Dec 28, 2026.</li>
+                <li id="s36" data-s="S28"><a href="https://archive.org/details/DTIC_ADA141982" target="_blank" rel="noopener">Strategic Computing</a>, the plan. DARPA, October 28, 1983, at the Internet Archive. Read Dec 28, 2026.</li>
+                <li id="s37" data-s="S21"><a href="http://www.chilton-computing.org.uk/inf/alvey/overview.htm" target="_blank" rel="noopener">The Alvey Programme, overview</a>. Chilton Computing. Read Dec 28, 2026.</li>
+                <li id="s38" data-s="S26"><a href="https://aitopics.org/doc/journals:BFEADCD1" target="_blank" rel="noopener">The Dark Ages of AI: A Panel Discussion at AAAI-84</a>, abstract. AI Magazine, September 1985, at AITopics. Read Dec 28, 2026.</li>
+                <li id="s39" data-s="S48"><a href="https://papers.baulab.info/papers/knowledge/Lenat-1995.pdf" target="_blank" rel="noopener">CYC: A Large-Scale Investment in Knowledge Infrastructure</a>. Douglas B. Lenat, Communications of the ACM 38(11), November 1995, copy at baulab.info. Read Dec 28, 2026.</li>
+                <li id="s40" data-s="S40"><a href="https://arxiv.org/abs/2308.04445" target="_blank" rel="noopener">Getting from Generative AI to Trustworthy AI: What LLMs might learn from Cyc</a>. Doug Lenat and Gary Marcus, arXiv, 2023. Read Dec 28, 2026.</li>
+                <li id="s41" data-s="S24"><a href="https://web.mit.edu/6.435/www/Valiant84.pdf" target="_blank" rel="noopener">A Theory of the Learnable</a>. L. G. Valiant, Communications of the ACM, November 1984, copy at MIT. Read Dec 28, 2026.</li>
+                <li id="s42" data-s="S101"><a href="https://www.cs.toronto.edu/~hinton/absps/cogscibm.pdf" target="_blank" rel="noopener">A Learning Algorithm for Boltzmann Machines</a>. David H. Ackley, Geoffrey E. Hinton and Terrence J. Sejnowski, Cognitive Science 9, 1985, copy at Toronto. Read Dec 28, 2026.</li>
+                <li id="s43" data-s="S116"><a href="https://dspace.mit.edu/handle/1721.1/6432" target="_blank" rel="noopener">A Robust Layered Control System for a Mobile Robot</a>, abstract. Rodney A. Brooks, MIT AI Memo 864, September 1985. Read Dec 28, 2026.</li>
+                <li id="s44" data-s="S160"><a href="https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf" target="_blank" rel="noopener">Learning representations by back-propagating errors</a>. David E. Rumelhart, Geoffrey E. Hinton and Ronald J. Williams, Nature 323, October 1986, copy at Toronto. Read Dec 28, 2026.</li>
+                <li id="s45" data-s="S173"><a href="https://web.stanford.edu/~jurafsky/slp3/6.pdf" target="_blank" rel="noopener">Neural Networks</a>, chapter 6 of Speech and Language Processing. Daniel Jurafsky and James H. Martin, draft of August 19, 2026. Read Dec 29, 2026.</li>
+                <li id="s46" data-s="S104"><a href="https://web.stanford.edu/class/psych209a/ReadingsByDate/02_06/PDPVolIChapter8.pdf" target="_blank" rel="noopener">Learning Internal Representations by Error Propagation</a>, chapter 8 of Parallel Distributed Processing, volume 1. D. E. Rumelhart, G. E. Hinton and R. J. Williams, 1986, copy at Stanford. Read Dec 28, 2026.</li>
+                <li id="s47" data-s="S106"><a href="https://ftp.gwdg.de/pub/misc/EMIS/journals/DMJDMV/vol-ismp/52_griewank-andreas-b.pdf" target="_blank" rel="noopener">Who Invented the Reverse Mode of Differentiation?</a>. Andreas Griewank, Documenta Mathematica, 2012, copy at GWDG. Read Dec 28, 2026.</li>
+                <li id="s48" data-s="S126"><a href="https://hunch.net/~coms-4771/quinlan.pdf" target="_blank" rel="noopener">Induction of Decision Trees</a>. J. R. Quinlan, Machine Learning 1, 1986, copy at hunch.net. Read Dec 28, 2026.</li>
+                <li id="s49" data-s="S143"><a href="https://cdn.aaai.org/AAAI/1987/AAAI87-148.pdf" target="_blank" rel="noopener">Assessing the Maintainability of XCON-in-RIME: Coping with the Problems of a VERY Large Rule-Base</a>, full text. Elliot Soloway, Judy Bachant and Keith Jensen, AAAI-87, 1987. Read Dec 28, 2026.</li>
+                <li id="s50" data-s="S14"><a href="https://danluu.com/symbolics-lisp-machines/" target="_blank" rel="noopener">History of Symbolics lisp machines</a>. Comments by Dan Weinreb, kept at danluu.com. Read Dec 28, 2026.</li>
+                <li id="s51" data-s="S153"><a href="https://magazine.caltech.edu/post/how-caltech-launched-a-leading-ai-conference" target="_blank" rel="noopener">How Caltech Launched a Leading AI Conference</a>. Caltech Magazine, 2025. Read Dec 28, 2026.</li>
+                <li id="s52" data-s="S102"><a href="https://content.wolfram.com/sites/13/2018/02/01-1-10.pdf" target="_blank" rel="noopener">Parallel Networks that Learn to Pronounce English Text</a>. Terrence J. Sejnowski and Charles R. Rosenberg, Complex Systems 1, 1987. Read Dec 28, 2026.</li>
+                <li id="s53" data-s="S133"><a href="https://aclanthology.org/J09-4004/" target="_blank" rel="noopener">The Dawn of Statistical ASR and MT</a>. Frederick Jelinek, Computational Linguistics 35(4), 2009. Read Dec 28, 2026.</li>
+                <li id="s54" data-s="S140"><a href="https://aclanthology.org/C88-1016/" target="_blank" rel="noopener">A Statistical Approach to Language Translation</a>. P. Brown and others, IBM, COLING, 1988. Read Dec 28, 2026.</li>
+                <li id="s55" data-s="S141"><a href="https://proceedings.neurips.cc/paper/1988/file/812b4ba287f5ee0bc9d43bbf5bbe87fb-Paper.pdf" target="_blank" rel="noopener">ALVINN: An Autonomous Land Vehicle in a Neural Network</a>. Dean A. Pomerleau, NIPS, 1988. Read Dec 28, 2026.</li>
+                <li id="s56" data-s="S170"><a href="https://ftp.cs.ucla.edu/pub/stat_ser/r236-3ed.pdf" target="_blank" rel="noopener">Graphical Models for Probabilistic and Causal Reasoning</a>. Judea Pearl, UCLA, 2014. Read Dec 28, 2026.</li>
+                <li id="s57" data-s="S142"><a href="https://proceedings.neurips.cc/paper/1989/file/53c3bce66e43be4f209556518c2fcb54-Paper.pdf" target="_blank" rel="noopener">Handwritten Digit Recognition with a Back-Propagation Network</a>. Y. Le Cun and others, NIPS, 1989. Read Dec 28, 2026.</li>
+                <li id="s58" data-s="S119"><a href="https://cognitivemedium.com/magic_paper/assets/Hornik.pdf" target="_blank" rel="noopener">Multilayer Feedforward Networks are Universal Approximators</a>. Kurt Hornik, Maxwell Stinchcombe and Halbert White, Neural Networks 2, 1989, copy at cognitivemedium.com. Read Dec 28, 2026.</li>
+                <li id="s59" data-s="S117"><a href="http://www.cs.rhul.ac.uk/~chrisw/thesis.html" target="_blank" rel="noopener">PhD Thesis: Learning from Delayed Rewards</a>. Chris Watkins, University of Cambridge, 1989, page of the author at Royal Holloway. Read Dec 28, 2026.</li>
+                <li id="s60" data-s="S134"><a href="https://home.cs.colorado.edu/~mozer/Teaching/syllabi/3702/readings/Elman1990.pdf" target="_blank" rel="noopener">Finding Structure in Time</a>. Jeffrey L. Elman, Cognitive Science 14, 1990, copy at Colorado. Read Dec 28, 2026.</li>
+                <li id="s61" data-s="S114"><a href="https://people.csail.mit.edu/brooks/papers/elephants.pdf" target="_blank" rel="noopener">Elephants Don't Play Chess</a>. Rodney A. Brooks, Robotics and Autonomous Systems 6, 1990, copy at MIT. Read Dec 28, 2026.</li>
+                <li id="s62" data-s="S109"><a href="https://people.idsia.ch/~juergen/fundamentaldeeplearningproblem.html" target="_blank" rel="noopener">Sepp Hochreiter's Fundamental Deep Learning Problem (1991)</a>. Jürgen Schmidhuber, 2013. Read Dec 28, 2026.</li>
+                <li id="s63" data-s="S137"><a href="https://arxiv.org/abs/cmp-lg/9404002" target="_blank" rel="noopener">Lessons from a Restricted Turing Test</a>. Stuart M. Shieber, arXiv, 1994. Read Dec 28, 2026.</li>
+                <li id="s64" data-s="S15"><a href="https://museum.ipsj.or.jp/en/computer/other/0002.html" target="_blank" rel="noopener">Start of the 5th Generation Computer Project</a>. Computer Museum of the Information Processing Society of Japan. Read Dec 28, 2026.</li>
+                <li id="s65" data-s="S42"><a href="https://ntrs.nasa.gov/api/citations/19940031537/downloads/19940031537.pdf" target="_blank" rel="noopener">Knowledge-Based Systems in Japan</a>, panel report. Edward Feigenbaum (chair), May 1993, copy at NASA. Read Dec 28, 2026.</li>
+                <li id="s66" data-s="S157"><a href="https://homepages.math.uic.edu/~lreyzin/papers/cortes95.pdf" target="_blank" rel="noopener">Support-Vector Networks</a>. Corinna Cortes and Vladimir Vapnik, Machine Learning 20, 1995, copy at the University of Illinois Chicago. Read Dec 28, 2026.</li>
+                <li id="s67" data-s="S128"><a href="https://aclanthology.org/J93-2003/" target="_blank" rel="noopener">The Mathematics of Statistical Machine Translation: Parameter Estimation</a>. Peter F. Brown and others, IBM, Computational Linguistics 19(2), 1993. Read Dec 28, 2026.</li>
+                <li id="s68" data-s="S127"><a href="https://aclanthology.org/J93-2004/" target="_blank" rel="noopener">Building a Large Annotated Corpus of English: The Penn Treebank</a>. Mitchell P. Marcus, Beatrice Santorini and Mary Ann Marcinkiewicz, Computational Linguistics 19(2), 1993. Read Dec 28, 2026.</li>
+                <li id="s69" data-s="S156"><a href="https://library.slmath.org/books/Book29/files/tinsley.pdf" target="_blank" rel="noopener">Marion Tinsley: Human Perfection at Checkers?</a>. Jonathan Schaeffer, Games of No Chance, MSRI Publications 29, 1996. Read Dec 28, 2026.</li>
+                <li id="s70" data-s="S155"><a href="https://www.mdpi.com/2079-9292/13/20/4133" target="_blank" rel="noopener">Evolution of the "4-D Approach" to Dynamic Vision for Vehicles</a>. Ernst Dickmanns, Electronics 13(20), 2024. Read Dec 28, 2026.</li>
+                <li id="s71" data-s="S149"><a href="https://www.dlsi.ua.es/~mlf/nnafmc/papers/bengio94learning.pdf" target="_blank" rel="noopener">Learning Long-Term Dependencies with Gradient Descent is Difficult</a>. Yoshua Bengio, Patrice Simard and Paolo Frasconi, IEEE Transactions on Neural Networks, 1994, copy at Alicante. Read Dec 28, 2026.</li>
+                <li id="s72" data-s="S122"><a href="https://www.cs.cmu.edu/~tjochem/nhaa/nhaa_home_page.html" target="_blank" rel="noopener">No Hands Across America, home page</a>. Carnegie Mellon University, 1995. Read Dec 28, 2026.</li>
+                <li id="s73" data-s="S138"><a href="https://www.cs.cmu.edu/~tjochem/nhaa/general_info.html" target="_blank" rel="noopener">No Hands Across America, general information</a>. Carnegie Mellon University, July 1995. Read Dec 28, 2026.</li>
+                <li id="s74" data-s="S164"><a href="https://www.cs.cmu.edu/~tjochem/nhaa/Journal.html" target="_blank" rel="noopener">No Hands Across America, journal</a>. Carnegie Mellon University, July 1995. Read Dec 28, 2026.</li>
+                <li id="s75" data-s="S162"><a href="https://people.eecs.berkeley.edu/~russell/aima1e/preface.html" target="_blank" rel="noopener">Artificial Intelligence: A Modern Approach</a>, preface to the first edition. Stuart Russell and Peter Norvig. Read Dec 28, 2026.</li>
+                <li id="s76" data-s="S123"><a href="https://web.archive.org/web/2001/http://www.research.ibm.com/deepblue/meet/html/d.3.html" target="_blank" rel="noopener">Page about the match of 1997</a>. IBM Research, copy at the Internet Archive. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

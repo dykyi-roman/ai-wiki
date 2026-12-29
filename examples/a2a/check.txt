@@ -1,0 +1,5 @@
+a2a-sdk 1.4.1
+TASK_STATE_INPUT_REQUIRED Which day suits the customer?
+TASK_STATE_COMPLETED [{'booking': 'B-2', 'day': '2026-12-30'}]
+UnsupportedOperationError Task is final, start a new one
+TaskNotFoundError Task not found

@@ -1,0 +1,6 @@
+# PHP for the agent and the test kit of the ACP project.
+FROM php:8.5-cli-alpine
+RUN apk add --no-cache git uv python3
+ENV UV_TOOL_DIR=/opt/uv UV_CACHE_DIR=/opt/cache UV_PYTHON_INSTALL_DIR=/opt/py
+RUN uv tool install --quiet "git+https://github.com/agentclientprotocol/acp-tck@v0.6.0"
+ENV PATH="/root/.local/bin:${PATH}"

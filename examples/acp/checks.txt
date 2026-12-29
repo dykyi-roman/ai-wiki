@@ -1,0 +1,84 @@
+=== JSON schema of version 1 and the official Python SDK 1.2.0
+schema: 40 messages, all valid
+sdk: update ToolCallStart pending
+sdk: permission for call_1 ['allow_once', 'reject_once']
+sdk: update ToolCallProgress completed
+sdk: update AgentMessageChunk 
+sdk: stop reason end_turn · return $days > 30 ? 'too late' : 'refund';
+sdk: update ToolCallStart pending
+sdk: permission for call_2 ['allow_once', 'reject_once']
+sdk: update ToolCallProgress failed
+sdk: update AgentMessageChunk 
+sdk: stop reason cancelled · return $days > 14 ? 'too late' : 'refund';
+
+=== Test kit of the ACP project, v0.6.0, without the skipped lines
+========================= ACP TCK requirement summary ==========================
+[MANDATORY]
+  ACP-AUTH-002                 PASS
+  ACP-AUTH-006                 PASS
+  ACP-CLIENTCAP-001            PASS
+  ACP-CLIENTCAP-002            PASS
+  ACP-CLIENTCAP-003            PASS
+  ACP-CLIENTCAP-004            PASS
+  ACP-CLIENTCAP-005            PASS
+  ACP-CLIENTCAP-006            PASS
+  ACP-CLIENTCAP-007            PASS
+  ACP-CLIENTCAP-008            PASS
+  ACP-CLIENTCAP-009            PASS
+  ACP-CLIENTCAP-010            PASS
+  ACP-CLIENTCAP-011            PASS
+  ACP-CONFIG-003               PASS
+  ACP-CURSOR-001               PASS
+  ACP-CURSOR-002               PASS
+  ACP-EXT-001                  PASS
+  ACP-INIT-001                 PASS
+  ACP-INIT-002                 PASS
+  ACP-INIT-003                 PASS
+  ACP-JSONRPC-001              PASS
+  ACP-JSONRPC-002              PASS
+  ACP-JSONRPC-003              PASS
+  ACP-JSONRPC-006              PASS
+  ACP-PLAN-003                 PASS
+  ACP-PLAN-004                 PASS
+  ACP-PROMPT-001               PASS
+  ACP-PROMPT-002               PASS
+  ACP-PROMPT-003               PASS
+  ACP-PROMPT-004               PASS
+  ACP-SCHEMA-001               PASS
+  ACP-SESSION-001              PASS
+  ACP-SESSION-002              PASS
+  ACP-SESSION-003              PASS
+  ACP-SUGGEST-001              PASS
+  ACP-SUGGEST-002              PASS
+  ACP-TRANSPORT-001            PASS
+  ACP-TRANSPORT-002            PASS
+[CAPABILITY]
+[ADVISORY]
+  ACP-AUTH-001                 PASS
+  ACP-AUTH-005                 PASS
+  ACP-ERROR-001                PASS
+  ACP-ERROR-002                PASS
+  ACP-ERROR-003                PASS
+  ACP-ERROR-005                PASS
+  ACP-ERROR-006                PASS
+  ACP-ERROR-008                PASS
+  ACP-EXT-002                  PASS
+  ACP-INIT-004                 PASS
+  ACP-JSONRPC-004              PASS
+  ACP-JSONRPC-005              PASS
+  ACP-META-001                 PASS
+  ACP-PLAN-002                 PASS
+  ACP-SCHEMA-002               PASS
+  ACP-SESSION-004              FAIL
+      After `session/new` with that stdio MCP server entry and one prompt turn, the agent has launched the stub server and sent it an MCP `initialize` request. SHOULD-level ("Agents SHOULD connect to all MCP servers specified by the Client"); the prompt turn gives an agent that connects lazily a chance to do so before the check.
+      (docs/protocol/v1/draft/session-setup.mdx:663 @ 6cfd016aa671d049c7ae35a0354f09b68168050c)
+  ACP-SESSION-006              PASS
+[INFORMATIONAL]
+  ACP-INFO-INVALIDREQ-001      PASS  (silent; conn after: usable (sessionId='sess_990c432e0935'))
+  ACP-INFO-PARSE-001           PASS  (silent; conn after: usable (sessionId='sess_054556c3c121'))
+  ACP-SHUTDOWN-001             PASS
+  ACP-STDERR-001               PASS  (0 stderr byte(s))
+
+VERDICT: CONFORMANT
+=========================== short test summary info ============================
+================== 1 failed, 62 passed, 120 skipped in 22.19s ==================

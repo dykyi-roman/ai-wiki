@@ -1,0 +1,107 @@
+=== 1. The support agent hands the work over
+
+POST /rpc HTTP/1.1
+Host: agent.shipping.example
+Content-Type: application/json
+Authorization: Bearer ...
+A2A-Version: 1.0
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "SendMessage",
+  "params": {
+    "message": {
+      "messageId": "msg-dd188f6ebfca9720",
+      "role": "ROLE_USER",
+      "parts": [{"text": "Nobody was at home for A-1042. Please come again."}]
+    }
+  }
+}
+
+HTTP 200
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "task": {
+      "id": "task-668b7fedbd4c7367",
+      "contextId": "ctx-2778a7740461a752",
+      "status": {
+        "state": "TASK_STATE_INPUT_REQUIRED",
+        "message": {
+          "messageId": "msg-09e2b45a2eb65959",
+          "contextId": "ctx-2778a7740461a752",
+          "taskId": "task-668b7fedbd4c7367",
+          "role": "ROLE_AGENT",
+          "parts": [{"text": "Which day suits the customer?"}]
+        }
+      }
+    }
+  }
+}
+
+next: ask the customer
+
+=== 2. The customer has named a day
+
+POST /rpc HTTP/1.1
+Host: agent.shipping.example
+Content-Type: application/json
+Authorization: Bearer ...
+A2A-Version: 1.0
+
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "SendMessage",
+  "params": {
+    "message": {
+      "messageId": "msg-aefa50f832cfe212",
+      "taskId": "task-668b7fedbd4c7367",
+      "contextId": "ctx-2778a7740461a752",
+      "role": "ROLE_USER",
+      "parts": [{"text": "2026-12-30, please."}]
+    }
+  }
+}
+
+HTTP 200
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "task": {
+      "id": "task-668b7fedbd4c7367",
+      "contextId": "ctx-2778a7740461a752",
+      "status": {
+        "state": "TASK_STATE_COMPLETED"
+      },
+      "artifacts": [
+        {
+          "artifactId": "booking",
+          "parts": [
+            {
+              "data": {
+                "booking": "B-1",
+                "day": "2026-12-30"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+
+next: tell the customer
+
+=== 3. Cases at the edge
+
+first message again          the same task, booking B-1
+date again                   the same task, booking B-1
+another date for this task   -32004 Task is final, start a new one
+GetTask by the florist       -32001 Task not found
+GetTask for an unknown id    -32001 Task not found
+no A2A-Version               -32009 This agent speaks A2A 1.0
+no token                     HTTP 401

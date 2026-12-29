@@ -1,0 +1,56 @@
+1. No token
+   401 Unauthorized
+   WWW-Authenticate: Bearer
+     resource_metadata=
+       "https://orders.shop.example/.well-known/oauth-protected-resource/mcp"
+     scope="orders:read"
+2. The document at that address, no token needed
+   200 OK
+   {
+       "resource": "https://orders.shop.example/mcp",
+       "authorization_servers": [
+           "https://login.shop.example"
+       ],
+       "scopes_supported": [
+           "orders:read"
+       ],
+       "bearer_methods_supported": [
+           "header"
+       ]
+   }
+3. A token for https://agent.shipping.example
+   401 Unauthorized
+   WWW-Authenticate: Bearer
+     resource_metadata=
+       "https://orders.shop.example/.well-known/oauth-protected-resource/mcp"
+     scope="orders:read"
+     error="invalid_token"
+     error_description="Token audience mismatch."
+4. An expired token
+   401 Unauthorized
+   WWW-Authenticate: Bearer
+     resource_metadata=
+       "https://orders.shop.example/.well-known/oauth-protected-resource/mcp"
+     scope="orders:read"
+     error="invalid_token"
+     error_description="Token has expired."
+5. A good token reads A-1042
+   200 OK
+   isError: false
+   A-1042: shipped, 59.90 EUR
+6. Another partner, the florist, reads A-1042
+   200 OK
+   isError: true
+   You have no order A-1042.
+7. The token of request 5 wants a refund
+   403 Forbidden
+   WWW-Authenticate: Bearer
+     resource_metadata=
+       "https://orders.shop.example/.well-known/oauth-protected-resource/mcp"
+     scope="orders:read orders:refund"
+     error="insufficient_scope"
+     error_description="The access token lacks a required scope."
+8. A token with orders:refund wants the refund
+   200 OK
+   isError: false
+   A-1042: refund of 59.90 EUR (stub)

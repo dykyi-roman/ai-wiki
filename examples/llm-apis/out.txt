@@ -1,0 +1,7 @@
+answer             ended      in    out  text
+anthropic          done       45     14  Order A-1042 has been shipped.
+openai             done       41     11  Your lamp has been shipped.
+google             done       38     36  The lamp you ordered is on its way.
+anthropic-refused  refused    45      0  -
+openai-cut         cut off    41  32768  -
+google-refused     refused     -      -  -

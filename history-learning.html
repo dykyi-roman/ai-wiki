@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1997 to 2016: machines learn from data - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="From Deep Blue to AlphaGo, year by year: how labeled data, graphics cards and deep networks met, and what to ask when a machine beats people.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="1997 to 2016: machines learn from data - AI Wiki">
+    <meta property="og:description" content="From Deep Blue to AlphaGo, year by year: how labeled data, graphics cards and deep networks met, and what to ask when a machine beats people.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/history-learning">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/history-learning">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#history">History</a><span aria-current="page">1997 to 2016: machines learn from data</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>1997 to 2016: machines learn from data</h1>
+        <p class="lead">In 1997 a computer beat the world chess champion, and most of what it knew about a good position had been put in by people.<a class="cite" href="#s1" data-f="F1">1</a><a class="cite" href="#s2" data-f="F2">2</a> In 2016 a program that had learned from examples and from its own games beat one of the strongest Go players, Lee Sedol.<a class="cite" href="#s3" data-f="F250">3</a><a class="cite" href="#s4" data-f="F252">4</a> In between, examples labeled by people, graphics cards and <a href="ai-ml-llm.html">neural networks</a> with many layers (deep networks) came together, and several parts of today's language models appeared on the way.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">27 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Name the three things that had come together by 2012</li>
+                <li>Take apart a headline that says a machine beats people</li>
+                <li>Point to the parts of a language model that come from these years</li>
+            </ul>
+        </aside>
+
+        <section id="at-a-glance">
+            <h2>Twenty years on one screen</h2>
+            <div class="table"><table>
+                <thead><tr><th>Year</th><th>What appeared</th><th>What came of it</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row"><a href="#y1997">1997</a></th><td>LSTM, a network that remembers across long gaps<a class="cite" href="#s5" data-f="F3">5</a></td><td>In 2017 it still belonged to the state of the art for language<a class="cite" href="#s6" data-f="F56">6</a></td></tr>
+                    <tr><th scope="row"><a href="#y1998">1998</a></th><td>LeNet-5, a network that reads handwritten digits<a class="cite" href="#s7" data-f="F6">7</a></td><td>By the late 1990s a check reader built on such a network read over 10% of all US checks, says a review of 2015<a class="cite" href="#s8" data-f="F52">8</a></td></tr>
+                    <tr><th scope="row"><a href="#y2000">2000</a></th><td>A network that predicts the next word<a class="cite" href="#s9" data-f="F13">9</a></td><td>A textbook draft of 2026 still explains language models with it<a class="cite" href="#s10" data-f="F61">10</a></td></tr>
+                    <tr><th scope="row"><a href="#y2006">2006</a></th><td>Graphics cards that can be programmed in C<a class="cite" href="#s11" data-f="F37">11</a></td><td>By 2009 a card trained networks 12 to 72 times faster than a processor<a class="cite" href="#s12" data-f="F45">12</a></td></tr>
+                    <tr><th scope="row"><a href="#y2009">2009</a></th><td>ImageNet: 3.2 million labeled pictures<a class="cite" href="#s13" data-f="F44">13</a></td><td>From 2010 on, teams competed on its pictures<a class="cite" href="#s14" data-f="F201">14</a></td></tr>
+                    <tr><th scope="row"><a href="#y2012">2012</a></th><td>AlexNet, a deep network trained on two graphics cards<a class="cite" href="#s15" data-f="F217">15</a></td><td>One year later most entries in the contest were deep networks<a class="cite" href="#s14" data-f="F223">14</a></td></tr>
+                    <tr><th scope="row"><a href="#y2014">2014</a></th><td>Attention: a translator looks back at its source<a class="cite" href="#s16" data-f="F230">16</a></td><td>In 2017 the <a href="how-llms-work.html">transformer</a> was built on it<a class="cite" href="#s6" data-f="F277">6</a></td></tr>
+                    <tr><th scope="row"><a href="#y2015">2015</a></th><td>A shortcut around layers; rare words cut into pieces<a class="cite" href="#s17" data-f="F243">17</a><a class="cite" href="#s18" data-f="F244">18</a></td><td>Both are still in an open model by OpenAI of August 2025<a class="cite" href="#s19" data-f="F263">19</a></td></tr>
+                    <tr><th scope="row"><a href="#y2016">2016</a></th><td>AlphaGo: learned networks plus a written search<a class="cite" href="#s3" data-f="F250 F251">3</a></td><td>It beat Lee Sedol 4 to 1<a class="cite" href="#s4" data-f="F252">4</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>The contests between machines and people have <a href="#questions">a table of their own</a> at the end.</p>
+        </section>
+
+        <section id="y1997">
+            <h2>1997: two champions lose to two methods</h2>
+            <p><strong>Deep Blue.</strong> In May, IBM's computer beat the world chess champion Garry Kasparov 3.5 to 2.5,<a class="cite" href="#s1" data-f="F1">1</a> a year after <a href="history-winters.html#y1996">losing the first match</a>. Its 480 chess chips examined 126 million positions a second, on average, in the longer searches. An evaluation function judged each position: a formula that looks for certain features and gives each of them a weight. People had made or tuned most of these features and weights by hand, its builders write.<a class="cite" href="#s2" data-f="F2">2</a></p>
+            <p><strong>Logistello.</strong> In August, an Othello program on an ordinary PC beat the world champion Takeshi Murakami 6 to 0. It had an evaluation function as well, but its 1.2 million weights came from games it had played against itself.<a class="cite" href="#s20" data-f="F5">20</a> The same headline fits both victories; the difference is who had set the weights.</p>
+            <p><strong>LSTM.</strong> A recurrent <a href="ai-ml-llm.html">neural network</a> reads a sequence step by step and hands its state on to the next step. Events far apart escaped it, because the signal that tells the early steps what to change <a href="history-winters.html#y1991">got lost on the way back</a>. Sepp Hochreiter and Jürgen Schmidhuber added cells that keep this signal constant. Their long short-term memory (LSTM) connected events more than 1,000 steps apart, where the usual training failed at 10, though only on artificial data.<a class="cite" href="#s5" data-f="F3">5</a></p>
+            <p><strong>Dictation.</strong> That summer, programs that needed no pause after each word went on sale, Dragon's NaturallySpeaking and, for $99, IBM's ViaVoice. Dragon's turned speech into words without knowing what was being said, Technology Review wrote in 1998.<a class="cite" href="#s21" data-f="F4">21</a></p>
+        </section>
+
+        <section id="y1998">
+            <h2>1998: a network reads checks for banks</h2>
+            <p><strong>LeNet-5.</strong> Since June 1996 a program had read millions of checks in several US banks, its makers wrote in 1998.<a class="cite" href="#s7" data-f="F8">7</a> It was built on a network by Yann LeCun, Léon Bottou, Yoshua Bengio and Patrick Haffner. Trained on 60,000 handwritten digits, each labeled with the right answer, this network misread 0.95% of 10,000 others.<a class="cite" href="#s7" data-f="F6">7</a> In <a href="history-winters.html#y1989">1989</a> nobody had even considered one of this size: it would have needed weeks of training and more data than there were. Now two to three days on one 200 MHz processor were enough.<a class="cite" href="#s7" data-f="F7">7</a></p>
+            <p>Such a network looks at a picture through filters, small grids of numbers that slide over it. At each spot, the numbers are multiplied by the pixels below them and added up. That is a convolution. Here are two filters at work on a mug from the catalog of a small online shop:</p>
+            <figure class="code"><figcaption>filter.php</figcaption><pre><code data-file="examples/history-learning/filter.php">&lt;?php
+declare(strict_types=1);
+// A mug from the catalog, 10 by 8 pixels: # is dark, . is light.
+$mug = [
+    '..........',
+    '.######...',
+    '.#########',
+    '.######..#',
+    '.######..#',
+    '.#########',
+    '.######...',
+    '..........',
+];
+$dark = fn(int $x, int $y): int =&gt; $mug[$y][$x] === '#' ? 1 : 0;
+
+// Two filters of 2 by 2 numbers, written by hand.
+$filters = [
+    [[-1, 1], [-1, 1]], // left edge: light on the left, dark on the right
+    [[-1, -1], [1, 1]], // top edge: light above, dark below
+];
+
+$maps = [];
+foreach ($filters as $i =&gt; [[$a, $b], [$c, $d]]) {
+    // Slide the filter over the mug, one pixel at a time.
+    for ($y = 0; $y &lt; 7; $y++) {
+        $maps[$i][$y] = '';
+        for ($x = 0; $x &lt; 9; $x++) {
+            // Four pixels times the four numbers, added up.
+            $sum = $a * $dark($x, $y) + $b * $dark($x + 1, $y)
+                + $c * $dark($x, $y + 1) + $d * $dark($x + 1, $y + 1);
+            $maps[$i][$y] .= $sum &gt; 0 ? $sum : '.';
+        }
+    }
+}
+
+echo "mug          left edges   top edges\n";
+foreach ($mug as $y =&gt; $row) {
+    [$left, $top] = [$maps[0][$y] ?? '', $maps[1][$y] ?? ''];
+    echo rtrim(sprintf('%-13s%-13s%s', $row, $left, $top)), "\n";
+}</code></pre></figure>
+            <figure class="code"><figcaption>Output</figcaption><pre><code data-run="examples/history-learning/out.txt">mug          left edges   top edges
+..........   1........    1222221..
+.######...   2........    ......122
+.#########   2.......1    .........
+.######..#   2.......2    .........
+.######..#   2.......1    ......121
+.#########   2........    .........
+.######...   1........    .........
+..........</code></pre></figure>
+            <p>A 2 marks a full match, a 1 half of one. The first filter finds the left side of the mug and the outer bar of its handle, the second the rim and both arms of the handle. A person wrote these eight numbers; LeNet-5 found its own, from the labeled digits.<a class="cite" href="#s7" data-f="F6">7</a> And no spot has to wait for the result of another, so all of them could be computed at the same time. That will matter in <a href="#y2009">2009</a>.</p>
+            <p>Most of machine learning was giving up neural networks in these years.<a class="cite" href="#s8" data-f="F51">8</a> LeCun and the others saw three changes in the ten years behind them: machines with fast arithmetic had become cheap, large databases existed, and learning methods could handle inputs of many numbers.<a class="cite" href="#s7" data-f="F9">7</a> Hardware, data, method: follow these three to <a href="#y2012">2012</a>.</p>
+            <p><strong>Learning from reward.</strong> Nobody tells the program which action is right; it tries, gets a number, the reward, and learns to collect more of it. This is reinforcement learning in the textbook by Richard Sutton and Andrew Barto.<a class="cite" href="#s22" data-f="F10">22</a> ChatGPT and other chatbots learn to answer helpfully with a method built on their work.<a class="cite" href="#s23" data-f="F59">23</a></p>
+        </section>
+
+        <section id="y1999">
+            <h2>1999: a chip for 3D pictures, named GPU</h2>
+            <p>On August 31 NVIDIA presented the GeForce 256, in its own words "the world's first graphics processing unit (GPU)". It drew 15 million polygons a second, the flat pieces that 3D scenes are made of. Neither neural networks nor machine learning appear in the press release.<a class="cite" href="#s24" data-f="F11">24</a> Even the name was older: Sony had used it in 1994 for a chip in the first PlayStation, says Jon Peddie, who writes about the graphics industry.<a class="cite" href="#s25" data-f="F12">25</a> By 2011, NVIDIA wrote in 2024, AI researchers had discovered its chips.<a class="cite" href="#s26" data-f="F58">26</a></p>
+        </section>
+
+        <section id="y2000">
+            <h2>2000: a network guesses the next word</h2>
+            <p>A model that has read "The cat is walking in the bedroom" should find "A dog was running in a room" almost as likely.<a class="cite" href="#s27" data-f="F21">27</a> For a program that counts groups of words, the two sentences have nothing in common but "in". Yoshua Bengio, Réjean Ducharme and Pascal Vincent had one network learn two things together: how probable the next word is, and for each word a vector, a list of numbers that stands for it.<a class="cite" href="#s9" data-f="F13">9</a> Similar words get similar vectors, so what the network learns about the cat also counts for the dog.<a class="cite" href="#s27" data-f="F21">27</a></p>
+            <p>The longer paper of 2003 names the price: more than three weeks on 40 processors for 14 million words of news. In return, the network's perplexity, a measure of how much the next word surprises a model, was about 8% lower than that of the best counting model.<a class="cite" href="#s27" data-f="F22 F271">27</a> One obstacle remained: for the probability of a single word, the network has to compute a value for every word it knows.<a class="cite" href="#s27" data-f="F23">27</a></p>
+            <p>Text drawn word by word goes back to <a href="history-origins.html#y1948">1948</a>, and a small network had guessed the next word in <a href="history-winters.html#y1990">1990</a>; the authors claim only the larger scale.<a class="cite" href="#s27" data-f="F24">27</a> Yet a textbook draft of 2026 still teaches this network, because many important concepts of <a href="how-llms-work.html">large language models</a> are already in it.<a class="cite" href="#s10" data-f="F61">10</a></p>
+        </section>
+
+        <section id="y2001">
+            <h2>2001: faces, a billion words, many trees</h2>
+            <p><strong>Faces.</strong> A 700 MHz PC could now mark faces in 15 small pictures a second, roughly 15 times as many as with an earlier detector.<a class="cite" href="#s28" data-f="F14">28</a> Paul Viola and Michael Jones had used a trick that every developer knows: the cheap test comes first. A window slides over the picture, and 38 stages test what it shows. Most windows fail early, so on average only 10 of 6,061 measurements are made. The stages were learned from 4,916 faces marked by hand, all upright and seen from the front.<a class="cite" href="#s28" data-f="F15">28</a></p>
+            <p><strong>Text or algorithm?</strong> "Then" or "than"? Michele Banko and Eric Brill let four ordinary methods learn to choose, from more and more text. At a billion words all four were still getting better. Is money better spent on text than on algorithms, the authors ask.<a class="cite" href="#s29" data-f="F16">29</a></p>
+            <p><strong>Random forests.</strong> A decision tree asks one question after another until it reaches an answer. Leo Breiman let many of them vote, each grown with some random choices. Their errors compared well with those of AdaBoost,<a class="cite" href="#s30" data-f="F17">30</a> which joins many weak tests into one strong one;<a class="cite" href="#s31" data-f="F274">31</a> a variant of it had trained the face detector above.<a class="cite" href="#s28" data-f="F278">28</a> On one data set 100 trees took 4 minutes, where AdaBoost needed almost three hours.<a class="cite" href="#s30" data-f="F17">30</a> In 2022, methods built from trees were still ahead of deep learning on tables of about 10,000 rows.<a class="cite" href="#s32" data-f="F57">32</a> So <a href="ai-ml-llm.html#in-practice">for a table, start with trees</a>.</p>
+        </section>
+
+        <section id="y2002">
+            <h2>2002: Roomba wanders, BLEU keeps score</h2>
+            <p><strong>Roomba.</strong> For $199 iRobot sold a vacuum cleaner with no map of the room and no memory of where it had been. It drove widening spirals, followed the walls and turned at random.<a class="cite" href="#s33" data-f="F18">33</a> By October 2004 more than a million had been sold.<a class="cite" href="#s34" data-f="F27">34</a></p>
+            <p><strong>BLEU.</strong> Judging a translation program can take people weeks; its developers want to know what today's change did. So a program by an IBM team counts how many word groups of the machine's text also occur in translations by people.<a class="cite" href="#s35" data-f="F19 F20">35</a> On texts by two people and three programs the score followed human judgment closely (a correlation of 0.99); for a single sentence it often differs.<a class="cite" href="#s35" data-f="F20">35</a></p>
+        </section>
+
+        <section id="y2004">
+            <h2>2004: fifteen vehicles start, none arrives</h2>
+            <p>The course: 142 miles of desert near Barstow, California. The limit: ten hours. The prize: $1 million. On March 13, fifteen vehicles set off with nobody at the wheel, and the best one covered 7.5 miles.<a class="cite" href="#s36" data-f="F25">36</a> Behind the race stood DARPA, the research agency of the US military. Congress wanted a third of the military's ground vehicles to drive without a crew by 2015, and the research under way was not expected to get there.<a class="cite" href="#s37" data-f="F26">37</a> DARPA doubled the prize and tried again.<a class="cite" href="#s38" data-f="F28">38</a></p>
+        </section>
+
+        <section id="y2005">
+            <h2>2005: Stanley drives through the desert</h2>
+            <p>Twenty-three vehicles set off on October 8, and five of them finished. Stanley, built at Stanford University, was the fastest, in 6 hours, 53 minutes and 58 seconds, and won $2 million.<a class="cite" href="#s38" data-f="F28">38</a> Its makers say which part of the driving came from where:</p>
+            <dl>
+                <dt>Given as a file</dt>
+                <dd>The way. Two hours before the start, each team got 2,935 waypoints, the width of the corridor and the speed limits.<a class="cite" href="#s38" data-f="F31">38</a></dd>
+                <dt>Learned from a person</dt>
+                <dd>What free ground looks like. Ground that a human driver had crossed served as the example; on test data, the share of it that was taken for an obstacle fell from 12.6% to 0.002%. The speed on rough ground was copied from a person too.<a class="cite" href="#s38" data-f="F29">38</a></dd>
+                <dt>Learned on the way</dt>
+                <dd>What the road looks like today. Lasers reached about 22 meters ahead. Ground they found safe became an example for the camera, which then saw road as far as 70 meters ahead. This set only the speed, never the steering.<a class="cite" href="#s38" data-f="F30">38</a></dd>
+                <dt>Out of reach</dt>
+                <dd>Traffic, for nothing else moved on the course, and the difference between tall grass and rocks.<a class="cite" href="#s38" data-f="F32">38</a></dd>
+            </dl>
+            <p>Ask for these four lines whenever a system is said to drive, or to work, by itself.</p>
+        </section>
+
+        <section id="y2006">
+            <h2>2006: deep networks, one layer at a time</h2>
+            <p><strong>Layer by layer.</strong> A network is deep when more than one hidden layer lies between its input and its output. Geoffrey Hinton, Simon Osindero and Yee-Whye Teh trained three such layers one after the other, then tuned them together.<a class="cite" href="#s39" data-f="F33">39</a> The first part is called <strong>pre-training</strong>: without labels, each layer learns to reproduce what the layer below hands up, so the tuning starts from sensible weights and not from random ones.<a class="cite" href="#s8" data-f="F266">8</a> The network misread 1.25% of 10,000 test digits, against 1.5% for the best ordinary networks that were not built for this task.<a class="cite" href="#s39" data-f="F33">39</a> LeNet-5 had done better <a href="#y1998">in 1998</a>,<a class="cite" href="#s7" data-f="F6">7</a> but with a structure made for pictures.</p>
+            <p>Why now? Since the 1980s, Hinton and Ruslan Salakhutdinov write, deep networks had been expected to squeeze data into short codes, given fast computers, enough data and good starting weights. At last all three were there.<a class="cite" href="#s40" data-f="F34">40</a> Pre-training later turned out to be needed only for small data sets. The interest in deep networks stayed.<a class="cite" href="#s8" data-f="F53">8</a></p>
+            <p><strong>Netflix Prize.</strong> One million dollars for predicting film ratings at least 10% better than Netflix's own system: the contest opened on October 2 and gave out more than 100 million ratings to learn from.<a class="cite" href="#s41" data-f="F35">41</a></p>
+            <p><strong>Google's translator.</strong> Most commercial systems followed rules written by linguists. The one that Google had online by April, for Arabic and English, had learned from billions of words and from translations made by people,<a class="cite" href="#s42" data-f="F36">42</a> as IBM had tried in <a href="history-winters.html#y1988">1988</a>.</p>
+            <p><strong>CUDA.</strong> In November, NVIDIA opened its graphics cards to programs written in C. As uses it named product design, data analysis, technical computing and game physics, but no neural networks.<a class="cite" href="#s11" data-f="F37">11</a></p>
+        </section>
+
+        <section id="y2007">
+            <h2>2007: cars in traffic, checkers solved</h2>
+            <p><strong>Urban Challenge.</strong> DARPA's third race had traffic. Eleven vehicles with nobody at the wheel had to merge into it and obey California's traffic laws; Boss, from Carnegie Mellon University, won $2 million.<a class="cite" href="#s43" data-f="F38">43</a> Six finished, three of them without human help. A real city is harder, the makers of Boss add, with its pedestrians, traffic lights and changing weather.<a class="cite" href="#s37" data-f="F43">37</a></p>
+            <p><strong>Checkers.</strong> The game that <a href="history-origins.html#y1959">Samuel's program</a> had learned was settled by search. With perfect play on both sides it ends in a draw. The proof had kept dozens of computers busy since 1989, with about 100 trillion calculations.<a class="cite" href="#s44" data-f="F39">44</a></p>
+            <p>And every developer could now download CUDA.<a class="cite" href="#s45" data-f="F40">45</a></p>
+        </section>
+
+        <section id="y2008">
+            <h2>2008: first plain text, then the task</h2>
+            <p>Ronan Collobert and Jason Weston trained one network for six language tasks at once. Five had examples labeled by people, for instance who did what in a sentence.<a class="cite" href="#s46" data-f="F41">46</a> The sixth needed no labels: the network saw pieces of Wikipedia, 631 million words in all, some with the middle word replaced by a random one, and learned to tell which were real.<a class="cite" href="#s46" data-f="F268 F42">46</a> Starting from the word vectors that formed on the way, it was wrong on 14.30% of the words in finding who did what, against 16.54% for a leading method that used parse trees.<a class="cite" href="#s46" data-f="F42">46</a></p>
+            <p>The order stayed: train once on a huge plain text, then adapt to the task. A textbook of 2016 calls the first part pre-training too and names the paper among its pioneers.<a class="cite" href="#s47" data-f="F55">47</a> What grew from it is told in <span data-wiki="history-transformers.html">2017 to 2022</span>.</p>
+        </section>
+
+        <section id="y2009">
+            <h2>2009: labeled pictures, faster training</h2>
+            <p><strong>ImageNet.</strong> Who labels 3.2 million pictures? Jia Deng, Fei-Fei Li and others paid people through Amazon's Mechanical Turk to vote on them, and accepted a picture only with a convincing majority. The collection had 5,247 categories; in a sample of 80 of them, 99.7% of the pictures were right.<a class="cite" href="#s13" data-f="F44">13</a></p>
+            <p><strong>Graphics cards.</strong> At Stanford, Rajat Raina, Anand Madhavan and Andrew Ng trained a network with 100 million parameters (the numbers it learns) in about a day instead of several weeks. Their card was 12 to 72 times faster than a dual-core processor; the largest layers gained most.<a class="cite" href="#s12" data-f="F45">12</a></p>
+            <p><strong>Speech turns first.</strong> Trained on such cards, networks set a record in speech recognition, on a standard test with a small vocabulary. Pictures followed three years later, in <a href="#y2012">2012</a>.<a class="cite" href="#s8" data-f="F54">8</a></p>
+            <p><strong>Follow the data,</strong> advised Alon Halevy, Peter Norvig and Fernando Pereira at Google: simple models with a lot of data beat elaborate ones with less.<a class="cite" href="#s48" data-f="F46">48</a> That was their answer to the question of <a href="#y2001">2001</a>.</p>
+            <p><strong>The Netflix Prize ends.</strong> After nearly three years the winning entry came in 24 minutes before the end, 10.06% better than Netflix's own system.<a class="cite" href="#s49" data-f="F47">49</a> Netflix did not use it. Two algorithms of the first yearly prize went into production; the final blend of hundreds of models was more accurate, but did not seem worth the engineering.<a class="cite" href="#s50" data-f="F50">50</a></p>
+            <p>Google's project of self-driving cars began,<a class="cite" href="#s51" data-f="F48">51</a> with engineers from the DARPA races on the team.<a class="cite" href="#s52" data-f="F49">52</a></p>
+        </section>
+
+        <section id="y2010">
+            <h2>2010: one test for everybody</h2>
+            <p>The first ImageNet contest set all teams the same task: learn from 1.26 million labeled pictures, then sort 150,000 others into 1,000 classes.<a class="cite" href="#s14" data-f="F201">14</a> For each picture a program names its five best guesses. If the right class is not among them, that is a top-5 error.<a class="cite" href="#s15" data-f="F202">15</a> The winning team, from NEC Labs America and two universities,<a class="cite" href="#s14" data-f="F279">14</a> made one on 28.2% of the pictures. People had designed what its program looked for in a picture, and there was no deep network in it.<a class="cite" href="#s14" data-f="F203">14</a></p>
+            <p>Two smaller results pointed ahead, one to language models, the other to <a href="#y2012">2012</a>. Tomáš Mikolov and others gave a speech recognizer a recurrent network that predicts the next word: about 18% fewer word errors than with a counting model on recordings of the Wall Street Journal, about 5% fewer on a harder test, although the counting model had learned from much more text there.<a class="cite" href="#s53" data-f="F205">53</a> Vinod Nair and Geoffrey Hinton tried a unit, the smallest part of a network, that computes just max(0, x) and is called <strong>ReLU</strong> today.<a class="cite" href="#s8" data-f="F272">8</a> On photos of toys, networks of such units made fewer errors without pre-training than networks of the usual ones did with it.<a class="cite" href="#s54" data-f="F206">54</a> AlexNet was built of them two years later, because networks with them train several times faster.<a class="cite" href="#s15" data-f="F273">15</a></p>
+            <p>DeepMind was founded as well;<a class="cite" href="#s55" data-f="F236">55</a> it returns from <a href="#y2013">2013</a> on.</p>
+        </section>
+
+        <section id="y2011">
+            <h2>2011: Watson says Toronto and wins</h2>
+            <p><strong>Watson.</strong> On the quiz show Jeopardy! every answer is put as a question.<a class="cite" href="#s56" data-f="F270">56</a> In the category US cities IBM's machine said "What is Toronto?????"; the five question marks showed how unsure it was, and the right city was Chicago.<a class="cite" href="#s57" data-f="F280">57</a> It won all the same: $77,147 after two matches, against $24,000 for Ken Jennings and $21,600 for Brad Rutter.<a class="cite" href="#s57" data-f="F208">57</a> It filled a room with 90 servers and had taken in Wikipedia, encyclopedias, novels and plays beforehand;<a class="cite" href="#s57" data-f="F209">57</a> there was no live web search. What it had learned, from earlier questions with known answers, was how far to trust the scores that its many components gave to an answer.<a class="cite" href="#s56" data-f="F210">56</a></p>
+            <p><strong>Siri.</strong> Apple announced an assistant for the iPhone 4S that takes plain speech: asked whether one will need an umbrella at the weekend, it understands that a weather forecast is wanted. It started as a beta in English, French and German.<a class="cite" href="#s58" data-f="F269 F212">58</a></p>
+            <p><strong>Traffic signs.</strong> In a contest several convolutional networks, deciding together, named 99.46% of 12,630 pictures of German signs correctly. The best person tested reached 99.22%, 32 people 98.84% on average. The signs had been cropped out of their pictures, and the organizers add that the test was unfamiliar to the people and did not reflect real traffic.<a class="cite" href="#s59" data-f="F214">59</a> Dan Cireşan and others had trained the winners on graphics cards,<a class="cite" href="#s59" data-f="F214">59</a> and they name networks on such cards from 2006 and 2009.<a class="cite" href="#s60" data-f="F213">60</a> So the famous network of the next year was not the first of its kind.</p>
+        </section>
+
+        <section id="y2012">
+            <h2>2012: a deep network on a million pictures</h2>
+            <p><strong>AlexNet.</strong> In this year's ImageNet contest the top-5 error of the second team was 26.2%, that of the first 16.4%.<a class="cite" href="#s14" data-f="F215">14</a> The winners, Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton of the University of Toronto, had put five convolutional networks together.<a class="cite" href="#s15" data-f="F216 F217">15</a> Each had 60 million parameters and took five to six days on two graphics cards with 3 GB each.<a class="cite" href="#s15" data-f="F217">15</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 276" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Six bars for the winner's top-5 error: 28.2% in 2010, 25.8% in 2011, 16.4% in 2012, 11.7% in 2013, 6.7% in 2014, 3.57% in 2015. The winners from 2012 on are deep networks. A dashed line at 5.1% marks one trained person; only the bar of 2015 ends below it.</title>
+                    <line class="d-line dash" x1="2" y1="204" x2="334" y2="204"/>
+                    <rect class="d-box" x="10" y="43" width="42" height="197"/>
+                    <rect class="d-box" x="64" y="59" width="42" height="181"/>
+                    <rect class="d-box hot" x="118" y="125" width="42" height="115"/>
+                    <rect class="d-box" x="172" y="158" width="42" height="82"/>
+                    <rect class="d-box" x="226" y="193" width="42" height="47"/>
+                    <rect class="d-box" x="280" y="215" width="42" height="25"/>
+                    <line class="d-line" x1="2" y1="240" x2="334" y2="240"/>
+                    <text class="d-text" x="31" y="36" text-anchor="middle">28.2%</text>
+                    <text class="d-text" x="85" y="52" text-anchor="middle">25.8%</text>
+                    <text class="d-text strong" x="139" y="118" text-anchor="middle">16.4%</text>
+                    <text class="d-text" x="193" y="151" text-anchor="middle">11.7%</text>
+                    <text class="d-text" x="247" y="186" text-anchor="middle">6.7%</text>
+                    <text class="d-text" x="301" y="197" text-anchor="middle">3.57%</text>
+                    <text class="d-text small" x="31" y="262" text-anchor="middle">2010</text>
+                    <text class="d-text small" x="85" y="262" text-anchor="middle">2011</text>
+                    <text class="d-text strong" x="139" y="262" text-anchor="middle">2012</text>
+                    <text class="d-text small" x="193" y="262" text-anchor="middle">2013</text>
+                    <text class="d-text small" x="247" y="262" text-anchor="middle">2014</text>
+                    <text class="d-text small" x="301" y="262" text-anchor="middle">2015</text>
+                    <text class="d-text" x="172" y="80">From 2012 on, the winners</text>
+                    <text class="d-text" x="172" y="101">are deep networks</text>
+                    <text class="d-text small" x="342" y="200">one trained</text>
+                    <text class="d-text small" x="342" y="220">person: 5.1%</text>
+                </svg>
+                <figcaption>The top-5 error of each winner,<a class="cite" href="#s14" data-f="F203 F207 F215 F223 F229">14</a><a class="cite" href="#s17" data-f="F242">17</a> all trained on the contest's own pictures only.<a class="cite" href="#s14" data-f="F204">14</a><a class="cite" href="#s17" data-f="F242">17</a> The dashed line is one person who had practiced on 500 pictures.<a class="cite" href="#s14" data-f="F239">14</a></figcaption>
+            </figure>
+            <aside class="key-idea"><p class="label">Key idea</p><p>Labeled data, graphics cards and networks with many layers all existed before, and in 2011 they had already won contests together on smaller collections, such as 51,840 pictures of traffic signs.<a class="cite" href="#s59" data-f="F267">59</a> In 2012 they met on more than a million pictures,<a class="cite" href="#s14" data-f="F288">14</a> and this time the field of computer vision moved, says the Computer History Museum.<a class="cite" href="#s61" data-f="F275">61</a></p></aside>
+            <p>AlexNet's results could be improved "simply by waiting for faster GPUs and bigger datasets", its authors wrote.<a class="cite" href="#s15" data-f="F217">15</a> Their paper also gives 15.3%. That took seven networks, two of which had seen extra pictures first;<a class="cite" href="#s15" data-f="F216">15</a> the number to compare with the other winners is 16.4%.<a class="cite" href="#s14" data-f="F204">14</a></p>
+            <p><strong>Google's cats.</strong> For three days a network on 1,000 machines looked at stills from YouTube.<a class="cite" href="#s62" data-f="F220">62</a><a class="cite" href="#s63" data-f="F219">63</a> Nobody had told it what a cat is, and still one of its units learned to respond to cats.<a class="cite" href="#s63" data-f="F219">63</a></p>
+            <p><strong>Speech.</strong> Four groups, at the University of Toronto, Microsoft, Google and IBM, reported together that a deep network lowered the share of wrong words in recorded telephone calls from 27.4% to 18.5%, after learning from the same 309 hours of speech as the older method. That one had come as far, to 18.6%, only with nearly seven times as much.<a class="cite" href="#s64" data-f="F221 F281">64</a></p>
+            <p><strong>Dropout</strong> leaves out each hidden unit with a probability of 0.5 while a network trains, so that the units do not come to depend on one another.<a class="cite" href="#s65" data-f="F222">65</a> Hinton, one of its authors, shared the Nobel Prize in Physics 2024.<a class="cite" href="#s66" data-f="F265">66</a></p>
+        </section>
+
+        <section id="y2013">
+            <h2>2013: word vectors in less than a day</h2>
+            <p><strong>word2vec.</strong> In <a href="#y2000">2003</a>, 14 million words had taken more than three weeks.<a class="cite" href="#s27" data-f="F22">27</a> Now Tomáš Mikolov and others at Google learned word vectors from 1.6 billion words in less than a day.<a class="cite" href="#s67" data-f="F224">67</a> One can calculate with such vectors: subtract "man" from "king", add "woman", and look for the nearest word. In a test of 19,544 such questions on meaning and grammar, the best model, trained on 6 billion words, found the expected word in 65.6%. The words of the question itself had been ruled out as answers.<a class="cite" href="#s67" data-f="F226">67</a></p>
+            <p>The answer "queen" stands in another paper of that year, by Mikolov and two colleagues at Microsoft Research, and comes from the vectors of a recurrent network. They answered almost 40% of 8,000 grammar questions such as "good is to better as rough is to what".<a class="cite" href="#s68" data-f="F225">68</a></p>
+            <p><strong>Atari.</strong> In December DeepMind published a method by which a network learns video games from the pixels of the screen. Tried on seven games, always with the same design, it beat earlier methods on six of them and a human expert on three. Nobody marks a move as right or wrong: the network learns from <a href="#y1998">reward</a>, with a variant of <a href="history-winters.html#y1989">Q-learning, the method of 1989</a>.<a class="cite" href="#s69" data-f="F227">69</a></p>
+        </section>
+
+        <section id="y2014">
+            <h2>2014: the translator looks back</h2>
+            <p><strong>Attention.</strong> A translation network used to squeeze the whole sentence into one vector of fixed length and to write the translation from that. Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio let it look back instead: for each word it writes, it weighs the words of the source and pays attention to those that matter now. Even sentences of 50 words and more came out no worse.<a class="cite" href="#s16" data-f="F230">16</a></p>
+            <p>It still lost. Over all 3,003 test sentences, English to French, it got 28.45 points in BLEU, <a href="#y2002">the score of 2002</a>, and the older system Moses, which translates phrase by phrase, 33.30. The two were level only on sentences in which the network knew every word.<a class="cite" href="#s16" data-f="F231">16</a> The idea had a forerunner: a paper of the same month credits Alex Graves with attention that can be trained, in 2013.<a class="cite" href="#s70" data-f="F232">70</a></p>
+            <p>That paper, by Ilya Sutskever, Oriol Vinyals and Quoc Le, did without attention: its networks still squeezed each sentence into one vector.<a class="cite" href="#s70" data-f="F282">70</a> Five large ones together reached 34.81 and so passed the 33.30 of a phrase-based system. It had helped to feed in the source sentence backwards.<a class="cite" href="#s70" data-f="F233">70</a></p>
+            <p><strong>Forgers and police.</strong> With this comparison Ian Goodfellow and others explain generative adversarial networks: one network makes fakes, the other learns to tell them from real data, and both improve until the fakes pass for real.<a class="cite" href="#s71" data-f="F234 F290">71</a></p>
+            <p><strong>Adam.</strong> Training changes every weight a little, again and again. Adam, by Diederik Kingma and Jimmy Ba, picks the size of the change for each weight separately.<a class="cite" href="#s72" data-f="F235">72</a></p>
+            <p>Google bought DeepMind,<a class="cite" href="#s55" data-f="F236">55</a> and Amazon launched the Echo, a loudspeaker with the assistant Alexa.<a class="cite" href="#s73" data-f="F237">73</a></p>
+        </section>
+
+        <section id="y2015">
+            <h2>2015: 152 layers and one shortcut</h2>
+            <p><strong>ResNet.</strong> With more layers a very deep network got worse, even on the pictures it was trained on. Kaiming He and others added a shortcut: the input of a few layers is added to their output, in code <code>layers(x) + x</code>.<a class="cite" href="#s17" data-f="F243">17</a> With such residual connections they trained networks of up to 152 layers on ImageNet, and six networks together won the contest with a top-5 error of 3.57%.<a class="cite" href="#s17" data-f="F242">17</a> In 2017 the winner was down to 2.251%.<a class="cite" href="#s74" data-f="F260">74</a></p>
+            <p><strong>Better than people?</strong> In February six networks by the same authors together had reached a top-5 error of 4.94%, below the 5.1% of a person; the best one alone had 5.71%. This does not show, the authors had added, that machines recognize objects better than people in general.<a class="cite" href="#s75" data-f="F241 F289">75</a> The 5.1% is one person, who practiced on 500 pictures and then sorted 1,500; a second one, with 100 pictures of practice, got 12.0% of 258 wrong.<a class="cite" href="#s14" data-f="F239">14</a> On the same 1,500 pictures the best network of 2014 had lost to the first person.<a class="cite" href="#s14" data-f="F240">14</a></p>
+            <p><strong>Rare words.</strong> A word that the translator does not know can be cut into pieces that it does know. Rico Sennrich, Barry Haddow and Alexandra Birch did this with byte pair encoding, a method for compressing data from 1994 that merges the most frequent pair of neighbors, again and again.<a class="cite" href="#s18" data-f="F244">18</a> <a href="tokens.html">Tokens</a> shows it at work.</p>
+            <p><strong>Diffusion.</strong> Jascha Sohl-Dickstein and others slowly destroyed the structure of data and trained a model to undo this, little by little. So it can generate new data.<a class="cite" href="#s76" data-f="F246">76</a> Image generators such as Stable Diffusion work in this way,<a class="cite" href="#s77" data-f="F284">77</a> and so does <a href="how-llms-work.html#how-it-works">DiffusionGemma</a>, an experimental language model.<a class="cite" href="#s78" data-f="F283">78</a></p>
+            <p>DeepMind now trained 49 networks of the same design, each for one Atari game, and 29 of them reached more than 75% of a professional tester's score; games that need long planning stayed hard.<a class="cite" href="#s79" data-f="F238 F276">79</a> Google opened the source code of its machine learning system TensorFlow.<a class="cite" href="#s80" data-f="F247">80</a> OpenAI introduced itself as a non-profit, with $1 billion committed.<a class="cite" href="#s81" data-f="F248">81</a></p>
+        </section>
+
+        <section id="y2016">
+            <h2>2016: AlphaGo beats Lee Sedol</h2>
+            <p><strong>AlphaGo.</strong> By DeepMind's data, a person would have played move 37 of the second game with a chance of 1 in 10,000. AlphaGo played it. In the fourth game Lee Sedol, for DeepMind the best Go player of the past decade, found a move just as unlikely, number 78,<a class="cite" href="#s82" data-f="F253">82</a> and won. It was Lee's only win: the match in Seoul ended 4 to 1 for the program, without handicap.<a class="cite" href="#s4" data-f="F252">4</a></p>
+            <p>A paper of January describes the version that had beaten the European champion Fan Hui 5 to 0 in October 2015, the first victory of a program over a professional on the full board without handicap.<a class="cite" href="#s3" data-f="F249 F285">3</a> That version had learned from people first, from 29.4 million positions of 160,000 games between strong players, and then from games against itself.<a class="cite" href="#s3" data-f="F250">3</a> People had written the tree search that looks ahead. Without it the networks played like the best older programs; with it AlphaGo won 494 of 495 games against other programs.<a class="cite" href="#s3" data-f="F251">3</a></p>
+            <p>Against Fan Hui, AlphaGo had been spread over 1,202 processors and 176 graphics cards;<a class="cite" href="#s3" data-f="F249">3</a> in Seoul it ran on <strong>TPUs</strong>, chips for neural networks that Google revealed in May, after more than a year in its data centers.<a class="cite" href="#s83" data-f="F257">83</a></p>
+            <p><strong>Google Translate.</strong> People fluent in both languages graded 500 single sentences in each of six directions, such as English to Spanish. By their grades, the new neural translator closed 58% to 87% of the gap between the old phrase-based one and human translations.<a class="cite" href="#s84" data-f="F254">84</a> It could still drop words, get names wrong and ignore the text around a sentence, Google warned.<a class="cite" href="#s85" data-f="F255">85</a></p>
+            <p><strong>WaveNet</strong> builds speech out of single samples, at least 16,000 for each second of sound. Asked how natural 100 sentences sounded, listeners gave its American English 4.21 of 5 points, the best older system 3.86, a recorded person 4.55.<a class="cite" href="#s86" data-f="F256">86</a></p>
+            <p><strong>Tay.</strong> Microsoft launched a chatbot on Twitter on March 23 and apologized on March 25. Within 24 hours a group of users had exploited a weakness and made it write offensive messages.<a class="cite" href="#s87" data-f="F258">87</a></p>
+            <p><strong>Layer normalization,</strong> published in July, brings the numbers of a layer to one scale, for each example on its own.<a class="cite" href="#s88" data-f="F259">88</a> In <span data-wiki="history-transformers.html">2017</span> the transformer, the design explained in <a href="how-llms-work.html">How an LLM produces text</a>, put it together with attention, residual connections, byte pairs, Adam and dropout.<a class="cite" href="#s6" data-f="F261 F262">6</a></p>
+        </section>
+
+        <section id="questions">
+            <h2>A machine beats people: what to ask</h2>
+            <p>The best-known contests of this page side by side. "Learned" means that a program got its numbers from examples or games, "written" that people put in the numbers or the rules.</p>
+            <div class="table"><table>
+                <thead><tr><th>Year</th><th>Program and task</th><th>Opponent</th><th>Learned or written</th><th>What the headline leaves out</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row"><a href="#y1997">1997</a></th><td>Deep Blue: chess, six games</td><td>Garry Kasparov</td><td>Mostly written; programs pointed out weights that hardly mattered and weights that were too low<a class="cite" href="#s2" data-f="F2 F286">2</a></td><td>The margin was one point, and afterwards the machine went to a museum<a class="cite" href="#s1" data-f="F1">1</a></td></tr>
+                    <tr><th scope="row"><a href="#y1997">1997</a></th><td>Logistello: Othello, six games</td><td>Takeshi Murakami</td><td>Learned, from its own games<a class="cite" href="#s20" data-f="F5">20</a></td><td>An ordinary PC was enough<a class="cite" href="#s20" data-f="F5">20</a></td></tr>
+                    <tr><th scope="row"><a href="#y2011">2011</a></th><td>Watson: Jeopardy!, two matches</td><td>Ken Jennings and Brad Rutter</td><td>Both: more than 100 techniques, some of them written rules; it learned how far to trust their scores<a class="cite" href="#s56" data-f="F210 F287">56</a></td><td>A room of servers<a class="cite" href="#s57" data-f="F209">57</a> and no live web search<a class="cite" href="#s56" data-f="F210">56</a></td></tr>
+                    <tr><th scope="row"><a href="#y2011">2011</a></th><td>Convolutional networks: naming traffic signs</td><td>32 people</td><td>Learned<a class="cite" href="#s60" data-f="F213">60</a></td><td>The signs were cropped, there was no traffic<a class="cite" href="#s59" data-f="F214">59</a></td></tr>
+                    <tr><th scope="row"><a href="#y2015">2015</a></th><td>DeepMind's method: 49 Atari games, a new network for each<a class="cite" href="#s79" data-f="F276">79</a></td><td>One professional tester</td><td>Learned, from pixels and score<a class="cite" href="#s79" data-f="F238">79</a></td><td>"Human level" began at 75% of the tester's score<a class="cite" href="#s79" data-f="F238">79</a></td></tr>
+                    <tr><th scope="row"><a href="#y2015">2015</a></th><td>Six networks together, 4.94%:<a class="cite" href="#s75" data-f="F241 F289">75</a> naming what a picture shows</td><td>One trained person</td><td>Learned<a class="cite" href="#s75" data-f="F241">75</a></td><td>Five guesses count,<a class="cite" href="#s15" data-f="F202">15</a> and the person had sorted only 1,500 of the pictures<a class="cite" href="#s14" data-f="F239">14</a></td></tr>
+                    <tr><th scope="row"><a href="#y2016">2016</a></th><td>AlphaGo: Go, five games</td><td>Lee Sedol</td><td>Both: learned networks, written search<a class="cite" href="#s3" data-f="F250 F251">3</a></td><td>The version of October 2015 had begun with 160,000 games of strong players<a class="cite" href="#s3" data-f="F250">3</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>Three questions take the next headline apart:</p>
+            <ol>
+                <li><strong>Which task, under which rules?</strong> The signs of <a href="#y2011">2011</a> were cropped,<a class="cite" href="#s59" data-f="F214">59</a> so the program never had to find one on a street. A weak answer today says "better than experts" and names no test. Open the test and read a few of its cases before you believe that it is your task.</li>
+                <li><strong>Against whom, on the same cases?</strong> The human of <a href="#y2015">2015</a> was one person who had sorted a small part of the pictures.<a class="cite" href="#s14" data-f="F239">14</a> A weak answer today says "human level", but not how many people took part or how they had practiced.</li>
+                <li><strong>What had it learned, from what, and what was written?</strong> In <a href="#y1997">1997</a> the same headline covered chess weights set mostly by hand<a class="cite" href="#s2" data-f="F2">2</a> and self-taught Othello.<a class="cite" href="#s20" data-f="F5">20</a> A weak answer today says "it taught itself". Ask what it had seen of people first: <a href="#y2016">AlphaGo</a>, in its version of October 2015, had begun with 160,000 of their games.<a class="cite" href="#s3" data-f="F250">3</a></li>
+            </ol>
+
+            <h3>Parts of a language model that come from these years</h3>
+            <p>Four of them can be looked up in an open model, gpt-oss, which OpenAI published in August 2025.<a class="cite" href="#s19" data-f="F263">19</a></p>
+            <div class="table"><table>
+                <thead><tr><th>Part</th><th>Since</th><th>What it does</th><th>Where it is today</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Learning from reward</th><td><a href="#y1998">1998</a>, as a textbook</td><td>Finds out by trying which answers bring a high number, the reward<a class="cite" href="#s22" data-f="F10">22</a></td><td>ChatGPT and other chatbots<a class="cite" href="#s23" data-f="F59">23</a></td></tr>
+                    <tr><th scope="row">Predicting the next word with word vectors</th><td><a href="#y2000">2000</a></td><td>Learns what comes next and which words are alike<a class="cite" href="#s9" data-f="F13">9</a></td><td>Large language models, says a textbook draft of 2026<a class="cite" href="#s10" data-f="F61">10</a></td></tr>
+                    <tr><th scope="row">Attention</th><td><a href="#y2014">2014</a></td><td>Weighs the other words for the one at hand<a class="cite" href="#s16" data-f="F230">16</a></td><td>gpt-oss<a class="cite" href="#s19" data-f="F263">19</a></td></tr>
+                    <tr><th scope="row">Residual connection</th><td><a href="#y2015">2015</a></td><td>Adds the input of some layers to their output, so that many layers can be trained<a class="cite" href="#s17" data-f="F243">17</a></td><td>gpt-oss<a class="cite" href="#s19" data-f="F263">19</a></td></tr>
+                    <tr><th scope="row">Byte pair encoding</th><td><a href="#y2015">2015</a></td><td>Cuts rare words into frequent pieces<a class="cite" href="#s18" data-f="F244">18</a></td><td>gpt-oss<a class="cite" href="#s19" data-f="F263">19</a></td></tr>
+                    <tr><th scope="row">Layer normalization</th><td><a href="#y2016">2016</a></td><td>Brings the numbers of a layer to one scale<a class="cite" href="#s88" data-f="F259">88</a></td><td>gpt-oss, in a simpler form<a class="cite" href="#s19" data-f="F263">19</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><span data-wiki="history-transformers.html">2017 to 2022: transformers and ChatGPT</span>: what was built from these parts</li>
+                <li><a href="history-winters.html">1974 to 1996: expert systems and two AI winters</a>: where the training of networks and the first match of Deep Blue come from</li>
+                <li><a href="how-llms-work.html">How an LLM produces text</a>: attention and layers in a model of today</li>
+                <li><a href="ai-ml-llm.html">AI, machine learning, LLM: what contains what</a>: when a small trained model or a forest of trees is the better tool</li>
+                <li><span data-wiki="ai-people.html">People who shaped AI</span>: who made these systems, and what to read of theirs</li>
+                <li><span data-wiki="ai-history.html">History of AI, year by year</span>: the whole road on one page</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S1"><a href="https://www.ibm.com/history/deep-blue" target="_blank" rel="noopener">Deep Blue</a>. IBM. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S34"><a href="https://www.cefns.nau.edu/~edo/Classes/CS470-570_WWW/Readings/Campbell2002.pdf" target="_blank" rel="noopener">Deep Blue</a>. M. Campbell, A. J. Hoane, F. Hsu, manuscript of August 2001, copy at Northern Arizona University. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S142"><a href="https://storage.googleapis.com/deepmind-media/alphago/AlphaGoNaturePaper.pdf" target="_blank" rel="noopener">Mastering the game of Go with deep neural networks and tree search</a>. D. Silver and others, Nature, January 28, 2016, copy at DeepMind. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S145"><a href="https://blog.google/technology/ai/alphagos-ultimate-challenge/" target="_blank" rel="noopener">AlphaGo's ultimate challenge</a>. Google, March 2016. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S3"><a href="https://deeplearning.cs.cmu.edu/F23/document/readings/LSTM.pdf" target="_blank" rel="noopener">Long Short-Term Memory</a>. S. Hochreiter, J. Schmidhuber, Neural Computation, 1997, copy at Carnegie Mellon University. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S174 S50"><a href="https://arxiv.org/html/1706.03762v7" target="_blank" rel="noopener">Attention Is All You Need</a>. A. Vaswani and others, arXiv, 2017. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S41"><a href="http://vision.stanford.edu/cs598_spring07/papers/Lecun98.pdf" target="_blank" rel="noopener">Gradient-Based Learning Applied to Document Recognition</a>. Y. LeCun, L. Bottou, Y. Bengio, P. Haffner, Proceedings of the IEEE, November 1998, copy at Stanford. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S47"><a href="https://www.cs.toronto.edu/~hinton/absps/NatureDeepReview.pdf" target="_blank" rel="noopener">Deep learning</a>. Y. LeCun, Y. Bengio, G. Hinton, Nature, May 28, 2015, copy at the University of Toronto. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S10"><a href="https://papers.nips.cc/paper/2000/hash/728f206c2a01bf572b5940d7d9a8fa4c-Abstract.html" target="_blank" rel="noopener">A Neural Probabilistic Language Model</a>. Y. Bengio, R. Ducharme, P. Vincent, NIPS 2000. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S57"><a href="https://web.stanford.edu/~jurafsky/slp3/6.pdf" target="_blank" rel="noopener">Speech and Language Processing, chapter 6: Neural Networks</a>. D. Jurafsky, J. H. Martin, draft of August 19, 2026. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S24"><a href="https://web.archive.org/web/2007/http://www.nvidia.com/object/IO_37226.html" target="_blank" rel="noopener">NVIDIA Unveils CUDA: The GPU Computing Revolution Begins</a>. NVIDIA, November 8, 2006, archived copy. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S21"><a href="https://ai.stanford.edu/~ang/papers/icml09-LargeScaleUnsupervisedDeepLearningGPU.pdf" target="_blank" rel="noopener">Large-scale Deep Unsupervised Learning using Graphics Processors</a>. R. Raina, A. Madhavan, A. Y. Ng, ICML 2009, copy at Stanford. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S25"><a href="http://vision.stanford.edu/pdf/ImageNet_CVPR2009.pdf" target="_blank" rel="noopener">ImageNet: A Large-Scale Hierarchical Image Database</a>. J. Deng and others, CVPR 2009, copy at Stanford. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S102"><a href="https://arxiv.org/abs/1409.0575" target="_blank" rel="noopener">ImageNet Large Scale Visual Recognition Challenge</a>. O. Russakovsky and others, arXiv, 2014. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S150"><a href="https://proceedings.neurips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf" target="_blank" rel="noopener">ImageNet Classification with Deep Convolutional Neural Networks</a>. A. Krizhevsky, I. Sutskever, G. E. Hinton, NIPS 2012. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S137"><a href="https://arxiv.org/abs/1409.0473" target="_blank" rel="noopener">Neural Machine Translation by Jointly Learning to Align and Translate</a>. D. Bahdanau, K. Cho, Y. Bengio, arXiv, September 2014. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S139"><a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener">Deep Residual Learning for Image Recognition</a>. K. He, X. Zhang, S. Ren, J. Sun, arXiv, December 2015. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S155"><a href="https://arxiv.org/abs/1508.07909" target="_blank" rel="noopener">Neural Machine Translation of Rare Words with Subword Units</a>. R. Sennrich, B. Haddow, A. Birch, arXiv, August 2015. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S175"><a href="https://arxiv.org/html/2508.10925v1" target="_blank" rel="noopener">gpt-oss-120b &amp; gpt-oss-20b Model Card</a>. OpenAI, August 2025. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S42"><a href="https://web.cecs.pdx.edu/~bart/cs510games-summer2000/papers/buro/logistello.pdf" target="_blank" rel="noopener">Improving Heuristic Mini-Max Search by Supervised Learning</a>. M. Buro, manuscript of July 2000, copy at Portland State University. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S45"><a href="https://simson.net/clips/1998/1998.TR.09.EnterTheDragon.pdf" target="_blank" rel="noopener">Enter the Dragon</a>. S. L. Garfinkel, Technology Review, September/October 1998, copy on the author's site. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S51"><a href="http://incompleteideas.net/book/ebook/node7.html" target="_blank" rel="noopener">Reinforcement Learning: An Introduction, section 1.1</a>. R. S. Sutton, A. G. Barto, MIT Press, 1998, online edition. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S72"><a href="https://www.nsf.gov/news/ai-pioneers-andrew-barto-richard-sutton-win-2024-turing" target="_blank" rel="noopener">AI pioneers Andrew Barto and Richard Sutton win 2024 Turing Award</a>. US National Science Foundation, March 5, 2025. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S8"><a href="https://web.archive.org/web/2016/http://www.nvidia.com/object/IO_20020111_5424.html" target="_blank" rel="noopener">NVIDIA Launches the World's First Graphics Processing Unit: GeForce 256</a>. NVIDIA, August 31, 1999, archived copy. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S65"><a href="https://www.computer.org/publications/tech-news/chasing-pixels/is-it-time-to-rename-the-gpu" target="_blank" rel="noopener">Is it Time to Rename the GPU?</a> J. Peddie, IEEE Computer Society, July 2018. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S27"><a href="https://blogs.nvidia.com/blog/first-gpu-gaming-ai/" target="_blank" rel="noopener">Game-Changer: How the World's First GPU Leveled Up Gaming and Ignited the AI Era</a>. NVIDIA, October 11, 2024. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S28"><a href="https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf" target="_blank" rel="noopener">A Neural Probabilistic Language Model</a>. Y. Bengio, R. Ducharme, P. Vincent, C. Jauvin, Journal of Machine Learning Research 3, February 2003. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S11"><a href="https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/viola-cvpr-01.pdf" target="_blank" rel="noopener">Rapid Object Detection using a Boosted Cascade of Simple Features</a>. P. Viola, M. Jones, CVPR 2001, copy at Carnegie Mellon University. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S29"><a href="https://aclanthology.org/P01-1005.pdf" target="_blank" rel="noopener">Scaling to Very Very Large Corpora for Natural Language Disambiguation</a>. M. Banko, E. Brill, ACL 2001. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S30"><a href="https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf" target="_blank" rel="noopener">Random Forests</a>. L. Breiman, University of California, Berkeley, January 2001. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S73"><a href="https://patents.google.com/patent/US7099510B2/en" target="_blank" rel="noopener">Method and system for object detection in digital images</a>. P. Viola, M. J. Jones, US patent 7,099,510, August 29, 2006, at Google Patents. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S56"><a href="https://arxiv.org/abs/2207.08815" target="_blank" rel="noopener">Why do tree-based models still outperform deep learning on tabular data?</a> L. Grinsztajn and others, arXiv, 2022. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S54"><a href="https://simson.net/clips/2002/2002.TR.10-09.iRobot_Roomba.htm" target="_blank" rel="noopener">iRobot Roomba</a>. S. L. Garfinkel, Technology Review, October 2002, copy on the author's site. Read Dec 28, 2026.</li>
+                <li id="s34" data-s="S53"><a href="https://web.archive.org/web/2009/http://www.irobot.com/sp.cfm?pageid=203" target="_blank" rel="noopener">Our History</a>. iRobot, archived copy. Read Dec 28, 2026.</li>
+                <li id="s35" data-s="S12"><a href="https://aclanthology.org/P02-1040.pdf" target="_blank" rel="noopener">BLEU: a Method for Automatic Evaluation of Machine Translation</a>. K. Papineni, S. Roukos, T. Ward, W.-J. Zhu, ACL, July 2002. Read Dec 28, 2026.</li>
+                <li id="s36" data-s="S32"><a href="https://www.darpa.mil/news/2014/grand-challenge-ten-years-later" target="_blank" rel="noopener">The DARPA Grand Challenge: Ten Years Later</a>. DARPA, 2014. Read Dec 28, 2026.</li>
+                <li id="s37" data-s="S67"><a href="https://www.ri.cmu.edu/pub_files/pub4/urmson_christopher_2008_1/urmson_christopher_2008_1.pdf" target="_blank" rel="noopener">Autonomous Driving in Urban Environments: Boss and the Urban Challenge</a>. C. Urmson and others, Journal of Field Robotics, 2008, copy at Carnegie Mellon University. Read Dec 28, 2026.</li>
+                <li id="s38" data-s="S22"><a href="http://robots.stanford.edu/papers/thrun.stanley05.pdf" target="_blank" rel="noopener">Stanley: The Robot that Won the DARPA Grand Challenge</a>. S. Thrun and others, Journal of Field Robotics, 2006, copy at Stanford. Read Dec 28, 2026.</li>
+                <li id="s39" data-s="S13"><a href="https://www.cs.toronto.edu/~hinton/absps/fastnc.pdf" target="_blank" rel="noopener">A fast learning algorithm for deep belief nets</a>. G. E. Hinton, S. Osindero, Y.-W. Teh, Neural Computation, 2006, copy at the University of Toronto. Read Dec 28, 2026.</li>
+                <li id="s40" data-s="S18"><a href="https://www.cs.toronto.edu/~hinton/absps/science.pdf" target="_blank" rel="noopener">Reducing the Dimensionality of Data with Neural Networks</a>. G. E. Hinton, R. R. Salakhutdinov, Science, July 28, 2006, copy at the University of Toronto. Read Dec 28, 2026.</li>
+                <li id="s41" data-s="S46"><a href="https://web.archive.org/web/2009/http://www.netflixprize.com/rules" target="_blank" rel="noopener">Netflix Prize: Rules</a>. Netflix, archived copy. Read Dec 28, 2026.</li>
+                <li id="s42" data-s="S33"><a href="https://research.google/blog/statistical-machine-translation-live/" target="_blank" rel="noopener">Statistical machine translation live</a>. Google, April 28, 2006. Read Dec 28, 2026.</li>
+                <li id="s43" data-s="S38"><a href="https://cs.cmu.edu/news/2007/tartan-racing-wins-2-million-prize-darpa-urban-challenge-stanford-racing-wins-1-million-second" target="_blank" rel="noopener">Tartan Racing Wins $2 Million Prize for DARPA Urban Challenge</a>. Carnegie Mellon University, November 2007. Read Dec 28, 2026.</li>
+                <li id="s44" data-s="S36"><a href="https://www.cse.sc.edu/~mgv/csce580sp17/gradPres/schaeffer_CheckersIsSolved_Science2007.pdf" target="_blank" rel="noopener">Checkers Is Solved</a>. J. Schaeffer and others, Science, 2007, copy at the University of South Carolina. Read Dec 28, 2026.</li>
+                <li id="s45" data-s="S70"><a href="https://www.webwire.com/ViewPressRel.asp?aId=27584" target="_blank" rel="noopener">NVIDIA CUDA Unleashes Power of GPU Computing</a>. NVIDIA press release of February 2007, WebWire. Read Dec 28, 2026.</li>
+                <li id="s46" data-s="S20"><a href="https://ronan.collobert.com/pub/matos/2008_nlp_icml.pdf" target="_blank" rel="noopener">A Unified Architecture for Natural Language Processing</a>. R. Collobert, J. Weston, ICML 2008, copy on the author's site. Read Dec 28, 2026.</li>
+                <li id="s47" data-s="S48"><a href="https://www.deeplearningbook.org/contents/representation.html" target="_blank" rel="noopener">Deep Learning, chapter 15: Representation Learning</a>. I. Goodfellow, Y. Bengio, A. Courville, MIT Press, 2016. Read Dec 28, 2026.</li>
+                <li id="s48" data-s="S26"><a href="https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/35179.pdf" target="_blank" rel="noopener">The Unreasonable Effectiveness of Data</a>. A. Halevy, P. Norvig, F. Pereira, IEEE Intelligent Systems, March/April 2009, copy at Google. Read Dec 28, 2026.</li>
+                <li id="s49" data-s="S23"><a href="https://web.archive.org/web/2009/http://www.netflixprize.com/community/viewtopic.php?id=1537" target="_blank" rel="noopener">Grand Prize awarded to team BellKor's Pragmatic Chaos</a>. Netflix Prize forum, 2009, archived copy. Read Dec 28, 2026.</li>
+                <li id="s50" data-s="S59"><a href="https://www.kdd.org/exploration_files/V14-02-05-Amatriain.pdf" target="_blank" rel="noopener">Mining Large Streams of User Data for Personalized Recommendations</a>. X. Amatriain, SIGKDD Explorations, volume 14, issue 2. Read Dec 28, 2026.</li>
+                <li id="s51" data-s="S15"><a href="https://waymo.com/about/" target="_blank" rel="noopener">About Waymo</a>. Waymo. Read Dec 28, 2026.</li>
+                <li id="s52" data-s="S74"><a href="https://googleblog.blogspot.com/2010/10/what-were-driving-at.html" target="_blank" rel="noopener">What we're driving at</a>. Google, October 9, 2010. Read Dec 28, 2026.</li>
+                <li id="s53" data-s="S105"><a href="https://www.fit.vut.cz/research/group/speech/public/publi/2010/mikolov_interspeech2010_IS100722.pdf" target="_blank" rel="noopener">Recurrent neural network based language model</a>. T. Mikolov and others, Interspeech 2010, copy at Brno University of Technology. Read Dec 28, 2026.</li>
+                <li id="s54" data-s="S104"><a href="https://www.cs.toronto.edu/~hinton/absps/reluICML.pdf" target="_blank" rel="noopener">Rectified Linear Units Improve Restricted Boltzmann Machines</a>. V. Nair, G. E. Hinton, ICML 2010, copy at the University of Toronto. Read Dec 28, 2026.</li>
+                <li id="s55" data-s="S182"><a href="https://www.nobelprize.org/prizes/chemistry/2024/popular-information/" target="_blank" rel="noopener">The Nobel Prize in Chemistry 2024: popular information</a>. Nobel Prize. Read Dec 28, 2026.</li>
+                <li id="s56" data-s="S180"><a href="https://www.fi.muni.cz/~sojka/PV030/watson.pdf" target="_blank" rel="noopener">Building Watson: An Overview of the DeepQA Project</a>. D. Ferrucci and others, AI Magazine, 2010, copy at Masaryk University. Read Dec 28, 2026.</li>
+                <li id="s57" data-s="S106"><a href="https://www.ibm.com/history/watson-jeopardy" target="_blank" rel="noopener">Watson, "Jeopardy!" champion</a>. IBM. Read Dec 28, 2026.</li>
+                <li id="s58" data-s="S107"><a href="https://www.apple.com/newsroom/2011/10/04Apple-Launches-iPhone-4S-iOS-5-iCloud/" target="_blank" rel="noopener">Apple Launches iPhone 4S, iOS 5 &amp; iCloud</a>. Apple, October 4, 2011. Read Dec 28, 2026.</li>
+                <li id="s59" data-s="S177"><a href="https://www.ini.rub.de/upload/file/1470692859_c57fac98ca9d02ac701c/stallkampetal_gtsrb_nn_si2012.pdf" target="_blank" rel="noopener">Man vs. Computer: Benchmarking Machine Learning Algorithms for Traffic Sign Recognition</a>. J. Stallkamp and others, manuscript of February 2012, Ruhr University Bochum. Read Dec 28, 2026.</li>
+                <li id="s60" data-s="S152"><a href="https://arxiv.org/abs/1102.0183" target="_blank" rel="noopener">High-Performance Neural Networks for Visual Object Classification</a>. D. C. Cireşan and others, arXiv, 2011. Read Dec 28, 2026.</li>
+                <li id="s61" data-s="S127"><a href="https://computerhistory.org/blog/chm-releases-alexnet-source-code/" target="_blank" rel="noopener">CHM Releases AlexNet Source Code</a>. Computer History Museum, March 20, 2025. Read Dec 28, 2026.</li>
+                <li id="s62" data-s="S110"><a href="https://arxiv.org/abs/1112.6209" target="_blank" rel="noopener">Building high-level features using large scale unsupervised learning</a>. Q. V. Le and others, arXiv, 2011, revised 2012. Read Dec 28, 2026.</li>
+                <li id="s63" data-s="S128"><a href="https://googleblog.blogspot.com/2012/06/using-large-scale-brain-simulations-for.html" target="_blank" rel="noopener">Using large-scale brain simulations for machine learning and A.I.</a> Google, June 26, 2012. Read Dec 28, 2026.</li>
+                <li id="s64" data-s="S129"><a href="https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/38131.pdf" target="_blank" rel="noopener">Deep Neural Networks for Acoustic Modeling in Speech Recognition</a>. G. Hinton and others, 2012, copy at Google. Read Dec 28, 2026.</li>
+                <li id="s65" data-s="S154"><a href="https://arxiv.org/abs/1207.0580" target="_blank" rel="noopener">Improving neural networks by preventing co-adaptation of feature detectors</a>. G. E. Hinton and others, arXiv, July 2012. Read Dec 28, 2026.</li>
+                <li id="s66" data-s="S149"><a href="https://www.nobelprize.org/prizes/physics/2024/press-release/" target="_blank" rel="noopener">Press release: The Nobel Prize in Physics 2024</a>. Nobel Prize. Read Dec 28, 2026.</li>
+                <li id="s67" data-s="S135"><a href="https://arxiv.org/abs/1301.3781" target="_blank" rel="noopener">Efficient Estimation of Word Representations in Vector Space</a>. T. Mikolov and others, arXiv, 2013. Read Dec 28, 2026.</li>
+                <li id="s68" data-s="S176"><a href="https://aclanthology.org/N13-1090.pdf" target="_blank" rel="noopener">Linguistic Regularities in Continuous Space Word Representations</a>. T. Mikolov, W. Yih, G. Zweig, NAACL 2013. Read Dec 28, 2026.</li>
+                <li id="s69" data-s="S113"><a href="https://arxiv.org/abs/1312.5602" target="_blank" rel="noopener">Playing Atari with Deep Reinforcement Learning</a>. V. Mnih and others, arXiv, December 2013. Read Dec 28, 2026.</li>
+                <li id="s70" data-s="S138"><a href="https://arxiv.org/abs/1409.3215" target="_blank" rel="noopener">Sequence to Sequence Learning with Neural Networks</a>. I. Sutskever, O. Vinyals, Q. V. Le, arXiv, September 2014. Read Dec 28, 2026.</li>
+                <li id="s71" data-s="S159"><a href="https://arxiv.org/abs/1406.2661" target="_blank" rel="noopener">Generative Adversarial Nets</a>. I. J. Goodfellow and others, arXiv, June 2014. Read Dec 28, 2026.</li>
+                <li id="s72" data-s="S157"><a href="https://arxiv.org/abs/1412.6980" target="_blank" rel="noopener">Adam: A Method for Stochastic Optimization</a>. D. P. Kingma, J. Ba, arXiv, December 2014. Read Dec 28, 2026.</li>
+                <li id="s73" data-s="S164"><a href="https://www.amazon.science/blog/alexa-at-five-looking-back-looking-forward" target="_blank" rel="noopener">Alexa at five: Looking back, looking forward</a>. Amazon, 2019. Read Dec 28, 2026.</li>
+                <li id="s74" data-s="S171"><a href="https://arxiv.org/abs/1709.01507" target="_blank" rel="noopener">Squeeze-and-Excitation Networks</a>. J. Hu and others, arXiv, 2017. Read Dec 28, 2026.</li>
+                <li id="s75" data-s="S140"><a href="https://arxiv.org/abs/1502.01852" target="_blank" rel="noopener">Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification</a>. K. He, X. Zhang, S. Ren, J. Sun, arXiv, February 2015. Read Dec 28, 2026.</li>
+                <li id="s76" data-s="S122"><a href="https://arxiv.org/abs/1503.03585" target="_blank" rel="noopener">Deep Unsupervised Learning using Nonequilibrium Thermodynamics</a>. J. Sohl-Dickstein and others, arXiv, March 2015. Read Dec 28, 2026.</li>
+                <li id="s77" data-s="S187"><a href="https://huggingface.co/CompVis/stable-diffusion-v1-4" target="_blank" rel="noopener">Stable Diffusion v1-4 Model Card</a>. CompVis on Hugging Face. Read Dec 29, 2026.</li>
+                <li id="s78" data-s="S184"><a href="https://ai.google.dev/gemma/docs/diffusiongemma" target="_blank" rel="noopener">DiffusionGemma model overview</a>. Google, Gemma documentation. Read Dec 29, 2026.</li>
+                <li id="s79" data-s="S141"><a href="https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf" target="_blank" rel="noopener">Human-level control through deep reinforcement learning</a>. V. Mnih and others, Nature, February 2015, copy at DeepMind. Read Dec 28, 2026.</li>
+                <li id="s80" data-s="S131"><a href="https://blog.google/technology/ai/tensorflow-smarter-machine-learning-for/" target="_blank" rel="noopener">TensorFlow: smarter machine learning, for everyone</a>. Google, November 9, 2015. Read Dec 28, 2026.</li>
+                <li id="s81" data-s="S132"><a href="https://openai.com/index/introducing-openai/" target="_blank" rel="noopener">Introducing OpenAI</a>. OpenAI, December 11, 2015. Read Dec 28, 2026.</li>
+                <li id="s82" data-s="S144"><a href="https://blog.google/technology/ai/what-we-learned-in-seoul-with-alphago/" target="_blank" rel="noopener">What we learned in Seoul with AlphaGo</a>. Google, March 2016. Read Dec 28, 2026.</li>
+                <li id="s83" data-s="S147"><a href="https://cloud.google.com/blog/products/ai-machine-learning/google-supercharges-machine-learning-tasks-with-custom-chip" target="_blank" rel="noopener">Google supercharges machine learning tasks with TPU custom chip</a>. Google, May 2016. Read Dec 28, 2026.</li>
+                <li id="s84" data-s="S156"><a href="https://arxiv.org/abs/1609.08144" target="_blank" rel="noopener">Google's Neural Machine Translation System</a>. Y. Wu and others, arXiv, September 2016. Read Dec 28, 2026.</li>
+                <li id="s85" data-s="S146"><a href="https://research.google/blog/a-neural-network-for-machine-translation-at-production-scale/" target="_blank" rel="noopener">A Neural Network for Machine Translation, at Production Scale</a>. Google, September 2016. Read Dec 28, 2026.</li>
+                <li id="s86" data-s="S161"><a href="https://arxiv.org/abs/1609.03499" target="_blank" rel="noopener">WaveNet: A Generative Model for Raw Audio</a>. A. van den Oord and others, arXiv, September 2016. Read Dec 28, 2026.</li>
+                <li id="s87" data-s="S148"><a href="https://blogs.microsoft.com/blog/2016/03/25/learning-tays-introduction/" target="_blank" rel="noopener">Learning from Tay's introduction</a>. Microsoft, March 25, 2016. Read Dec 28, 2026.</li>
+                <li id="s88" data-s="S134"><a href="https://arxiv.org/abs/1607.06450" target="_blank" rel="noopener">Layer Normalization</a>. J. L. Ba, J. R. Kiros, G. E. Hinton, arXiv, July 2016. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

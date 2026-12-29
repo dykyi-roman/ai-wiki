@@ -304,7 +304,7 @@ exit($server-&gt;run(new StdioTransport()));</code></pre></figure>
                 <li><strong>Over HTTP</strong>, every server must check the <code>Origin</code> header against DNS rebinding, where a web page reaches a server through the visitor's browser.<a class="cite" href="#s9" data-f="F82">9</a> A protected server is an OAuth 2.1 resource server:<a class="cite" href="#s38" data-f="F131">38</a> it accepts only access tokens that an authorization server has issued for it.<a class="cite" href="#s38" data-f="F134">38</a></li>
             </ul>
             <p>A tool that writes needs one more decision. If the answer to a call is lost, the tool may already have run, and a second call can repeat the effect.<a class="cite" href="#s5" data-f="F53">5</a> A refund tool should refund once per idempotency key: a value that stays the same when the call is repeated, such as the id of the return.</p>
-            <p>A local server has the rights of the application that starts it,<a class="cite" href="#s39" data-f="F241">39</a> and the model reads what any server sends, so connect servers you trust. Attacks through servers and the full authorization flow are the subject of <span data-wiki="mcp-security.html">MCP security</span>.</p>
+            <p>A local server has the rights of the application that starts it,<a class="cite" href="#s39" data-f="F241">39</a> and the model reads what any server sends, so connect servers you trust. Attacks through servers and the full authorization flow are the subject of <a href="mcp-security.html">MCP security</a>.</p>
         </section>
 
         <section id="when-to-use">
@@ -320,7 +320,7 @@ exit($server-&gt;run(new StdioTransport()));</code></pre></figure>
                 <li><strong>One application of your own with a few tools.</strong> Call a function. A server adds a process, a protocol version and a dependency, and nobody else uses it.</li>
                 <li><strong>The agent has a shell and the system has a good command line tool.</strong> The Claude Code documentation prefers tools such as <code>gh</code> and <code>aws</code> because they use less of the <a href="context-window.html">context window</a>.<a class="cite" href="#s40" data-f="F150">40</a> Microsoft says coding agents may do better with the command line version of Playwright than with its MCP server, and keeps MCP for loops that need persistent state.<a class="cite" href="#s41" data-f="F151 F152">41</a></li>
                 <li><strong>The agent lacks instructions, not access.</strong> A server adds tools and data; guidance belongs in the agent's own instructions. A <span data-wiki="which-extension.html">skill, a hook and a subagent</span> are further ways to extend an agent.</li>
-                <li><strong>Two agents hand tasks to each other, or an editor talks to an agent.</strong> Those are the jobs of <span data-wiki="a2a.html">Agent2Agent (A2A)</span> and the <span data-wiki="acp.html">Agent Client Protocol (ACP)</span>.</li>
+                <li><strong>Two agents hand tasks to each other, or an editor talks to an agent.</strong> Those are the jobs of <a href="a2a.html">Agent2Agent (A2A)</a> and the <a href="acp.html">Agent Client Protocol (ACP)</a>.</li>
             </ul>
             <p>With many tools, loading every definition up front and passing intermediate results through the context window slows agents and raises costs, Anthropic warned in November 2025.<a class="cite" href="#s42" data-f="F154">42</a> With recent models, Claude Code by default holds the definitions back at the start of a session,<a class="cite" href="#s30" data-f="F185 F188">30</a> while the Claude API, through its MCP connector, sends all descriptions up front unless you defer them.<a class="cite" href="#s43" data-f="F196">43</a> Offer the few tools that answer real questions, not one for each endpoint of your API.</p>
             <p>You may also read about an <strong>MCP knowledge server</strong>: a server that offers documents, as resources<a class="cite" href="#s6" data-f="F236">6</a> or through a lookup tool<a class="cite" href="#s5" data-f="F237">5</a> such as <code>search</code>.<a class="cite" href="#s5" data-f="F238">5</a></p>
@@ -365,7 +365,7 @@ exit($server-&gt;run(new StdioTransport()));</code></pre></figure>
             <h2>See also</h2>
             <ul>
                 <li><span data-wiki="lab-mcp-server.html">Lab: an MCP server in PHP</span>: build the order server step by step, with resources and prompts next to the tool.</li>
-                <li><span data-wiki="mcp-security.html">MCP security</span>: read it before a server gets a tool that writes or a public address.</li>
+                <li><a href="mcp-security.html">MCP security</a>: read it before a server gets a tool that writes or a public address.</li>
                 <li><a href="mcp-a2a-acp.html">MCP, A2A and ACP compared</a>: which protocol connects what.</li>
             </ul>
         </section>

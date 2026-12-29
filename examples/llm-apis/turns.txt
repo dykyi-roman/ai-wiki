@@ -1,0 +1,46 @@
+# Second turn with the history
+{
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 32768,
+  "input": [
+    {
+      "role": "developer",
+      "content": "Answer for a shop. A-1042: a lamp, 59.90 EUR, shipped."
+    },
+    {
+      "role": "user",
+      "content": "Where is my order A-1042?"
+    },
+    {
+      "type": "message",
+      "id": "msg_1",
+      "status": "completed",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Your lamp has been shipped.",
+          "annotations": [],
+          "logprobs": []
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Can I still return it?"
+    }
+  ],
+  "store": false
+}
+# Second turn with the id
+{
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 32768,
+  "input": [
+    {
+      "role": "user",
+      "content": "Can I still return it?"
+    }
+  ],
+  "previous_response_id": "resp_1"
+}

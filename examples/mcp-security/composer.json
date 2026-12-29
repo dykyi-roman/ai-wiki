@@ -1,0 +1,7 @@
+{
+    "require": {
+        "mcp/sdk": "0.10.0",
+        "firebase/php-jwt": "^7.3",
+        "nyholm/psr7": "^1.8"
+    }
+}

@@ -1,0 +1,11 @@
+late OR damaged: ask a person
+  pass 1: 1 of 4 wrong, weights now 0 and 1, threshold -1
+  pass 2: 2 of 4 wrong, weights now 1 and 1, threshold -1
+  pass 3: 1 of 4 wrong, weights now 1 and 1, threshold 0
+  pass 4: 0 of 4 wrong, weights now 1 and 1, threshold 0
+paid OR shipped, but not both: something is wrong
+  pass 1: 2 of 4 wrong, weights now -1 and 0, threshold 0
+  pass 2: 3 of 4 wrong, weights now -1 and 0, threshold -1
+  pass 3: 4 of 4 wrong, weights now -1 and 0, threshold -1
+  pass 4: 4 of 4 wrong, weights now -1 and 0, threshold -1
+  pass 1000: 4 of 4 wrong, weights now -1 and 0, threshold -1

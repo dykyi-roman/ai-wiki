@@ -207,7 +207,7 @@ turn 5, messages sent: 9
   observation  Not run, same call as before. Use its result.
 stopped: turn_limit
 ask a person</code></pre></figure>
-            <p>Each request carries the whole history. A call from the turn before is not run again (a failed one may deserve a second try). Older ones may be: a test has to run again after an edit. Two calls that alternate slip past this check, so the limit is still needed. For a real model, put a request to an <span data-wiki="llm-apis.html">LLM API</span> in place of <code>$model</code>. The reasoning lines may then be missing<a class="cite" href="#s5" data-f="F27">5</a> or empty: current Claude models hide this text by default<a class="cite" href="#s6" data-f="F112">6</a> and show at most a summary, with <code>display: "summarized"</code>.<a class="cite" href="#s6" data-f="F113">6</a></p>
+            <p>Each request carries the whole history. A call from the turn before is not run again (a failed one may deserve a second try). Older ones may be: a test has to run again after an edit. Two calls that alternate slip past this check, so the limit is still needed. For a real model, put a request to an <a href="llm-apis.html">LLM API</a> in place of <code>$model</code>. The reasoning lines may then be missing<a class="cite" href="#s5" data-f="F27">5</a> or empty: current Claude models hide this text by default<a class="cite" href="#s6" data-f="F112">6</a> and show at most a summary, with <code>display: "summarized"</code>.<a class="cite" href="#s6" data-f="F113">6</a></p>
         </section>
 
         <section id="react">

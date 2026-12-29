@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM APIs - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="The APIs of OpenAI, Anthropic and Google side by side: which field holds what in a request and an answer, who keeps the conversation, how to switch later.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="LLM APIs - AI Wiki">
+    <meta property="og:description" content="The APIs of OpenAI, Anthropic and Google side by side: which field holds what in a request and an answer, who keeps the conversation, how to switch later.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/llm-apis">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/llm-apis">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#protocols">Protocols</a><span aria-current="page">LLM APIs</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-28">Dec 28, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>LLM APIs</h1>
+        <p class="lead">An LLM API, or AI API, lets a program use a <a href="how-llms-work.html">large language model</a> over HTTP. OpenAI's, Anthropic's and Google's do the same job. They differ in the names and places of the fields and in who keeps the conversation.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">10 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Find the text, the reason why it ended and the token counts in each answer</li>
+                <li>Decide who keeps the conversation: the maker, you or both</li>
+                <li>Choose one of the three for a new application</li>
+                <li>Build the program so that the choice can change</li>
+            </ul>
+        </aside>
+
+        <section id="short-answer">
+            <h2>What is the same, and what differs?</h2>
+            <p>Your program sends the name of a model, instructions, messages and a limit for the answer. Back come the text, the reason why it ended and the <a href="tokens.html">tokens</a> used, the pieces of text you pay for. By default OpenAI<a class="cite" href="#s1" data-f="F45">1</a> and Google<a class="cite" href="#s2" data-f="F55">2</a> also store the exchange, and the next request can build on it. With Anthropic you keep the conversation yourself, and each request carries the whole of it.<a class="cite" href="#s3" data-f="F38">3</a> Whatever you choose, each maker keeps copies of its own: by default up to 30 days at Anthropic<a class="cite" href="#s4" data-f="F202">4</a> and OpenAI,<a class="cite" href="#s5" data-f="F103">5</a> 55 days at Google.<a class="cite" href="#s6" data-f="F113">6</a></p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 326" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Your program sends model, instructions, messages and a limit to one of three APIs and gets back the text, the reason why it ended and the tokens used. With Anthropic's Messages API you keep the conversation. OpenAI's Responses API and Google's Interactions API store it by default.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="10" y="10" width="440" height="50" rx="10"/>
+                    <text class="d-text strong" x="230" y="41" text-anchor="middle">Your program</text>
+                    <line class="d-line" x1="60" y1="62" x2="60" y2="180" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="72" y="93">model</text>
+                    <text class="d-text" x="72" y="115">instructions</text>
+                    <text class="d-text" x="72" y="137">messages</text>
+                    <text class="d-text" x="72" y="159">limit</text>
+                    <line class="d-line hot" x1="270" y1="180" x2="270" y2="62" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="282" y="104">text</text>
+                    <text class="d-text" x="282" y="126">why it ended</text>
+                    <text class="d-text" x="282" y="148">tokens used</text>
+                    <rect class="d-box soft" x="10" y="182" width="440" height="134" rx="12"/>
+                    <rect class="d-box hot" x="20" y="194" width="134" height="110" rx="10"/>
+                    <text class="d-text strong" x="87" y="224" text-anchor="middle">Anthropic</text>
+                    <text class="d-text" x="87" y="250" text-anchor="middle">Messages</text>
+                    <text class="d-text small" x="87" y="284" text-anchor="middle">you keep it</text>
+                    <rect class="d-box hot" x="163" y="194" width="134" height="110" rx="10"/>
+                    <text class="d-text strong" x="230" y="224" text-anchor="middle">OpenAI</text>
+                    <text class="d-text" x="230" y="250" text-anchor="middle">Responses</text>
+                    <text class="d-text small" x="230" y="284" text-anchor="middle">stores it</text>
+                    <rect class="d-box hot" x="306" y="194" width="134" height="110" rx="10"/>
+                    <text class="d-text strong" x="373" y="224" text-anchor="middle">Google</text>
+                    <text class="d-text" x="373" y="250" text-anchor="middle">Interactions</text>
+                    <text class="d-text small" x="373" y="284" text-anchor="middle">stores it</text>
+                </svg>
+                <figcaption>Below the name of each API: who keeps the conversation by default.</figcaption>
+            </figure>
+
+            <div class="table"><table>
+                <thead><tr><th scope="col">Maker</th><th scope="col">Build on</th><th scope="col">If a tutorial shows something else</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Anthropic API</th><td>Messages<a class="cite" href="#s7" data-f="F5">7</a></td><td><code>anthropic-version: 2023-06-01</code>: change it to <code>2026-10-21</code> and drop <code>temperature</code>, <code>top_p</code> and <code>top_k</code> (<a href="sampling.html">sampling</a>), which now return error 400<a class="cite" href="#s8" data-f="F13 F14 F16">8</a></td></tr>
+                    <tr><th scope="row">OpenAI API</th><td>Responses<a class="cite" href="#s9" data-f="F1">9</a></td><td>Chat Completions: still supported. Assistants: shut down on August 26, 2026<a class="cite" href="#s9" data-f="F1 F2">9</a></td></tr>
+                    <tr><th scope="row">Google Gemini API</th><td>Interactions<a class="cite" href="#s2" data-f="F6">2</a></td><td><code>generateContent</code>: legacy, still supported<a class="cite" href="#s2" data-f="F7">2</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="side-by-side">
+            <h2>Which field holds what?</h2>
+            <h3>Request and answer</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Question</th><th scope="col">Claude Messages</th><th scope="col">OpenAI Responses</th><th scope="col">Gemini Interactions</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Where does the <code>POST</code> go?</th><td><code>api.anthropic.com<wbr>/v1/messages</code><a class="cite" href="#s7" data-f="F5 F10">7</a></td><td><code>api.openai.com<wbr>/v1/responses</code><a class="cite" href="#s1" data-f="F23">1</a></td><td><code>generativelanguage<wbr>.googleapis.com<wbr>/v1/interactions</code><a class="cite" href="#s10" data-f="F196">10</a></td></tr>
+                    <tr><th scope="row">Which header has the key?</th><td><code>Authorization: Bearer</code>; <code>x-api-key</code>, the older way, still works<a class="cite" href="#s7" data-f="F11">7</a></td><td><code>Authorization: Bearer</code><a class="cite" href="#s11" data-f="F20">11</a></td><td><code>x-goog-api-key</code><a class="cite" href="#s2" data-f="F25">2</a></td></tr>
+                    <tr><th scope="row">Where is the version?</th><td>header <code>anthropic-version</code>, required<a class="cite" href="#s8" data-f="F13">8</a></td><td>in the address<a class="cite" href="#s11" data-f="F21">11</a></td><td>in the address (<code>v1beta</code>: early features);<a class="cite" href="#s12" data-f="F26 F27">12</a> the header <code>Api-Revision: 2026-05-20</code> keeps this revision when the default changes<a class="cite" href="#s10" data-f="F200">10</a></td></tr>
+                    <tr><th scope="row">Where do your <a href="prompt-anatomy.html">instructions</a> go?</th><td><code>system</code><a class="cite" href="#s3" data-f="F28">3</a></td><td>a <code>developer</code> message in <code>input</code>; for one answer only, the field <code>instructions</code><a class="cite" href="#s9" data-f="F33">9</a></td><td><code>system<wbr>_instruction</code><a class="cite" href="#s13" data-f="F36">13</a></td></tr>
+                    <tr><th scope="row">Where do the messages go?</th><td><code>messages</code><a class="cite" href="#s14" data-f="F19">14</a></td><td><code>input</code><a class="cite" href="#s1" data-f="F23">1</a></td><td><code>input</code><a class="cite" href="#s13" data-f="F36">13</a></td></tr>
+                    <tr><th scope="row">How do you limit the answer?</th><td><code>max_tokens</code>, required<a class="cite" href="#s14" data-f="F19">14</a></td><td><code>max_output<wbr>_tokens</code><a class="cite" href="#s1" data-f="F24">1</a></td><td><code>max_output<wbr>_tokens</code> in <code>generation<wbr>_config</code><a class="cite" href="#s13" data-f="F193">13</a></td></tr>
+                    <tr><th scope="row">Where is the text?</th><td><code>content[]</code>, type <code>text</code><a class="cite" href="#s3" data-f="F31">3</a></td><td><code>output[]</code>, type <code>message</code>; in it <code>content[]</code>, type <code>output_text</code><a class="cite" href="#s1" data-f="F35">1</a></td><td><code>steps[]</code>, type <code>model_output</code>; in it <code>content[]</code>, type <code>text</code><a class="cite" href="#s2" data-f="F37">2</a></td></tr>
+                    <tr><th scope="row">Did it end normally?</th><td><code>stop_reason</code>: <code>end_turn</code><a class="cite" href="#s15" data-f="F60">15</a></td><td><code>status</code>: <code>completed</code>, and no <code>function_call</code> or <code>refusal</code> in <code>output[]</code><a class="cite" href="#s1" data-f="F216">1</a></td><td><code>status</code>: <code>completed</code><a class="cite" href="#s13" data-f="F69">13</a></td></tr>
+                    <tr><th scope="row">Was it cut off?</th><td><code>stop_reason</code>: <code>max_tokens</code> or <code>model_context<wbr>_window_exceeded</code><a class="cite" href="#s15" data-f="F60 F63">15</a></td><td><code>status</code>: <code>incomplete</code>; why, in <code>incomplete<wbr>_details</code><a class="cite" href="#s1" data-f="F66">1</a></td><td><code>status</code>: <code>incomplete</code><a class="cite" href="#s13" data-f="F70">13</a></td></tr>
+                    <tr><th scope="row">Did the model refuse?</th><td><code>stop_reason</code>: <code>refusal</code>, with HTTP 200<a class="cite" href="#s15" data-f="F64">15</a></td><td><code>content[]</code>, type <code>refusal</code>, or <code>incomplete</code> with <code>content_filter</code><a class="cite" href="#s1" data-f="F35 F66">1</a></td><td>an HTTP error; in its body <code>error</code>, with a <code>code</code> such as <code>safety</code><a class="cite" href="#s16" data-f="F191 F220">16</a></td></tr>
+                    <tr><th scope="row">Does it wait for a <a href="tool-calling.html">tool</a>?</th><td><code>stop_reason</code>: <code>tool_use</code><a class="cite" href="#s15" data-f="F60">15</a></td><td><code>output[]</code>, type <code>function_call</code><a class="cite" href="#s9" data-f="F34">9</a></td><td><code>status</code>: <code>requires_action</code><a class="cite" href="#s17" data-f="F194">17</a></td></tr>
+                    <tr><th scope="row">Which fields of <code>usage</code> count the tokens?</th><td><code>input_tokens</code>, <code>output_tokens</code>; separate: <span data-wiki="caching.html">cached input</span>, put aside for later requests (<code>cache_creation<wbr>_input_tokens</code>) or read again (<code>cache_read<wbr>_input_tokens</code>)<a class="cite" href="#s14" data-f="F99">14</a></td><td><code>input_tokens</code>, <code>output_tokens</code><a class="cite" href="#s1" data-f="F100">1</a></td><td><code>total_input<wbr>_tokens</code>, <code>total_output<wbr>_tokens</code>; separate: <a href="tokens.html#in-practice">thoughts</a> (<code>total_thought<wbr>_tokens</code>)<a class="cite" href="#s13" data-f="F101">13</a></td></tr>
+                </tbody>
+            </table></div>
+
+            <h3 id="in-operation">In operation</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Question</th><th scope="col">Claude</th><th scope="col">OpenAI</th><th scope="col">Gemini</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">What does an overload look like?</th><td>529, <code>overloaded_error</code><a class="cite" href="#s18" data-f="F73">18</a></td><td>503, <code>server_is<wbr>_overloaded</code><a class="cite" href="#s19" data-f="F82">19</a></td><td>503, <code>service<wbr>_unavailable</code><a class="cite" href="#s16" data-f="F182">16</a></td></tr>
+                    <tr><th scope="row">How often does the library (SDK) try again?</th><td>up to twice<a class="cite" href="#s18" data-f="F76">18</a></td><td>twice, .NET three times<a class="cite" href="#s20" data-f="F86">20</a></td><td>Python up to four times<a class="cite" href="#s21" data-f="F87">21</a></td></tr>
+                    <tr><th scope="row">What if an answer takes minutes?</th><td><span data-wiki="streaming.html">streaming</span>, the answer in pieces, or a batch<a class="cite" href="#s18" data-f="F187">18</a></td><td><code>background: true</code>,<a class="cite" href="#s1" data-f="F91">1</a> then ask for the result<a class="cite" href="#s22" data-f="F67">22</a></td><td><code>background: true</code>, only with storing on<a class="cite" href="#s23" data-f="F98">23</a></td></tr>
+                    <tr><th scope="row">And a batch, many requests in one job at half the price?</th><td>what is not done after 24 hours expires<a class="cite" href="#s24" data-f="F96 F212 F213">24</a></td><td>what is not done after 24 hours is cancelled<a class="cite" href="#s25" data-f="F94 F214">25</a></td><td>target: 24 hours; after 48 the job expires without results;<a class="cite" href="#s26" data-f="F97 F215">26</a> only with <code>generateContent</code><a class="cite" href="#s2" data-f="F9">2</a></td></tr>
+                    <tr><th scope="row">Is your text used for training?</th><td>not without your permission<a class="cite" href="#s27" data-f="F105">27</a></td><td>not unless you opt in<a class="cite" href="#s5" data-f="F102">5</a></td><td>paid tier: no; free tier: yes, unless you yourself are in the European Economic Area (EEA), Switzerland or the UK<a class="cite" href="#s28" data-f="F108 F109 F111">28</a></td></tr>
+                    <tr><th scope="row">How long does the maker keep its own copies?</th><td>up to 30 days<a class="cite" href="#s4" data-f="F202">4</a></td><td>up to 30 days, in abuse monitoring logs<a class="cite" href="#s5" data-f="F103">5</a></td><td>55 days, in abuse monitoring logs<a class="cite" href="#s6" data-f="F113">6</a></td></tr>
+                    <tr><th scope="row">And if nothing may stay (zero data retention)?</th><td>Anthropic must enable it; batches<a class="cite" href="#s27" data-f="F229">27</a> and <a href="#state">threads</a><a class="cite" href="#s29" data-f="F44">29</a> are not covered; Fable 5.x, Mythos 5.x and Opus 5.6 need 30 days, unless you qualify; flagged texts may stay up to 2 years<a class="cite" href="#s27" data-f="F192 F203 F204 F205">27</a></td><td>OpenAI must approve it; a <code>conversation</code> and batches are not covered, and images suspected of showing child abuse stay for review<a class="cite" href="#s5" data-f="F52 F104 F224 F230">5</a></td><td>with an approved exception; for a guarantee Google points to Google Cloud:<a class="cite" href="#s30" data-f="F198 F228">30</a> set it up there yourself, <code>store: false</code> first;<a class="cite" href="#s31" data-f="F226">31</a> without a master agreement, abuse logs may stay up to 90 days<a class="cite" href="#s32" data-f="F227">32</a></td></tr>
+                    <tr><th scope="row">Is there an official PHP library?</th><td><code>anthropic-ai/sdk</code><a class="cite" href="#s33" data-f="F118">33</a></td><td>no; community: <code>openai-php/client</code><a class="cite" href="#s34" data-f="F116">34</a></td><td>no;<a class="cite" href="#s35" data-f="F119">35</a> community: <code>google-gemini-php/client</code>, whose page shows only <code>generateContent</code><a class="cite" href="#s36" data-f="F121 F217">36</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="state">
+            <h2>Who keeps the conversation?</h2>
+            <p>A second question needs the whole history or the id of the last answer. To OpenAI:</p>
+            <figure class="code"><figcaption>The second question, twice (output of turns.php)</figcaption><pre><code data-run="examples/llm-apis/turns.txt"># Second turn with the history
+{
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 32768,
+  "input": [
+    {
+      "role": "developer",
+      "content": "Answer for a shop. A-1042: a lamp, 59.90 EUR, shipped."
+    },
+    {
+      "role": "user",
+      "content": "Where is my order A-1042?"
+    },
+    {
+      "type": "message",
+      "id": "msg_1",
+      "status": "completed",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Your lamp has been shipped.",
+          "annotations": [],
+          "logprobs": []
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Can I still return it?"
+    }
+  ],
+  "store": false
+}
+# Second turn with the id
+{
+  "model": "gpt-6.2-sol",
+  "max_output_tokens": 32768,
+  "input": [
+    {
+      "role": "user",
+      "content": "Can I still return it?"
+    }
+  ],
+  "previous_response_id": "resp_1"
+}</code></pre></figure>
+            <p>The history holds each answer as it came: Claude's <code>content</code>,<a class="cite" href="#s3" data-f="F38">3</a> OpenAI's <code>output</code> with its encrypted thoughts, entries of type <code>reasoning</code> (the answer above has none),<a class="cite" href="#s9" data-f="F54">9</a> Gemini's <code>steps</code>.<a class="cite" href="#s37" data-f="F176">37</a> Google takes your own questions as steps too, of type <code>user_input</code>.<a class="cite" href="#s37" data-f="F219">37</a> With the id:</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Question</th><th scope="col">Claude</th><th scope="col">OpenAI</th><th scope="col">Gemini</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Which id do you send?</th><td><code>previous_message<wbr>_id</code> in the field <code>thread</code> (beta, needs a header); the first request opens the thread<a class="cite" href="#s29" data-f="F39 F207">29</a></td><td><code>previous_response<wbr>_id</code>, or <code>conversation</code>, the id of an object that you create first;<a class="cite" href="#s38" data-f="F218">38</a> not both<a class="cite" href="#s1" data-f="F49">1</a></td><td><code>previous_interaction<wbr>_id</code><a class="cite" href="#s2" data-f="F57">2</a></td></tr>
+                    <tr><th scope="row">How long does it work?</th><td>plan for 5 minutes, an hour at most<a class="cite" href="#s29" data-f="F41">29</a></td><td>at least 30 days;<a class="cite" href="#s1" data-f="F45">1</a> a <code>conversation</code> until deleted<a class="cite" href="#s5" data-f="F52">5</a></td><td>55 days, free tier 1 day<a class="cite" href="#s2" data-f="F55">2</a></td></tr>
+                    <tr><th scope="row">What do you send again?</th><td><code>model</code>, <code>tool_choice</code>, <code>thinking</code>, <code>output_config</code> and the other fixed fields, unchanged, or error 400; not <code>system</code> and <code>tools</code><a class="cite" href="#s29" data-f="F40 F206">29</a></td><td><code>tools</code> if needed,<a class="cite" href="#s39" data-f="F201">39</a> <code>instructions</code>; a <code>developer</code> message stays<a class="cite" href="#s38" data-f="F48">38</a></td><td><code>system<wbr>_instruction</code>, <code>tools</code>, <code>generation<wbr>_config</code><a class="cite" href="#s2" data-f="F57">2</a></td></tr>
+                    <tr><th scope="row">How do you switch this storing off?</th><td>open no thread<a class="cite" href="#s3" data-f="F38">3</a></td><td><code>store: false</code> in each request;<a class="cite" href="#s9" data-f="F53">9</a> background jobs stay about 10 minutes<a class="cite" href="#s5" data-f="F93">5</a></td><td><code>store: false</code> in each request; no ids, no background jobs<a class="cite" href="#s2" data-f="F58">2</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>The makers still keep their own copies (<a href="#in-operation">In operation</a>).</p>
+            <aside class="key-idea"><p class="label">Key idea</p><p>An id saves the upload, not the tokens: OpenAI bills the earlier turns again,<a class="cite" href="#s9" data-f="F47">9</a> and Claude's threads do not change the price.<a class="cite" href="#s29" data-f="F43">29</a> Google's guide gives no rule, but calls stored history easier to cache, which lowers costs.<a class="cite" href="#s2" data-f="F195">2</a></p></aside>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Keeping only the id. A lost Claude thread answers 404 and needs the whole conversation again;<a class="cite" href="#s29" data-f="F42">29</a> stored answers elsewhere end too. Save each question and answer yourself.</p></aside>
+            <p>Normally send the history: the choice of maker stays open, the maker need not store the conversation, and you can shorten old turns yourself (<a href="context-window.html">context window</a>). Use the id when each question would otherwise carry long documents.</p>
+        </section>
+
+        <section id="choose">
+            <h2>Which one for a new application?</h2>
+            <p>Test a model of each maker on real questions (<span data-wiki="choosing-a-model.html">choosing a model</span>). If several pass, take any, unless one of these cases decides:</p>
+            <ul>
+                <li><strong>A cloud you already use.</strong> Amazon and Microsoft have Claude<a class="cite" href="#s7" data-f="F137">7</a> and OpenAI's models.<a class="cite" href="#s40" data-f="F179">40</a><a class="cite" href="#s41" data-f="F142">41</a> Google has Gemini,<a class="cite" href="#s42" data-f="F144">42</a> Claude<a class="cite" href="#s7" data-f="F137">7</a> and, in limited availability, OpenAI's.<a class="cite" href="#s43" data-f="F181">43</a> Login and model names may differ (<span data-wiki="cloud-platforms.html">cloud platforms</span>).<a class="cite" href="#s44" data-f="F138">44</a></li>
+                <li><strong>Customers' data, or users in the EEA, Switzerland or the UK.</strong> Not Gemini's free tier: people may read texts there, and applications for users in these countries need the paid tier.<a class="cite" href="#s28" data-f="F108 F112">28</a></li>
+                <li><strong>Nothing may stay at the maker.</strong> By default all three keep something. Ask Anthropic<a class="cite" href="#s27" data-f="F204">27</a> or OpenAI<a class="cite" href="#s5" data-f="F104">5</a> for zero data retention, or set it up with Gemini on Google Cloud,<a class="cite" href="#s31" data-f="F226">31</a> where conversations stay 7 days by default.<a class="cite" href="#s45" data-f="F225">45</a> The main exceptions stand under <a href="#in-operation">In operation</a>.</li>
+                <li><strong>Long conversations stored at the maker.</strong> OpenAI: a <code>conversation</code> stays until deleted.<a class="cite" href="#s5" data-f="F52">5</a></li>
+                <li><strong>An official SDK for PHP.</strong> Claude.<a class="cite" href="#s33" data-f="F118">33</a></li>
+                <li><strong>Other models with your OpenAI code.</strong> For both of OpenAI's APIs: DeepSeek<a class="cite" href="#s46" data-f="F127">46</a><a class="cite" href="#s47" data-f="F210">47</a> and, on your own machine, Ollama;<a class="cite" href="#s48" data-f="F131 F209">48</a> neither can go on from an id, so send the history. For Chat Completions only: Google (beta)<a class="cite" href="#s49" data-f="F208">49</a> and Anthropic, whose address is meant for tests.<a class="cite" href="#s50" data-f="F122 F199">50</a> DeepSeek<a class="cite" href="#s47" data-f="F211">47</a> and Anthropic<a class="cite" href="#s50" data-f="F124">50</a> ignore most unsupported fields silently. Open Responses, an open specification, builds on the Responses API for several makers.<a class="cite" href="#s51" data-f="F135">51</a></li>
+                <li><strong>None of them.</strong> If people should only ask about your data in a chat product or coding agent they already use, connect that data through <a href="mcp.html">MCP</a>. For several makers behind one address, take a <span data-wiki="llm-gateway.html">gateway</span>, which passes requests on.</li>
+            </ul>
+        </section>
+
+        <section id="together">
+            <h2>How do you keep the choice open?</h2>
+            <p>Give each maker two functions: one builds the request, one reads the answer. The rest of the program, here the assistant of a shop, sees only an <code>Answer</code>. Nothing is sent; the answers are invented, in the forms that Anthropic,<a class="cite" href="#s3" data-f="F31">3</a> OpenAI<a class="cite" href="#s1" data-f="F35">1</a> and Google<a class="cite" href="#s13" data-f="F101">13</a> document.</p>
+            <figure class="code"><figcaption>llm.php (PHP 8.4 or later)</figcaption><pre><code data-file="examples/llm-apis/llm.php">final readonly class Answer // all that the rest of the program sees
+{
+    public function __construct(
+        public string $text,
+        public string $ended,
+        public ?int $in = null, // tokens
+        public ?int $out = null,
+        public ?string $id = null, // for the next turn
+    ) {}
+}
+
+const ENDED = [ // the words of the makers, by what they mean for the program
+    'done' =&gt; ['end_turn', 'stop_sequence', 'completed'],
+    'cut off' =&gt; ['max_tokens', 'model_context_window_exceeded',
+        'max_output_tokens', 'incomplete'],
+    'refused' =&gt; ['refusal', 'content_filter', 'safety', 'recitation',
+        'spii', 'language', 'prohibited_content', 'blocklist',
+        'content_blocked'],
+    'tool' =&gt; ['tool_use', 'function_call', 'requires_action'],
+];
+
+function ended(string $word): string
+{
+    $key = array_find_key(ENDED, fn($list) =&gt; in_array($word, $list, true));
+    return $key ?? $word; // a word that is not in the list stays as it came
+}
+
+// The content of all entries of one type, in one list.
+function blocks(array $entries, string $type): array
+{
+    $hits = array_filter($entries, fn($e) =&gt; $e['type'] === $type);
+    return array_merge(...array_column($hits, 'content'));
+}
+
+// The text of all blocks of one type.
+function text(array $blocks, string $type): string
+{
+    $hits = array_filter($blocks, fn($b) =&gt; $b['type'] === $type);
+    return implode('', array_column($hits, 'text'));
+}
+
+function readAnthropic(array $a): Answer
+{
+    $u = $a['usage']; // cached input is counted separately
+    $in = $u['input_tokens'] + ($u['cache_read_input_tokens'] ?? 0)
+        + ($u['cache_creation_input_tokens'] ?? 0);
+    return new Answer(text($a['content'], 'text'), ended($a['stop_reason']),
+        $in, $u['output_tokens'], $a['id']);
+}
+
+function readOpenAI(array $a): Answer
+{
+    $blocks = blocks($a['output'], 'message');
+    $types = array_column([...$a['output'], ...$blocks], 'type');
+    $word = match (true) {
+        in_array('refusal', $types, true) =&gt; 'refusal',
+        $a['status'] === 'incomplete' =&gt;
+            $a['incomplete_details']['reason'] ?? 'incomplete',
+        in_array('function_call', $types, true) =&gt; 'function_call',
+        default =&gt; $a['status'],
+    };
+    return new Answer(text($blocks, 'output_text'), ended($word),
+        $a['usage']['input_tokens'] ?? null,
+        $a['usage']['output_tokens'] ?? null, $a['id']);
+}
+
+function readGoogle(array $a): Answer
+{
+    if (isset($a['error'])) { // a blocked answer comes as an error
+        return new Answer('', ended($a['error']['code']));
+    }
+    $u = $a['usage']; // thoughts are counted separately
+    $out = $u['total_output_tokens'] + ($u['total_thought_tokens'] ?? 0);
+    return new Answer(text(blocks($a['steps'], 'model_output'), 'text'),
+        ended($a['status']), $u['total_input_tokens'], $out, $a['id']);
+}
+
+$makers = [ // to change the maker, change the name that the program asks for
+    'anthropic' =&gt; [askAnthropic(...), readAnthropic(...)],
+    'openai' =&gt; [askOpenAI(...), readOpenAI(...)],
+    'google' =&gt; [askGoogle(...), readGoogle(...)],
+];</code></pre></figure>
+            <p>Left out: the loop that prints; <code>requests.php</code>, whose functions <code>ask…</code> fill in the fields of <a href="#side-by-side">Request and answer</a>; and HTTP errors. Google's refusal is one of these: read the body before your client throws.<a class="cite" href="#s16" data-f="F191 F220">16</a></p>
+            <figure class="code"><figcaption>Output of llm.php</figcaption><pre><code data-run="examples/llm-apis/out.txt">answer             ended      in    out  text
+anthropic          done       45     14  Order A-1042 has been shipped.
+openai             done       41     11  Your lamp has been shipped.
+google             done       38     36  The lamp you ordered is on its way.
+anthropic-refused  refused    45      0  -
+openai-cut         cut off    41  32768  -
+google-refused     refused     -      -  -</code></pre></figure>
+            <p>Check <code>ended</code> before you use <code>text</code>. In <code>openai-cut</code> the limit, which counts thoughts too, was used up before the first visible word.<a class="cite" href="#s52" data-f="F197">52</a></p>
+
+            <h3>What such a layer cannot hide</h3>
+            <ul>
+                <li><strong>Settings.</strong> Claude refuses <code>temperature</code>,<a class="cite" href="#s8" data-f="F16">8</a> Gemini's Interactions <code>top_k</code>;<a class="cite" href="#s21" data-f="F175">21</a> at OpenAI it depends on the model (<a href="sampling.html">sampling</a>).</li>
+                <li><strong>Prompts.</strong> Even versions of one model may react differently, says OpenAI.<a class="cite" href="#s11" data-f="F153">11</a> Test again after a switch.</li>
+                <li><strong>Tools that run at the maker</strong>, such as web search: each has its own (<a href="tool-calling.html#in-practice">tool calling</a>).</li>
+                <li><strong>Stored conversations.</strong> An id means nothing to another maker.</li>
+                <li><strong><span data-wiki="streaming.html">Streaming</span>.</strong> The answer comes as events; a normal one ends with <code>message_stop</code>,<a class="cite" href="#s29" data-f="F222">29</a> <code>response.completed</code><a class="cite" href="#s9" data-f="F221">9</a> or <code>interaction.completed</code>,<a class="cite" href="#s17" data-f="F223">17</a> a cut-off one at OpenAI with <code>response.incomplete</code>.<a class="cite" href="#s53" data-f="F231">53</a> The functions above need whole answers.</li>
+            </ul>
+        </section>
+
+        <section id="confusions">
+            <h2>What gets mixed up?</h2>
+            <dl>
+                <dt>A subscription and the API</dt>
+                <dd>The API is billed separately from ChatGPT Plus<a class="cite" href="#s54" data-f="F165">54</a> and from the paid Claude plans.<a class="cite" href="#s55" data-f="F167">55</a> Some plans, such as Claude Max<a class="cite" href="#s55" data-f="F167">55</a> and Google AI Pro,<a class="cite" href="#s56" data-f="F168">56</a> add monthly credits for it.</dd>
+                <dt>Chat Completions and Responses</dt>
+                <dd>Responses is OpenAI's newer API: it returns typed items in place of messages<a class="cite" href="#s9" data-f="F34">9</a> and stores answers by default.<a class="cite" href="#s9" data-f="F173">9</a></dd>
+                <dt>The Gemini API and Google Cloud</dt>
+                <dd>Google offers Gemini twice: the Developer API on this page, for most developers, and one on Google Cloud with enterprise controls, where service accounts replace the key.<a class="cite" href="#s42" data-f="F144 F145">42</a></dd>
+                <dt>Is it a REST API?</dt>
+                <dd>Anthropic,<a class="cite" href="#s7" data-f="F10">7</a> OpenAI<a class="cite" href="#s11" data-f="F161">11</a> and Google<a class="cite" href="#s10" data-f="F196">10</a> say so. In REST each thing, a resource, has an address,<a class="cite" href="#s11" data-f="F161">11</a> as a stored answer does at OpenAI<a class="cite" href="#s57" data-f="F162">57</a> and Google.<a class="cite" href="#s2" data-f="F164">2</a> The work itself is one <code>POST</code>, whatever you ask.</dd>
+                <dt>An API and an agent SDK</dt>
+                <dd>OpenAI's Agents SDK, for example, is a separate library that organizes many requests.<a class="cite" href="#s34" data-f="F171">34</a></dd>
+                <dt>A model name and a model</dt>
+                <dd>A name can end. Anthropic gives at least 60 days' notice,<a class="cite" href="#s58" data-f="F148">58</a> OpenAI 6 months for generally available models,<a class="cite" href="#s59" data-f="F150">59</a> Google names the earliest possible shutdown day.<a class="cite" href="#s60" data-f="F154">60</a> Or it leads elsewhere: since December 1, 2026, <code>gemini-3.8-flash</code> answers for <code>gemini-2.5-pro</code>.<a class="cite" href="#s60" data-f="F156">60</a> Keep names in the configuration, shutdown dates in the calendar.</dd>
+            </dl>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The shop's rules stand in <code>instructions</code>, and the second question goes to OpenAI with <code>previous_response_id</code>. Why does the answer ignore the rules?</summary><p>They were not sent: <code>instructions</code> apply to one request. Put lasting rules into a <code>developer</code> message in the first <code>input</code>, which stays in the chain.<a class="cite" href="#s38" data-f="F48">38</a></p></details>
+            <details class="question"><summary>Your program checks for HTTP 200 and then shows the text of Claude's answer. What can go wrong?</summary><p>A refusal arrives with HTTP 200 too.<a class="cite" href="#s15" data-f="F64">15</a> So does an answer that was cut off.<a class="cite" href="#s15" data-f="F60 F63">15</a> Read <code>stop_reason</code> first.</p></details>
+            <details class="question"><summary>A customer comes back after a week, and your database holds only the id of the last answer. Which makers can go on?</summary><p>OpenAI, which stores answers for at least 30 days,<a class="cite" href="#s1" data-f="F45">1</a> and Google on the paid tier, with 55 days. Google's free tier has forgotten after a day,<a class="cite" href="#s2" data-f="F55">2</a> Claude's thread after an hour at most.<a class="cite" href="#s29" data-f="F41">29</a> With your own copy, all three can.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="tool-calling.html">Tool calling</a>: function calls at each maker</li>
+                <li><a href="prompt-anatomy.html">System, developer and user messages</a>: which text goes where</li>
+                <li><a href="context-window.html">Context window</a>: when the history gets too long</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S19"><a href="https://developers.openai.com/api/reference/resources/responses/methods/create" target="_blank" rel="noopener">Create a model response</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S15"><a href="https://ai.google.dev/gemini-api/docs/interactions-overview" target="_blank" rel="noopener">Interactions API</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S9"><a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages" target="_blank" rel="noopener">Using the Messages API</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S97"><a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data" target="_blank" rel="noopener">How long do you store my organization’s data?</a>. Anthropic Privacy Center. Read Dec 29, 2026.</li>
+                <li id="s5" data-s="S24"><a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener">Data controls in the OpenAI platform</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S58"><a href="https://ai.google.dev/gemini-api/docs/usage-policies" target="_blank" rel="noopener">Abuse monitoring</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S7"><a href="https://platform.claude.com/docs/en/api/overview" target="_blank" rel="noopener">API overview</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S8"><a href="https://platform.claude.com/docs/en/api/versioning" target="_blank" rel="noopener">API versions</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S1"><a href="https://developers.openai.com/api/docs/guides/migrate-to-responses" target="_blank" rel="noopener">Migrate to the Responses API</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S56"><a href="https://ai.google.dev/gemini-api/docs/webhooks" target="_blank" rel="noopener">Webhooks</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S27"><a href="https://developers.openai.com/api/reference/overview" target="_blank" rel="noopener">API overview</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S41"><a href="https://ai.google.dev/gemini-api/docs/api-versions" target="_blank" rel="noopener">API versions explained</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S16"><a href="https://ai.google.dev/api/interactions-api" target="_blank" rel="noopener">Gemini Interactions API</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S6"><a href="https://platform.claude.com/docs/en/api/messages/create" target="_blank" rel="noopener">Create a Message</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S11"><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener">Stop reasons and fallback</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S92"><a href="https://aistudio.google.com/docs/api-errors" target="_blank" rel="noopener">API errors</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S42"><a href="https://ai.google.dev/gemini-api/docs/migrate-to-interactions" target="_blank" rel="noopener">Migrating to the Interactions API</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S12"><a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">Claude API errors</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S20"><a href="https://developers.openai.com/api/docs/guides/error-codes" target="_blank" rel="noopener">Error codes</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S21"><a href="https://developers.openai.com/api/docs/guides/rate-limits" target="_blank" rel="noopener">Rate limits</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S36"><a href="https://ai.google.dev/gemini-api/docs/troubleshooting" target="_blank" rel="noopener">Troubleshooting guide</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S22"><a href="https://developers.openai.com/api/docs/guides/background" target="_blank" rel="noopener">Background mode</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S55"><a href="https://ai.google.dev/gemini-api/docs/background-execution" target="_blank" rel="noopener">Background execution</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S82"><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" target="_blank" rel="noopener">Batch processing</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S23"><a href="https://developers.openai.com/api/docs/guides/batch" target="_blank" rel="noopener">Batch API</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s26" data-s="S54"><a href="https://ai.google.dev/gemini-api/docs/batch-api" target="_blank" rel="noopener">Batch API</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s27" data-s="S33"><a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention" target="_blank" rel="noopener">API and data retention</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S38"><a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API Additional Terms of Service</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S10"><a href="https://platform.claude.com/docs/en/build-with-claude/message-threads" target="_blank" rel="noopener">Message threads</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S39"><a href="https://ai.google.dev/gemini-api/docs/zdr" target="_blank" rel="noopener">Zero data retention in the Gemini Developer API</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S100"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/zero-data-retention" target="_blank" rel="noopener">Zero data retention</a>. Google Cloud. Read Dec 29, 2026.</li>
+                <li id="s32" data-s="S101"><a href="https://docs.cloud.google.com/gemini/platform/models/safety/abuse-monitoring" target="_blank" rel="noopener">Abuse monitoring</a>. Google Cloud. Read Dec 29, 2026.</li>
+                <li id="s33" data-s="S43"><a href="https://packagist.org/packages/anthropic-ai/sdk" target="_blank" rel="noopener">Package anthropic-ai/sdk</a>. Packagist. Read Dec 28, 2026.</li>
+                <li id="s34" data-s="S25"><a href="https://developers.openai.com/api/docs/libraries" target="_blank" rel="noopener">SDKs and CLI</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s35" data-s="S35"><a href="https://ai.google.dev/gemini-api/docs/libraries" target="_blank" rel="noopener">Gemini API libraries</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s36" data-s="S47"><a href="https://github.com/google-gemini-php/client" target="_blank" rel="noopener">Repository google-gemini-php/client</a>. GitHub. Read Dec 28, 2026.</li>
+                <li id="s37" data-s="S78"><a href="https://ai.google.dev/gemini-api/docs/text-generation" target="_blank" rel="noopener">Text generation</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s38" data-s="S2"><a href="https://developers.openai.com/api/docs/guides/conversation-state" target="_blank" rel="noopener">Conversation state</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s39" data-s="S96"><a href="https://developers.openai.com/api/docs/guides/compaction" target="_blank" rel="noopener">Compaction</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s40" data-s="S87"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-openai.html" target="_blank" rel="noopener">OpenAI models in Amazon Bedrock</a>. Amazon Web Services. Read Dec 28, 2026.</li>
+                <li id="s41" data-s="S70"><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle" target="_blank" rel="noopener">Azure OpenAI in Microsoft Foundry Models v1 API</a>. Microsoft. Read Dec 28, 2026.</li>
+                <li id="s42" data-s="S71"><a href="https://ai.google.dev/gemini-api/docs/migrate-to-cloud" target="_blank" rel="noopener">Gemini Developer API vs. Gemini platform</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s43" data-s="S88"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai" target="_blank" rel="noopener">OpenAI partner models</a>. Google Cloud. Read Dec 28, 2026.</li>
+                <li id="s44" data-s="S67"><a href="https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock" target="_blank" rel="noopener">Claude in Amazon Bedrock</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s45" data-s="S99"><a href="https://docs.cloud.google.com/gemini/platform/models/capabilities/interactions/developer-guide" target="_blank" rel="noopener">Interactions API, developer guide</a>. Google Cloud. Read Dec 29, 2026.</li>
+                <li id="s46" data-s="S50"><a href="https://api-docs.deepseek.com/" target="_blank" rel="noopener">Your First API Call</a>. DeepSeek. Read Dec 28, 2026.</li>
+                <li id="s47" data-s="S98"><a href="https://api-docs.deepseek.com/guides/responses_api" target="_blank" rel="noopener">Using the Responses API</a>. DeepSeek. Read Dec 29, 2026.</li>
+                <li id="s48" data-s="S51"><a href="https://docs.ollama.com/api/openai-compatibility" target="_blank" rel="noopener">OpenAI compatibility</a>. Ollama. Read Dec 28, 2026.</li>
+                <li id="s49" data-s="S37"><a href="https://ai.google.dev/gemini-api/docs/openai" target="_blank" rel="noopener">OpenAI compatibility</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s50" data-s="S32"><a href="https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk" target="_blank" rel="noopener">OpenAI SDK compatibility</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s51" data-s="S49"><a href="https://www.openresponses.org/" target="_blank" rel="noopener">Open Responses</a>. Open Responses. Read Dec 28, 2026.</li>
+                <li id="s52" data-s="S26"><a href="https://developers.openai.com/api/docs/guides/reasoning" target="_blank" rel="noopener">Reasoning models</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s53" data-s="S79"><a href="https://developers.openai.com/api/docs/guides/structured-outputs" target="_blank" rel="noopener">Structured model outputs</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s54" data-s="S61"><a href="https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus" target="_blank" rel="noopener">What is ChatGPT Plus?</a>. OpenAI Help Center. Read Dec 28, 2026.</li>
+                <li id="s55" data-s="S59"><a href="https://support.claude.com/en/articles/9876003" target="_blank" rel="noopener">Why is Claude API usage billed separately from my paid Claude plan?</a>. Claude Help Center. Read Dec 28, 2026.</li>
+                <li id="s56" data-s="S62"><a href="https://ai.google.dev/gemini-api/docs/google-ai-plans" target="_blank" rel="noopener">Google AI plans</a>. Google. Read Dec 28, 2026.</li>
+                <li id="s57" data-s="S81"><a href="https://developers.openai.com/api/reference/resources/responses/methods/retrieve" target="_blank" rel="noopener">Get a model response</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s58" data-s="S28"><a href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener">Model deprecations</a>. Anthropic. Read Dec 28, 2026.</li>
+                <li id="s59" data-s="S4"><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener">Deprecations</a>. OpenAI. Read Dec 28, 2026.</li>
+                <li id="s60" data-s="S40"><a href="https://ai.google.dev/gemini-api/docs/deprecations" target="_blank" rel="noopener">Gemini deprecations</a>. Google. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

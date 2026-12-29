@@ -1,0 +1,10 @@
+pass    1: error 1.0832
+pass 1000: error 0.9151
+pass 1500: error 0.0459
+pass 5000: error 0.0030
+
+paid  shipped  answer  hidden 1  hidden 2
+   0        0    0.03      0.04      0.04
+   0        1    0.97      0.92      0.00
+   1        0    0.97      0.00      0.92
+   1        1    0.03      0.04      0.03

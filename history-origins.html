@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Origins to 1973: the first thinking machines - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="From Ada Lovelace's notes to the Lighthill report: the two old ideas behind today's AI, the small worlds they worked in, and what to ask of a demo.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Origins to 1973: the first thinking machines - AI Wiki">
+    <meta property="og:description" content="From Ada Lovelace's notes to the Lighthill report: the two old ideas behind today's AI, the small worlds they worked in, and what to ask of a demo.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/history-origins">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/history-origins">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#history">History</a><span aria-current="page">Origins to 1973: the first thinking machines</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>Origins to 1973: the first thinking machines</h1>
+        <p class="lead">Two ideas stand behind the AI products of today: rules and search written down by people, and behavior learned from examples. By 1973 both had worked in small worlds, such as a table with toy blocks,<a class="cite" href="#s1" data-f="F255">1</a> and had mostly failed to get out of them; much of the money was gone.<a class="cite" href="#s2" data-f="F241">2</a><a class="cite" href="#s3" data-f="F249">3</a> These years leave a developer four questions for every demo. The first: does it also work outside the world it was shown in?</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">27 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Recognize the two old ideas in an AI product of today</li>
+                <li>Explain what a single artificial neuron can learn and what it cannot</li>
+                <li>Put four questions to a demo or a promise</li>
+            </ul>
+        </aside>
+
+        <section id="at-a-glance">
+            <h2>The period at a glance</h2>
+            <div class="table"><table>
+                <thead><tr><th>Year</th><th>What appeared</th><th>What came of it</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row"><a href="#y1943">1943</a></th><td>A model of the nerve cell as a switch</td><td>A textbook of 2016 counts it among the predecessors of today's <a href="ai-ml-llm.html">neural networks</a><a class="cite" href="#s4" data-f="F11">4</a></td></tr>
+                    <tr><th scope="row"><a href="#y1948">1948</a></th><td>Text drawn word by word, by probability</td><td><a href="how-llms-work.html">Large language models</a> are still built by training them to predict words<a class="cite" href="#s5" data-f="F16">5</a></td></tr>
+                    <tr><th scope="row"><a href="#y1950">1950</a></th><td>Chess by looking ahead and scoring positions</td><td>The computer champion of 2016 still worked this way; a year later a program that had learned the scoring beat it<a class="cite" href="#s6" data-f="F80 F30 F79">6</a></td></tr>
+                    <tr><th scope="row"><a href="#y1954">1954</a></th><td>A machine translates prepared Russian sentences</td><td>At first about $410,000, later about $1.3 million more; by 1957 the method shown had given way to others<a class="cite" href="#s7" data-f="F86 F87">7</a><a class="cite" href="#s8" data-f="F45">8</a></td></tr>
+                    <tr><th scope="row"><a href="#y1956">1956</a></th><td>A summer of work at Dartmouth</td><td>No breakthrough, and a new branch of science<a class="cite" href="#s9" data-f="F55">9</a></td></tr>
+                    <tr><th scope="row"><a href="#y1958">1958</a></th><td>The perceptron, a machine that learns from examples</td><td>A book of 1969 works out what it cannot learn<a class="cite" href="#s3" data-f="F246 F247">3</a></td></tr>
+                    <tr><th scope="row"><a href="#y1965">1965</a></th><td>DENDRAL, a program that knows chemistry</td><td>Its makers had "discovered an expert system":<a class="cite" href="#s10" data-f="F232">10</a> the rules of specialists in a program</td></tr>
+                    <tr><th scope="row"><a href="#y1966">1966</a></th><td>The ALPAC report on machine translation</td><td>The substantial US funding for it ended for some twenty years<a class="cite" href="#s2" data-f="F241">2</a></td></tr>
+                    <tr><th scope="row"><a href="#y1973">1973</a></th><td>The Lighthill report on AI in Britain</td><td>Automation and brain studies were still funded; the work between them, robots included, was left without support<a class="cite" href="#s11" data-f="F262">11</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>Four stories run through these years:</p>
+            <ul>
+                <li><strong>Rules and search</strong>, at work today in driving directions:<a class="cite" href="#s12" data-f="F245">12</a> <a href="#y1950">1950</a>, <a href="#y1956">1956</a>, <a href="#y1957">1957</a>, <a href="#y1965">1965</a>, <a href="#y1968">1968</a>, <a href="#y1971">1971</a></li>
+                <li><strong>Learning from examples</strong>, the way a language model of today comes about:<a class="cite" href="#s5" data-f="F16">5</a> <a href="#y1943">1943</a>, <a href="#y1949">1949</a>, <a href="#y1958">1958</a>, <a href="#y1959">1959</a>, <a href="#y1960">1960</a>, <a href="#y1969">1969</a>, <a href="#y1970">1970</a></li>
+                <li><strong>Language</strong>: <a href="#y1948">1948</a>, <a href="#y1949">1949</a>, <a href="#y1954">1954</a>, <a href="#y1956">1956</a>, <a href="#y1966">1966</a></li>
+                <li><strong>Promises and what became of them</strong>: <a href="#y1954">1954</a>, <a href="#y1957">1957</a>, <a href="#y1958">1958</a>, <a href="#y1966">1966</a>, <a href="#y1967">1967</a>, <a href="#y1973">1973</a></li>
+            </ul>
+            <p>The first two are the ideas to look for in a product of today. A rule can be opened, read and changed. What was learned has no such line of text; it changes with other examples.</p>
+        </section>
+
+        <section id="y1843">
+            <h2>1843: a machine that does as it is ordered</h2>
+            <p>A calculating machine could write music. If sounds can be put into a form it can work on, Charles Babbage's Analytical Engine "might compose elaborate and scientific pieces of music",<a class="cite" href="#s13" data-f="F2">13</a> wrote Ada Lovelace in notes to her translation of an article on it.<a class="cite" href="#s14" data-f="F1">14</a> The engine was never built in full.<a class="cite" href="#s15" data-f="F4">15</a></p>
+            <p>Her Note G begins with a warning: a new subject is first overrated and then, "by a sort of natural reaction", undervalued.<a class="cite" href="#s13" data-f="F72">13</a> That is the pattern of the years from <a href="#y1954">1954</a> to <a href="#y1973">1973</a>. The engine itself "has no pretensions whatever to originate anything. It can do whatever we know how to order it to perform."<a class="cite" href="#s13" data-f="F3">13</a> Whoever says that a computer only does what it is told repeats Lovelace. Alan Turing answers in <a href="#y1950">1950</a>.</p>
+        </section>
+
+        <section id="y1936">
+            <h2>1936: one machine that can be any other</h2>
+            <p>The same laptop is an editor, a browser and a game, and nobody changes a wire in between. The reason is in a mathematical paper by Alan Turing, read to the London Mathematical Society on November 12.<a class="cite" href="#s16" data-f="F5">16</a> It describes simple computing machines, each built for one task, and then a single one that does the work of any of them once it finds that machine's description on its tape, the strip of symbols it reads.<a class="cite" href="#s16" data-f="F6">16</a> A machine has become a piece of data, and that is what a program is.</p>
+        </section>
+
+        <section id="y1943">
+            <h2>1943: the neuron as a switch</h2>
+            <p>A nerve cell fires or it does not. Warren McCulloch and Walter Pitts read this as true or false, and a net of cells became a net of logical statements.<a class="cite" href="#s17" data-f="F7">17</a> Their neuron is a switch with a threshold: it fires when the excitation that arrives is above this limit.<a class="cite" href="#s17" data-f="F8">17</a> Let <code>late</code> and <code>damaged</code> be 1 or 0 for an order in a shop, and add them up. With the threshold 0 the neuron fires as soon as one of them is 1: "late or damaged". With the threshold 1 it needs both: "late and damaged".</p>
+            <p>A person does the wiring: the structure of the net "does not change with time", the authors assumed.<a class="cite" href="#s17" data-f="F9">17</a> A person can also set the weights, the numbers that say how much each input counts. The first model that learned them from examples, says a textbook of 2016, was the perceptron of <a href="#y1958">1958</a>.<a class="cite" href="#s4" data-f="F11">4</a></p>
+        </section>
+
+        <section id="y1948">
+            <h2>1948: text drawn word by word</h2>
+            <figure class="code"><figcaption>A sample from Shannon's paper</figcaption><pre><code data-shown="S5">THE HEAD AND IN FRONTAL ATTACK ON
+AN ENGLISH WRITER THAT THE
+CHARACTER OF THIS POINT IS
+THEREFORE ANOTHER METHOD FOR THE
+LETTERS THAT THE TIME OF WHO EVER
+TOLD THE PROBLEM FOR AN UNEXPECTED</code></pre></figure>
+            <p>Nobody wrote this text. Claude Shannon drew it by hand from a book, much as the paper describes it for letters: note one, open another page, read on until it appears, note the one that follows, and go on with that.<a class="cite" href="#s18" data-f="F13">18</a> Each word is likely after the word before it, and nothing else counts.<a class="cite" href="#s18" data-f="F12">18</a> A few words at a time sound like English, the whole means nothing.<a class="cite" href="#s18" data-f="F71">18</a> Shannon stopped at pairs, because "the labor involved becomes enormous at the next stage".<a class="cite" href="#s18" data-f="F14">18</a></p>
+            <p>Machines do this labor now. Large language models are built "just by training them to predict words", says a textbook of 2026.<a class="cite" href="#s5" data-f="F16">5</a> Two other pages show how a model of today <a href="how-llms-work.html">computes the next word</a> and <a href="sampling.html">picks one</a>. The counting is older than Shannon: in 1913 Markov predicted vowels and consonants in Pushkin's "Eugene Onegin" this way.<a class="cite" href="#s5" data-f="F17">5</a></p>
+            <p><strong>A report in a drawer.</strong> Alan Turing described a network of artificial neurons, connected at random, that could be trained. The report, "Intelligent Machinery", came out 14 years after Turing's death.<a class="cite" href="#s19" data-f="F18">19</a></p>
+        </section>
+
+        <section id="y1949">
+            <h2>1949: learning is a stronger connection</h2>
+            <p><strong>Hebb's cells.</strong> What changes in a brain that has learned something? The connections, proposed Donald Hebb: a cell that again and again helps to fire another one gets better at it, through a lasting change in one or both.<a class="cite" href="#s20" data-f="F19">20</a> In the net of 1943 nothing changed.</p>
+            <p><strong>Weaver's code.</strong> "This is really written in English, but it has been coded in some strange symbols. I will now proceed to decode." So Warren Weaver had described a Russian text in 1947; on July 15, 1949 the sentence returned in a memorandum on translation by computer.<a class="cite" href="#s21" data-f="F20">21</a> The test followed in <a href="#y1954">1954</a>.</p>
+        </section>
+
+        <section id="y1950">
+            <h2>1950: a game for minds, a method for chess</h2>
+            <p><strong>The imitation game.</strong> Can machines think? Alan Turing put a game in place of the question: somebody asks, a person and a machine answer, and the one who asks has to tell them apart. The paper of October 1950<a class="cite" href="#s22" data-f="F21">22</a> added a forecast, not a pass mark for the test:<a class="cite" href="#s23" data-f="F23">23</a> in about fifty years an average interrogator would be right in no more than 70 percent of the cases after five minutes.<a class="cite" href="#s24" data-f="F22">24</a> It failed, say most commentators: in 2000 no program played that well.<a class="cite" href="#s23" data-f="F24">23</a> In a study of 2025 judges took GPT-4.5, told to play a person, for the human in 73 percent of the five-minute talks, and ELIZA, the program of <a href="#y1966">1966</a>, in 23.<a class="cite" href="#s25" data-f="F84">25</a></p>
+            <p>Why write an adult's mind, Turing asked, when one could write a child's and teach it?<a class="cite" href="#s24" data-f="F25">24</a> The teacher would "often be very largely ignorant of quite what is going on inside".<a class="cite" href="#s24" data-f="F26">24</a> That is the answer to Lovelace: a machine that has learned does things that nobody ordered.</p>
+            <p><strong>Chess without calculating everything.</strong> A game of 40 moves can run in 10<sup>120</sup> ways, by Claude Shannon's estimate, so no machine can try them all.<a class="cite" href="#s26" data-f="F27">26</a> The way out: look some moves ahead (a search), give the positions found there a score (an evaluation function), and assume that the opponent picks what is worst for you.<a class="cite" href="#s26" data-f="F28">26</a> Such a machine "will not learn by mistakes", Shannon warned; a person had to improve the program.<a class="cite" href="#s26" data-f="F29">26</a> Stockfish, winner of the computer championship TCEC in 2016, still chose its moves by weighted scores and a search.<a class="cite" href="#s6" data-f="F80 F30">6</a> In 2017 it won none of 100 games against AlphaZero, which looks ahead too but had learned its scoring from games against itself.<a class="cite" href="#s6" data-f="F79">6</a></p>
+        </section>
+
+        <section id="y1951">
+            <h2>1951: a guess, a maze and a mate in two</h2>
+            <p><strong>Guessing letters.</strong> A person guessed a text symbol by symbol and hit 79 of 102 at the first try.<a class="cite" href="#s27" data-f="F31">27</a> From such tests Claude Shannon estimated that a letter of English carries about one bit, the answer to one yes-or-no question, when up to a hundred letters before it are known;<a class="cite" href="#s27" data-f="F32">27</a> a plain text file spends eight. The rest can be guessed, as by a language model of today, which gives a probability to each possible next word.<a class="cite" href="#s5" data-f="F85">5</a></p>
+            <p><strong>SNARC.</strong> Marvin Minsky's learning machine had 40 artificial neurons, was as big as a grand piano and slowly learned to run a maze. The theory behind it, that reward can teach a net wired at random,<a class="cite" href="#s28" data-f="F82">28</a> "wasn't good enough", its builder concluded.<a class="cite" href="#s29" data-f="F34">29</a> MIT calls the machine the first neural network simulator.<a class="cite" href="#s30" data-f="F33">30</a></p>
+            <p><strong>Mate in two.</strong> Dietrich Prinz's chess program in Manchester tried every move until it found the mate.<a class="cite" href="#s15" data-f="F35">15</a> For two moves that works.</p>
+        </section>
+
+        <section id="y1952">
+            <h2>1952: a program plays draughts</h2>
+            <p>Three points for a king, one for a piece: so Christopher Strachey's program scored the positions it could reach, mostly three moves ahead, in draughts, the British name of checkers.<a class="cite" href="#s31" data-f="F37">31</a> It is Shannon's recipe for chess on a simpler board. By the summer it could play a complete game, Strachey reported.<a class="cite" href="#s15" data-f="F36">15</a> It could not, says David Link, who got it running again: nothing in the code sees that a game is over.<a class="cite" href="#s31" data-f="F77">31</a> The Stanford Encyclopedia of Philosophy calls it the "first working AI program";<a class="cite" href="#s15" data-f="F36">15</a> a first version is probably older than the chess program of <a href="#y1951">1951</a>.<a class="cite" href="#s15" data-f="F35">15</a><a class="cite" href="#s31" data-f="F77">31</a> In the United States Arthur Samuel's first checkers program ran on an IBM 701.<a class="cite" href="#s32" data-f="F38">32</a></p>
+        </section>
+
+        <section id="y1954">
+            <h2>1954: 250 words open the purse</h2>
+            <p>Every six or seven seconds an IBM 701 turned a Russian sentence into an English one, on January 7 in New York.<a class="cite" href="#s33" data-f="F39 F40">33</a> The program had six rules<a class="cite" href="#s33" data-f="F40">33</a> and a dictionary of 250 words, only those that the chosen sentences needed.<a class="cite" href="#s8" data-f="F41">8</a> What it could not do was left out of the sentences: no negation, no question, no second clause.<a class="cite" href="#s8" data-f="F43">8</a></p>
+            <p>Leon Dostert of Georgetown University, IBM's partner, named a time: "five, perhaps three years hence" machine translation in important fields "may well be an accomplished fact".<a class="cite" href="#s33" data-f="F42">33</a> What came first was money: about $410,000 in three grants from 1956 to 1958, about three quarters of it from the Central Intelligence Agency, then about $1.3 million more from the agency until 1963.<a class="cite" href="#s7" data-f="F86 F87">7</a> After studying the code of the demonstration for a few months the group gave up its method for others.<a class="cite" href="#s8" data-f="F45">8</a></p>
+            <p>The demonstration showed a machine that translates these sentences; the forecast and the money were about a machine that translates Russian. The bill came in <a href="#y1966">1966</a>.</p>
+            <p><strong>Neurons on a computer.</strong> Minsky's net of <a href="#y1951">1951</a> had been hardware, with little motors.<a class="cite" href="#s28" data-f="F82">28</a> Belmont Farley and Wesley Clark of MIT ran theirs as a program, the first simulations on a computer, says the Stanford Encyclopedia of Philosophy.<a class="cite" href="#s15" data-f="F46">15</a></p>
+        </section>
+
+        <section id="y1955">
+            <h2>1955: the field gets its name</h2>
+            <p>"The term was chosen to nail the flag to the mast", John McCarthy recalled:<a class="cite" href="#s9" data-f="F50">9</a> it was to say openly that the work was about machines that behave intelligently.<a class="cite" href="#s9" data-f="F75">9</a> The term was "artificial intelligence". It stood in a proposal of August 31, in which McCarthy, Marvin Minsky, Nathaniel Rochester and Claude Shannon asked for ten people and two months in the next summer. That was to bring "a significant advance" on at least one of their problems.<a class="cite" href="#s34" data-f="F47 F49">34</a></p>
+            <p>The plan rested on a conjecture: "every aspect of learning or any other feature of intelligence can in principle be so precisely described that a machine can be made to simulate it".<a class="cite" href="#s34" data-f="F48">34</a> To a developer this is a sentence about specifications: whoever can describe a thing precisely enough gets the program. That works for algebra. What makes a good translation is much harder to write down, and there the second idea takes over: show the machine examples.</p>
+            <p><strong>A program that learns.</strong> Arthur Samuel finished his first checkers program with learning and showed it on television the next February, see <a href="#y1959">1959</a>.<a class="cite" href="#s32" data-f="F51">32</a><a class="cite" href="#s35" data-f="F58">35</a></p>
+        </section>
+
+        <section id="y1956">
+            <h2>1956: a summer at Dartmouth</h2>
+            <p>John McCarthy had asked for $13,500 and two months, the Rockefeller Foundation offered $7,500 and five weeks.<a class="cite" href="#s36" data-f="F52">36</a> The workshop at Dartmouth College in New Hampshire<a class="cite" href="#s34" data-f="F76">34</a> lasted about eight weeks all the same;<a class="cite" href="#s37" data-f="F53">37</a> only three people stayed for all of it.<a class="cite" href="#s37" data-f="F54">37</a> Allen Newell and Herbert Simon came for a few days with a program, the Logic Theorist, and were "the stars of the show", McCarthy recalled.<a class="cite" href="#s9" data-f="F83">9</a> The planned report was never written.<a class="cite" href="#s34" data-f="F56">34</a> The hoped-for breakthrough did not come. What came, McCarthy said in 2006, was the idea of artificial intelligence as a branch of science.<a class="cite" href="#s9" data-f="F55">9</a></p>
+            <p><strong>Logic Theorist.</strong> How does a program find a proof without trying everything? This one follows heuristics, rules of thumb for which step looks promising. The paper on it is a specification;<a class="cite" href="#s38" data-f="F57">38</a> the results came a year later.</p>
+            <p><strong>Against counting words.</strong> However many of the preceding words are counted, the statistics of <a href="#y1948">1948</a> come no closer to the grammar of English, argued Noam Chomsky.<a class="cite" href="#s39" data-f="F59">39</a> Many linguists left such statistics alone for decades.<a class="cite" href="#s5" data-f="F60">5</a> Speech recognition brought them back in 1975, at IBM and at Carnegie Mellon;<a class="cite" href="#s5" data-f="F81">5</a> in <a href="history-winters.html#y1988">1988</a> they translate.</p>
+        </section>
+
+        <section id="y1957">
+            <h2>1957: 38 proofs and a promise</h2>
+            <p><strong>Logic Theorist, the result.</strong> The program of Newell, Simon and J. C. Shaw was given the first 52 theorems of a chapter in "Principia Mathematica", a book that builds mathematics on logic. It proved 38, about half of them in less than a minute each.<a class="cite" href="#s40" data-f="F61">40</a> A search through all possibilities would have taken hundreds or thousands of years for proofs that it found in minutes, its authors estimated.<a class="cite" href="#s40" data-f="F62">40</a> A rule of thumb buys speed and gives no guarantee that a proof is found.</p>
+            <p><strong>General Problem Solver.</strong> A parcel is in Berlin and should be in Madrid. The difference is a distance, so take a truck; the truck is not at the warehouse, so call the driver. The next program, of about 1957, worked like this, from the difference between state and goal to an action that makes it smaller.<a class="cite" href="#s41" data-f="F68">41</a> Newell and Simon called it perhaps the first that keeps problem solving apart from the single task.<a class="cite" href="#s41" data-f="F69">41</a> An <a href="what-is-an-agent.html">agent</a> of today goes step by step too, and a language model chooses the action.</p>
+            <p><strong>A promise with a date.</strong> On November 14 Herbert Simon told a meeting of operations researchers<a class="cite" href="#s42" data-f="F65">42</a> that "within ten years a digital computer will be the world's chess champion".<a class="cite" href="#s43" data-f="F66">43</a> It took forty, until <a href="history-learning.html#y1997">1997</a>.<a class="cite" href="#s6" data-f="F67">6</a></p>
+            <p><strong>The perceptron on paper.</strong> Frank Rosenblatt proposed a machine that learns to respond to pictures.<a class="cite" href="#s44" data-f="F63">44</a></p>
+        </section>
+
+        <section id="y1958">
+            <h2>1958: the perceptron learns left from right</h2>
+            <p>The cards had a mark on the left or on the right, and that was the whole task. After 50 trials an IBM 704 had taught itself to tell them apart, as Cornell University tells the story;<a class="cite" href="#s45" data-f="F275">45</a> the New York Times counted 97 right answers in 100 trials.<a class="cite" href="#s3" data-f="F203">3</a> The program was Frank Rosenblatt's perceptron, shown to the press in Washington in July.<a class="cite" href="#s3" data-f="F201">3</a></p>
+            <p>The perceptron is a neuron like that of <a href="#y1943">1943</a> that learns its weights.<a class="cite" href="#s4" data-f="F11">4</a> It adds up its inputs, each multiplied by a weight, and says yes when the sum is above a threshold. In the learning rule for which Rosenblatt later had a proof (<a href="#y1960">1960</a>), a right answer changes nothing; after a wrong one the weights are corrected.<a class="cite" href="#s46" data-f="F218">46</a></p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 350" role="img" aria-labelledby="d1t">
+                    <title id="d1t">A perceptron with two inputs, late and damaged. Each input is multiplied by its weight, the results are added up, and the sum is compared with a threshold. The answer is yes or no. From a wrong answer a dashed line leads back to each of the two weights.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="24" y="8" width="180" height="44" rx="10"/>
+                    <text class="d-text" x="114" y="35" text-anchor="middle">late: 1 or 0</text>
+                    <rect class="d-box" x="256" y="8" width="180" height="44" rx="10"/>
+                    <text class="d-text" x="346" y="35" text-anchor="middle">damaged: 1 or 0</text>
+                    <line class="d-line" x1="130" y1="53" x2="190" y2="119" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="330" y1="53" x2="270" y2="119" marker-end="url(#arrow)"/>
+                    <text class="d-text strong" x="136" y="96" text-anchor="end">weight 1</text>
+                    <text class="d-text strong" x="324" y="96">weight 2</text>
+                    <rect class="d-box hot" x="130" y="121" width="200" height="44" rx="10"/>
+                    <text class="d-text strong" x="230" y="149" text-anchor="middle">Sum</text>
+                    <line class="d-line" x1="230" y1="166" x2="230" y2="201" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="105" y="203" width="250" height="44" rx="10"/>
+                    <text class="d-text strong" x="230" y="231" text-anchor="middle">Above the threshold?</text>
+                    <line class="d-line" x1="230" y1="248" x2="230" y2="283" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="130" y="285" width="200" height="44" rx="10"/>
+                    <text class="d-text" x="230" y="313" text-anchor="middle">Answer: yes or no</text>
+                    <path class="d-line hot dash" d="M129 307 H34 V91 H60" marker-end="url(#arrow)"/>
+                    <path class="d-line hot dash" d="M331 307 H426 V91 H400" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="80" y="299" text-anchor="middle">wrong</text>
+                    <text class="d-text small" x="380" y="299" text-anchor="middle">wrong</text>
+                </svg>
+                <figcaption>A perceptron with the two inputs of 1943. The dashed way back to the weights is taken only after a wrong answer.</figcaption>
+            </figure>
+
+            <p><strong>What was promised.</strong> The Navy expected a computer that "will be able to walk, talk, see, write, reproduce itself and be conscious of its existence", wrote the New York Times.<a class="cite" href="#s3" data-f="F202">3</a> Rosenblatt promised much as well: "the first machine which is capable of having an original idea".<a class="cite" href="#s45" data-f="F288">45</a> The scientific paper of the same year was more careful: "Name the object left of the square" was already too hard for the perceptron, because it asks how two things relate.<a class="cite" href="#s47" data-f="F73 F204">47</a></p>
+            <p><strong>The opposite idea.</strong> "In order for a program to be capable of learning something it must first be capable of being told it", wrote John McCarthy.<a class="cite" href="#s48" data-f="F206">48</a> The paper's example, the way from the desk at home to the airport, took 17 premises, and how a program would collect them stayed open.<a class="cite" href="#s48" data-f="F207">48</a></p>
+        </section>
+
+        <section id="y1959">
+            <h2>1959: a program beats its author</h2>
+            <p>After 8 or 10 hours of machine play a computer could beat the person who had programmed it at checkers, Arthur Samuel reported.<a class="cite" href="#s32" data-f="F209">32</a> It had been given the rules of the game, "a sense of direction" that made it press on toward a win,<a class="cite" href="#s32" data-f="F309">32</a> and a list of features of a position that might matter. How much each of them counts, for good or bad, it found out itself.<a class="cite" href="#s32" data-f="F281">32</a> So a person chose what to look at, and the machine learned the weights, like the perceptron of <a href="#y1958">1958</a>.</p>
+            <p><strong>How strong was it?</strong> Samuel tried two ways of learning.<a class="cite" href="#s32" data-f="F281">32</a> The version that learned positions by heart was better than an average novice and clearly no expert;<a class="cite" href="#s32" data-f="F210">32</a> the one that adjusted the weights came near "a better-than-average player".<a class="cite" href="#s32" data-f="F282">32</a> A victory over its author is a measurement with one opponent; for others see <a href="#y1962">1962</a>.</p>
+            <p>Samuel hoped that learning from experience would in the end make much of the detailed programming unnecessary.<a class="cite" href="#s32" data-f="F272">32</a> The name "machine learning" was coined by Samuel, says IBM.<a class="cite" href="#s49" data-f="F208">49</a></p>
+            <p><strong>Pandemonium.</strong> A letter is held up to a crowd of demons. Each looks for its own letter and shouts the louder the more of it is there, and a decision demon picks the loudest: this is Oliver Selfridge's model of recognition by many small parts.<a class="cite" href="#s50" data-f="F211">50</a> One part of its learning, the choice of new demons, "did not do what we hoped",<a class="cite" href="#s50" data-f="F212">50</a> Selfridge told a conference at the end of 1958;<a class="cite" href="#s51" data-f="F293">51</a> the talk was printed in 1959.<a class="cite" href="#s52" data-f="F294">52</a></p>
+        </section>
+
+        <section id="y1960">
+            <h2>1960: LISP, motors and a partner</h2>
+            <p><strong>LISP.</strong> John McCarthy's paper of April presented the language that the AI group at MIT had made<a class="cite" href="#s53" data-f="F213">53</a> for experiments with the Advice Taker, the program proposed in <a href="#y1958">1958</a> that can be told things.<a class="cite" href="#s53" data-f="F286">53</a> LISP's interpreter was <code>eval</code>, a function from the paper, which Steve Russell had coded by hand.<a class="cite" href="#s54" data-f="F214">54</a></p>
+            <p><strong>The Mark I.</strong> Built as a machine and described in 1960,<a class="cite" href="#s46" data-f="F297">46</a> the perceptron filled a laboratory room, and motors turned its 512 weights.<a class="cite" href="#s3" data-f="F274">3</a> It learned the 26 letters of one alphabet in a fixed position, and that was about its limit;<a class="cite" href="#s46" data-f="F296">46</a> two typefaces at once were too much.<a class="cite" href="#s46" data-f="F216">46</a></p>
+            <p><strong>A proof.</strong> In February Rosenblatt published a first proof that the learning rule finds a solution in finite time if there is one. Rosenblatt's report of March 1961 calls it not rigorous and gives a better one, which owes much to others.<a class="cite" href="#s46" data-f="F280 F219">46</a></p>
+            <p><strong>A partner.</strong> J. C. R. Licklider kept a log at work: about 85 percent of the time for "thinking" went into getting ready to think.<a class="cite" href="#s55" data-f="F271">55</a> The essay "Man-Computer Symbiosis" wanted to hand this part to the computer.</p>
+        </section>
+
+        <section id="y1961">
+            <h2>1961: a robot at work, a program in an exam</h2>
+            <p>The Unimate cost $65,000 to make and was sold for $18,000.<a class="cite" href="#s56" data-f="F221">56</a> It stacked hot pieces of die-cast metal in a General Motors plant in Trenton, New Jersey, the first industrial robot on a production line, says the International Federation of Robotics.<a class="cite" href="#s56" data-f="F276">56</a> It had nothing to decide: the arm obeyed "step-by-step commands stored on a magnetic drum".<a class="cite" href="#s56" data-f="F298">56</a></p>
+            <p>SAINT, the doctoral thesis of James Slagle at MIT,<a class="cite" href="#s57" data-f="F278">57</a> was a program that got 54 integration problems from the final exams in freshman calculus and solved 52, in two minutes each on average.<a class="cite" href="#s58" data-f="F222">58</a> The rules of calculus stand in a book, and in such a world a program made of rules is strong.</p>
+        </section>
+
+        <section id="y1962">
+            <h2>1962: one won game</h2>
+            <p>Robert Nealey, who called himself a master of checkers, lost a game to Samuel's program, and the win became a legend. In fact Nealey's results in tournaments "never justified such a claim";<a class="cite" href="#s59" data-f="F223">59</a> the rematch, played by mail, went to Nealey with one win and five draws;<a class="cite" href="#s59" data-f="F224">59</a> and in 1966 the program met two leading players and lost all eight games.<a class="cite" href="#s59" data-f="F225">59</a></p>
+        </section>
+
+        <section id="y1963">
+            <h2>1963: the Pentagon pays</h2>
+            <p>Project MAC at MIT was to let many people use one computer at the same time. The letters stood for "Multiple Access Computing", in the AI group for "Machine Aided Cognition".<a class="cite" href="#s60" data-f="F285 F307">60</a> The project began on July 1 with $2,220,000 from ARPA, the research agency of the US Department of Defense.<a class="cite" href="#s60" data-f="F226">60</a> About a third of the project's resources went to MIT's Artificial Intelligence Group.<a class="cite" href="#s60" data-f="F279">60</a> One customer of this size can start a field, and it can set the conditions: see <a href="#y1970">1970</a>.</p>
+        </section>
+
+        <section id="y1964">
+            <h2>1964: algebra homework in English</h2>
+            <p>The number of customers Tom gets is twice the square of 20% of the number of his advertisements, and he runs 45. How many customers does he get? STUDENT, a program by Daniel Bobrow, read such problems in English and answered 162.<a class="cite" href="#s61" data-f="F228 F268">61</a> It took "a comfortable, but restricted set" of English,<a class="cite" href="#s62" data-f="F227">62</a> cut to fit its patterns. Those "are really just tricks", judges Peter Norvig's textbook: they miss how a sentence is built, and the approach was dropped.<a class="cite" href="#s61" data-f="F229">61</a></p>
+        </section>
+
+        <section id="y1965">
+            <h2>1965: a program that knows chemistry</h2>
+            <p>DENDRAL, begun in the spring of 1965, worked out molecules from the data of a mass spectrometer, an instrument that weighs their fragments.<a class="cite" href="#s10" data-f="F230">10</a> Its chemistry was at first written into LISP code. Some years later Bruce Buchanan moved it "into a table of explicit rules separated from the internal operations of the system".<a class="cite" href="#s10" data-f="F231">10</a> Developers know this refactoring: what had been buried in procedures could be read, checked and changed.</p>
+            <p>Joshua Lederberg, one of its makers, said in 1987: "we were trying to invent AI, and in the process discovered an expert system".<a class="cite" href="#s10" data-f="F232">10</a> An expert system holds the knowledge of specialists as rules and applies them to a new case. It is as good as these rules, and somebody has to write them and keep them current, see <a href="history-winters.html#y1976">1976</a>.</p>
+            <p><strong>Two opposite voices.</strong> Two of four kinds of intelligent activity can be programmed, argued Hubert Dreyfus; progress in the other two "must await an entirely different sort of computer", and its only prototype was the human brain.<a class="cite" href="#s63" data-f="F290 F233">63</a> "The survival of man depends on the early construction of an ultraintelligent machine", wrote I. J. Good.<a class="cite" href="#s64" data-f="F234">64</a><a class="cite" href="#s65" data-f="F295">65</a></p>
+        </section>
+
+        <section id="y1966">
+            <h2>1966: ELIZA talks, translation loses funding</h2>
+            <figure class="code"><figcaption>ELIZA answers in capitals</figcaption><pre><code data-shown="S120">Men are all alike.
+IN WHAT WAY?
+They're always bugging us about
+  something or other.
+CAN YOU THINK OF A SPECIFIC
+  EXAMPLE?</code></pre></figure>
+            <p><strong>ELIZA.</strong> The program seems to listen. It looks for a key word, turns the sentence into an answer by a rule that belongs to this word,<a class="cite" href="#s66" data-f="F283">66</a> and has an empty remark ready when it finds none.<a class="cite" href="#s66" data-f="F299">66</a> "It seems that you hate me" becomes "What makes you think I hate you":<a class="cite" href="#s66" data-f="F284">66</a> the understanding is brought along by the person who reads it. In the paper by Joseph Weizenbaum that prints the dialogue above<a class="cite" href="#s66" data-f="F236">66</a> it plays a psychiatrist, because in such a talk one side is free to "assume the pose of knowing almost nothing of the real world".<a class="cite" href="#s66" data-f="F237">66</a> One of its main aims so far, the paper says, was to hide that it did not understand.<a class="cite" href="#s66" data-f="F238">66</a> ELIZA was not written in LISP, as people believed for 50 years, but in MAD-SLIP, a language with Weizenbaum's own tools for lists.<a class="cite" href="#s66" data-f="F235">66</a><a class="cite" href="#s67" data-f="F239">67</a></p>
+            <p><strong>The bill for 1954.</strong> A committee known as ALPAC told the US government that there was "no immediate or predictable prospect of useful machine translation".<a class="cite" href="#s7" data-f="F240">7</a> It counted $20 million in ten years, closely related subjects included;<a class="cite" href="#s7" data-f="F269">7</a> for translation itself $12 to 13 million is nearer, thinks the historian John Hutchins.<a class="cite" href="#s2" data-f="F270">2</a> The substantial American funding ended for some twenty years, though some projects went on.<a class="cite" href="#s2" data-f="F241 F292">2</a></p>
+            <p><strong>Shakey.</strong> The research institute SRI began a robot and worked on it until 1972. It could plan, find a route and move simple objects,<a class="cite" href="#s68" data-f="F242">68</a> in rooms prepared for it with blocks and ramps.<a class="cite" href="#s12" data-f="F243">12</a></p>
+        </section>
+
+        <section id="y1967">
+            <h2>1967: a chess program enters a tournament</h2>
+            <p>Simon's ten years were over, and the world champion was still a person.<a class="cite" href="#s6" data-f="F67">6</a> But MacHack VI by Richard Greenblatt was the first program to play a person in a tournament, says the Computer History Museum, and it earned a rating of 1400, "the level of a good high-school player".<a class="cite" href="#s69" data-f="F244">69</a></p>
+        </section>
+
+        <section id="y1968">
+            <h2>1968: A* finds the way</h2>
+            <p>Shakey, the robot begun in <a href="#y1966">1966</a>, never became a practical tool.<a class="cite" href="#s12" data-f="F243">12</a> The search made for its routes did. Peter Hart, Nils Nilsson and Bertram Raphael published A* (say "A star").<a class="cite" href="#s70" data-f="F273">70</a> Its heuristic is an estimate of the way still left to the goal, and it tells the program where to look first.<a class="cite" href="#s71" data-f="F310">71</a> If the estimate is never longer than the real way, as with the straight line on a map, A* is guaranteed to find the path of minimum cost; if it sometimes is, the search may miss that path.<a class="cite" href="#s71" data-f="F310">71</a> A floor with blocks and a country with roads are the same thing for it: points, connections and costs. The Computer History Museum names driving directions and computer games among its uses today.<a class="cite" href="#s12" data-f="F245">12</a></p>
+        </section>
+
+        <section id="y1969">
+            <h2>1969: what one layer cannot learn</h2>
+            <p>Two yes-or-no facts are enough to defeat a perceptron. "Late or damaged: ask a person" it learns. "Paid or shipped, but not both: something is wrong" it does not. The sum of <a href="#y1958">1958</a> shows why: <code>weight1 × paid + weight2 × shipped = threshold</code> is the equation of a straight line. A single neuron can only draw one such line between the yes and the no, and here none fits.<a class="cite" href="#s3" data-f="F247">3</a> Programmers call the second task exclusive or, XOR. Limits of this kind are the subject of "Perceptrons", a book by Marvin Minsky and Seymour Papert.<a class="cite" href="#s3" data-f="F246">3</a></p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 300" role="img" aria-labelledby="d2t">
+                    <title id="d2t">Two planes with four points each, one point for each combination of two facts. On the left, late or damaged: three points say yes, one says no, and a straight line runs between them. On the right, paid or shipped but not both: the two yes points stand on one diagonal, the two no points on the other, and the same line leaves a no among the yes points.</title>
+                    <text class="d-text strong" x="120" y="24" text-anchor="middle">OR</text>
+                    <text class="d-text strong" x="350" y="24" text-anchor="middle">XOR</text>
+                    <line class="d-line" x1="40" y1="256" x2="222" y2="256" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="40" y1="256" x2="40" y2="62" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="270" y1="256" x2="452" y2="256" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="270" y1="256" x2="270" y2="62" marker-end="url(#arrow)"/>
+                    <line class="d-line hot" x1="48" y1="138" x2="156" y2="246"/>
+                    <line class="d-line hot dash" x1="278" y1="138" x2="386" y2="246"/>
+                    <circle class="d-box" cx="76" cy="218" r="21"/>
+                    <text class="d-text" x="76" y="223" text-anchor="middle">no</text>
+                    <circle class="d-box hot" cx="184" cy="218" r="21"/>
+                    <text class="d-text" x="184" y="223" text-anchor="middle">yes</text>
+                    <circle class="d-box hot" cx="76" cy="110" r="21"/>
+                    <text class="d-text" x="76" y="115" text-anchor="middle">yes</text>
+                    <circle class="d-box hot" cx="184" cy="110" r="21"/>
+                    <text class="d-text" x="184" y="115" text-anchor="middle">yes</text>
+                    <circle class="d-box" cx="306" cy="218" r="21"/>
+                    <text class="d-text" x="306" y="223" text-anchor="middle">no</text>
+                    <circle class="d-box hot" cx="414" cy="218" r="21"/>
+                    <text class="d-text" x="414" y="223" text-anchor="middle">yes</text>
+                    <circle class="d-box hot" cx="306" cy="110" r="21"/>
+                    <text class="d-text" x="306" y="115" text-anchor="middle">yes</text>
+                    <circle class="d-box" cx="414" cy="110" r="21"/>
+                    <text class="d-text" x="414" y="115" text-anchor="middle">no</text>
+                    <text class="d-text small" x="76" y="278" text-anchor="middle">0</text>
+                    <text class="d-text small" x="130" y="278" text-anchor="middle">late</text>
+                    <text class="d-text small" x="184" y="278" text-anchor="middle">1</text>
+                    <text class="d-text small" x="24" y="223" text-anchor="middle">0</text>
+                    <text class="d-text small" x="24" y="115" text-anchor="middle">1</text>
+                    <text class="d-text small" x="16" y="52">damaged</text>
+                    <text class="d-text small" x="306" y="278" text-anchor="middle">0</text>
+                    <text class="d-text small" x="360" y="278" text-anchor="middle">paid</text>
+                    <text class="d-text small" x="414" y="278" text-anchor="middle">1</text>
+                    <text class="d-text small" x="254" y="223" text-anchor="middle">0</text>
+                    <text class="d-text small" x="254" y="115" text-anchor="middle">1</text>
+                    <text class="d-text small" x="246" y="52">shipped</text>
+                </svg>
+                <figcaption>Each circle is one kind of order with its right answer. For OR one straight line parts the yes from the no. For XOR every straight line, the dashed one too, leaves at least one circle on the wrong side.</figcaption>
+            </figure>
+
+            <p>Here is the learning rule <a href="#y1958">from above</a> in PHP; the threshold is corrected together with the weights.</p>
+            <figure class="code"><figcaption>perceptron.php</figcaption><pre><code data-file="examples/history-origins/perceptron.php">&lt;?php
+declare(strict_types=1);
+// Each order: two yes-or-no facts and the right answer (1 = yes, 0 = no).
+$tasks = [
+    'late OR damaged: ask a person' =&gt;
+        [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]],
+    'paid OR shipped, but not both: something is wrong' =&gt;
+        [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]],
+];
+
+foreach ($tasks as $task =&gt; $orders) {
+    echo "$task\n";
+    $weight1 = $weight2 = $threshold = 0; // the neuron knows nothing yet
+
+    for ($pass = 1; $pass &lt;= 1000; $pass++) {
+        $wrong = 0;
+        foreach ($orders as [$first, $second, $right]) {
+            $sum = $weight1 * $first + $weight2 * $second;
+            $answer = $sum &gt; $threshold ? 1 : 0;
+
+            // The learning rule. A right answer: $error is 0, nothing changes.
+            // A missed "yes" (1) makes the next "yes" easier, a wrong "yes"
+            // (-1) makes it harder. Only facts that were present count.
+            $error = $right - $answer;
+            $weight1 += $error * $first;
+            $weight2 += $error * $second;
+            $threshold -= $error;
+            $wrong += abs($error);
+        }
+        if ($pass &lt;= 4 || $pass === 1000) {
+            echo "  pass $pass: $wrong of 4 wrong, weights now $weight1",
+                " and $weight2, threshold $threshold\n";
+        }
+        if ($wrong === 0) {
+            break; // all four orders answered right: the task is learned
+        }
+    }
+}</code></pre></figure>
+            <figure class="code"><figcaption>Output</figcaption><pre><code data-run="examples/history-origins/out.txt">late OR damaged: ask a person
+  pass 1: 1 of 4 wrong, weights now 0 and 1, threshold -1
+  pass 2: 2 of 4 wrong, weights now 1 and 1, threshold -1
+  pass 3: 1 of 4 wrong, weights now 1 and 1, threshold 0
+  pass 4: 0 of 4 wrong, weights now 1 and 1, threshold 0
+paid OR shipped, but not both: something is wrong
+  pass 1: 2 of 4 wrong, weights now -1 and 0, threshold 0
+  pass 2: 3 of 4 wrong, weights now -1 and 0, threshold -1
+  pass 3: 4 of 4 wrong, weights now -1 and 0, threshold -1
+  pass 4: 4 of 4 wrong, weights now -1 and 0, threshold -1
+  pass 1000: 4 of 4 wrong, weights now -1 and 0, threshold -1</code></pre></figure>
+            <p>The first task is learned by the fourth pass. In the second the neuron walks in a circle: from the third pass on each of the four orders is answered wrong when its turn comes, the four corrections cancel each other out, and every pass ends with the weights it began with. Rosenblatt's proof (<a href="#y1960">1960</a>) holds for tasks that have a solution; with any other the learning never stops.<a class="cite" href="#s72" data-f="F220">72</a> A second layer, a neuron that gets the answers of other neurons as its inputs, solves the task, and <a href="history-winters.html#y1986">1986</a> shows how it learns.</p>
+            <p><strong>What the book left open.</strong> Would more layers help? The authors doubted it, called the doubt an "intuitive judgement" and left the answer to research.<a class="cite" href="#s3" data-f="F248">3</a> The book is often blamed for the end of the money for neural networks. The sociologist Mikel Olazaran heard another order of events from the people involved: it seems that the Navy and ARPA no longer paid for Rosenblatt's projects in the second half of the 1960s.<a class="cite" href="#s3" data-f="F249 F291">3</a> A colleague at Cornell blamed the rule of <a href="#y1970">1970</a>.<a class="cite" href="#s3" data-f="F289">3</a></p>
+            <p><strong>The frame problem.</strong> A rule says that moving a block changes its place. That the block keeps its color follows from no rule, so somebody has to write down what does not change. McCarthy and Patrick Hayes gave the problem its name.<a class="cite" href="#s73" data-f="F250">73</a></p>
+        </section>
+
+        <section id="y1970">
+            <h2>1970: errors traced backwards</h2>
+            <p>How much does a rounding error early in a long calculation spoil the result? In a Copenhagen park Seppo Linnainmaa had the idea of going through the calculation backwards, from the result to the inputs, to see what each step contributes.<a class="cite" href="#s74" data-f="F251">74</a> Others had used the idea in the 1960s, in chemical engineering and for electronic circuits.<a class="cite" href="#s74" data-f="F301">74</a> Networks with several layers are trained with this calculation today,<a class="cite" href="#s75" data-f="F302">75</a> see <a href="history-winters.html#y1986">1986</a>.</p>
+            <p><strong>A condition for the money.</strong> Under the Mansfield Amendment to the Pentagon's budget for 1970, research was to be supported only with "direct relevance for some military need".<a class="cite" href="#s3" data-f="F252">3</a></p>
+        </section>
+
+        <section id="y1971">
+            <h2>1971: SHRDLU moves blocks</h2>
+            <figure class="code"><figcaption>From the demonstration dialogue of SHRDLU</figcaption><pre><code data-shown="S145">Person: DOES A STEEPLE
+Computer interrupting: SORRY, I
+  DON'T KNOW THE WORD "STEEPLE".
+Person: A "STEEPLE" IS A STACK
+  WHICH CONTAINS TWO GREEN CUBES
+  AND A PYRAMID.
+Computer: I UNDERSTAND.
+Person: ARE THERE ANY STEEPLES NOW?
+Computer: NO.
+Person: BUILD ONE.
+Computer: OK. (does it)</code></pre></figure>
+            <p>Terry Winograd's program stopped at an unknown word,<a class="cite" href="#s76" data-f="F254">76</a> learned it from a definition and acted on it.<a class="cite" href="#s76" data-f="F266">76</a> The report came out in February 1971.<a class="cite" href="#s76" data-f="F253">76</a> All of this happened in a world of blocks, though. The methods would not stretch to a wider one, James Lighthill judged in the report published in <a href="#y1973">1973</a>, because the number of combinations explodes.<a class="cite" href="#s1" data-f="F255">1</a></p>
+            <p><strong>A target that can be measured.</strong> For ARPA's new speech project a study group asked for connected speech, a vocabulary of 1,000 words and less than 10% errors in meaning.<a class="cite" href="#s77" data-f="F256">77</a> For the result see <a href="history-winters.html#y1976">1976</a>.</p>
+        </section>
+
+        <section id="y1972">
+            <h2>1972: Prolog comes out of French</h2>
+            <p>The project was to process French. What stayed was the language made for it, Prolog, by Alain Colmerauer and Philippe Roussel: a first version at the end of 1971, a more definite one a year later.<a class="cite" href="#s78" data-f="F257">78</a> A Prolog program is a list of clauses, facts and rules such as "an order that is lost is refunded". Somebody asks a question, and the machine searches the clauses for an answer. The first large program answered questions in French and had 610 clauses.<a class="cite" href="#s78" data-f="F258">78</a></p>
+        </section>
+
+        <section id="y1973">
+            <h2>1973: the Lighthill report</h2>
+            <p>"In no part of the field have the discoveries made so far produced the major impact that was then promised", wrote the mathematician James Lighthill; "then" was around 1950 and 1960, a time of high hopes.<a class="cite" href="#s1" data-f="F260 F303">1</a> The chair of the British Science Research Council had asked for the report in September 1971;<a class="cite" href="#s11" data-f="F259">11</a> it is dated July 1972<a class="cite" href="#s1" data-f="F303">1</a> and came out in 1973.<a class="cite" href="#s11" data-f="F304">11</a> It named one general cause: the field had not taken the combinatorial explosion seriously.<a class="cite" href="#s1" data-f="F261">1</a> With each further block, word or move the possibilities multiply, as in the chess of <a href="#y1950">1950</a>: what is quick in a small world takes forever in a large one.</p>
+            <p><strong>The answer.</strong> Lighthill had sorted the field into automation, brain studies and the work between the two, robots included.<a class="cite" href="#s11" data-f="F262">11</a> None of the three has a place for the main scientific activity of the field, replied McCarthy.<a class="cite" href="#s79" data-f="F263">79</a> In June the BBC showed Lighthill in a debate with McCarthy, Donald Michie and Richard Gregory.<a class="cite" href="#s80" data-f="F277">80</a></p>
+            <p><strong>The money.</strong> The council went on to fund automation and brain studies separately and left the work between them without support.<a class="cite" href="#s11" data-f="F262">11</a> Whether the years after the report deserve the name "AI winter" is a question for <a href="history-winters.html#y1974">1974</a>.</p>
+            <p><strong>WABOT-1.</strong> Waseda University finished a humanoid robot that could walk, grip and carry things and talk with a person in Japanese.<a class="cite" href="#s81" data-f="F305">81</a> It estimated the robot's mind as "the mental faculty of a one-and-half-year-old child"; how, it does not say.<a class="cite" href="#s81" data-f="F265">81</a></p>
+        </section>
+
+        <section id="questions">
+            <h2>Four questions for a demo of today</h2>
+            <aside class="key-idea"><p class="label">Key idea</p><p>A demonstration shows that a system works in the world it was shown in. Everything about a larger world is still a promise.</p></aside>
+            <ol>
+                <li><strong>Does it also work outside the world it was shown in?</strong> In <a href="#y1954">1954</a> the dictionary held the words of the prepared sentences and no others.<a class="cite" href="#s8" data-f="F41">8</a> A bad answer today is a second demo with the seller's own documents. Bring yours, with the questions that customers asked last week.</li>
+                <li><strong>Who chose the examples, and how did the others end?</strong> The one game won in <a href="#y1962">1962</a> became the story; the eight lost in 1966 did not.<a class="cite" href="#s59" data-f="F225">59</a> "Look what it did here" is a bad answer; a good one says how many cases were tried and how many failed.</li>
+                <li><strong>Does it understand, or do people read that into it?</strong> The ELIZA of <a href="#y1966">1966</a> was meant to hide that it did not understand.<a class="cite" href="#s66" data-f="F238">66</a> "It sounds so natural" is a bad answer. Ask something whose answer you can check, and something that has no answer.</li>
+                <li><strong>Who promises what, by when, and how will it be measured?</strong> The promise of <a href="#y1957">1957</a>, a chess champion "within ten years", was wrong, but anybody could check it.<a class="cite" href="#s43" data-f="F66">43</a> A bad answer is "soon" and "better". The speech project of <a href="#y1971">1971</a> had a number of words and a limit for errors before it started.<a class="cite" href="#s77" data-f="F256">77</a></li>
+            </ol>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="history-winters.html">1974 to 1996: expert systems and two AI winters</a>: how the rules became a business, and how networks came back</li>
+                <li><a href="history-learning.html">1997 to 2016: machines learn from data</a>: the chess champion falls, and learning from examples takes over</li>
+                <li><a href="how-llms-work.html">How an LLM produces text</a>: what became of the next word by its probability</li>
+                <li><a href="ai-ml-llm.html">AI, machine learning, LLM: what contains what</a>: which of the two ideas fits a task of today</li>
+                <li><span data-wiki="ai-people.html">People who shaped AI</span>: who the names on this page were and what else they made</li>
+                <li><span data-wiki="ai-history.html">History of AI, year by year</span>: every period on one page</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S136"><a href="http://www.chilton-computing.org.uk/inf/literature/reports/lighthill_report/p001.htm" target="_blank" rel="noopener">Artificial Intelligence: A General Survey</a>. J. Lighthill, 1973, copy at Chilton Computing. Read Dec 28, 2026.</li>
+                <li id="s2" data-s="S124"><a href="https://www.mt-archive.net/90/MTNI-1996-Hutchins.pdf" target="_blank" rel="noopener">ALPAC: the (in)famous report</a>. J. Hutchins, MT News International 14, June 1996, copy at the Machine Translation Archive. Read Dec 28, 2026.</li>
+                <li id="s3" data-s="S141"><a href="https://gwern.net/doc/ai/nn/1993-olazaran.pdf" target="_blank" rel="noopener">A Sociological History of the Neural Network Controversy</a>. M. Olazaran, Advances in Computers 37, 1993, copy at gwern.net. Read Dec 28, 2026.</li>
+                <li id="s4" data-s="S49"><a href="https://www.deeplearningbook.org/contents/intro.html" target="_blank" rel="noopener">Deep Learning, chapter 1</a>. I. Goodfellow, Y. Bengio and A. Courville, 2016. Read Dec 28, 2026.</li>
+                <li id="s5" data-s="S48"><a href="https://web.stanford.edu/~jurafsky/slp3/3.pdf" target="_blank" rel="noopener">Speech and Language Processing, chapter 3: N-gram Language Models</a>. D. Jurafsky and J. H. Martin, draft of August 19, 2026. Read Dec 28, 2026.</li>
+                <li id="s6" data-s="S50"><a href="https://arxiv.org/abs/1712.01815" target="_blank" rel="noopener">Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm</a>. D. Silver and others, arXiv, December 2017. Read Dec 28, 2026.</li>
+                <li id="s7" data-s="S123"><a href="https://www.mt-archive.net/50/ALPAC-1966.pdf" target="_blank" rel="noopener">Language and Machines: Computers in Translation and Linguistics</a>. Automatic Language Processing Advisory Committee (ALPAC), 1966, copy at the Machine Translation Archive. Read Dec 28, 2026.</li>
+                <li id="s8" data-s="S18"><a href="https://open.unive.it/hitrade/books/HutchinsFirst.pdf" target="_blank" rel="noopener">The first public demonstration of machine translation: the Georgetown-IBM system, 7th January 1954</a>. J. Hutchins, copy at the University of Venice. Read Dec 28, 2026.</li>
+                <li id="s9" data-s="S53"><a href="http://www-formal.stanford.edu/jmc/slides/dartmouth/dartmouth/node1.html" target="_blank" rel="noopener">The Dartmouth Workshop, as planned and as it happened</a>. J. McCarthy, Stanford University, October 2006. Read Dec 28, 2026.</li>
+                <li id="s10" data-s="S142"><a href="https://digirepo.nlm.nih.gov/pdf/nlm:nlmuid-101584906X8012-doc" target="_blank" rel="noopener">How DENDRAL was conceived and born</a>. J. Lederberg, talk of November 5, 1987, National Library of Medicine. Read Dec 28, 2026.</li>
+                <li id="s11" data-s="S148"><a href="https://discovery.ucl.ac.uk/10105726/3/Agar_What%20is%20science%20for,%20the%20Lighthill%20report%20and%20the%20purpose%20of%20artificial%20intelligence%20research,%20revised%20for%20BJHS.pdf" target="_blank" rel="noopener">What is science for? The Lighthill report and the purpose of artificial intelligence research</a>. J. Agar, University College London. Read Dec 28, 2026.</li>
+                <li id="s12" data-s="S127"><a href="https://www.computerhistory.org/revolution/artificial-intelligence-robotics/13/289" target="_blank" rel="noopener">Shakey</a>. Computer History Museum. Read Dec 28, 2026.</li>
+                <li id="s13" data-s="S1"><a href="https://www.fourmilab.ch/babbage/sketch.html" target="_blank" rel="noopener">Sketch of The Analytical Engine</a>. L. F. Menabrea, 1842, with the notes of the translator, Ada Lovelace, 1843, copy at Fourmilab. Read Dec 28, 2026.</li>
+                <li id="s14" data-s="S61"><a href="https://www.computerhistory.org/babbage/adalovelace/" target="_blank" rel="noopener">Ada Lovelace</a>. Computer History Museum. Read Dec 28, 2026.</li>
+                <li id="s15" data-s="S8"><a href="https://plato.stanford.edu/entries/computing-history/" target="_blank" rel="noopener">The Modern History of Computing</a>. Stanford Encyclopedia of Philosophy. Read Dec 28, 2026.</li>
+                <li id="s16" data-s="S2 S3"><a href="https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf" target="_blank" rel="noopener">On Computable Numbers, with an Application to the Entscheidungsproblem</a>. A. M. Turing, London Mathematical Society, November 1936, copy at the University of Virginia. Read Dec 28, 2026.</li>
+                <li id="s17" data-s="S4"><a href="https://www.cs.cmu.edu/~./epxing/Class/10715/reading/McCulloch.and.Pitts.pdf" target="_blank" rel="noopener">A Logical Calculus of the Ideas Immanent in Nervous Activity</a>. W. S. McCulloch and W. Pitts, Bulletin of Mathematical Biophysics 5, 1943, copy of a reprint at Carnegie Mellon University. Read Dec 28, 2026.</li>
+                <li id="s18" data-s="S5"><a href="https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf" target="_blank" rel="noopener">A Mathematical Theory of Communication</a>. C. E. Shannon, Bell System Technical Journal 27, July and October 1948, copy at Harvard University. Read Dec 28, 2026.</li>
+                <li id="s19" data-s="S46"><a href="https://www.cs.virginia.edu/~robins/Alan_Turing%27s_Forgotten_Ideas.pdf" target="_blank" rel="noopener">Alan Turing's Forgotten Ideas in Computer Science</a>. B. J. Copeland and D. Proudfoot, Scientific American, April 1999, copy at the University of Virginia. Read Dec 28, 2026.</li>
+                <li id="s20" data-s="S28"><a href="https://archive.org/details/in.ernet.dli.2015.226341" target="_blank" rel="noopener">The Organization of Behavior</a>. D. O. Hebb, 1949, scan at the Internet Archive. Read Dec 28, 2026.</li>
+                <li id="s21" data-s="S10"><a href="https://aclanthology.org/1952.earlymt-1.1.pdf" target="_blank" rel="noopener">Translation</a>. W. Weaver, memorandum of July 15, 1949, copy in the ACL Anthology. Read Dec 28, 2026.</li>
+                <li id="s22" data-s="S38"><a href="https://plato.stanford.edu/entries/turing/" target="_blank" rel="noopener">Alan Turing</a>. Stanford Encyclopedia of Philosophy. Read Dec 28, 2026.</li>
+                <li id="s23" data-s="S13"><a href="https://plato.stanford.edu/entries/turing-test/" target="_blank" rel="noopener">The Turing Test</a>. Stanford Encyclopedia of Philosophy. Read Dec 28, 2026.</li>
+                <li id="s24" data-s="S12"><a href="https://courses.cs.umbc.edu/471/papers/turing.pdf" target="_blank" rel="noopener">Computing Machinery and Intelligence</a>. A. M. Turing, Mind 59, October 1950, copy at UMBC. Read Dec 28, 2026.</li>
+                <li id="s25" data-s="S162"><a href="https://arxiv.org/abs/2503.23674" target="_blank" rel="noopener">Large Language Models Pass the Turing Test</a>. C. R. Jones and B. K. Bergen, arXiv, March 2025. Read Dec 29, 2026.</li>
+                <li id="s26" data-s="S14 S161"><a href="https://archive.computerhistory.org/projects/chess/related_materials/text/2-0%20and%202-1.Programming_a_computer_for_playing_chess.shannon/2-0%20and%202-1.Programming_a_computer_for_playing_chess.shannon.062303002.pdf" target="_blank" rel="noopener">Programming a Computer for Playing Chess</a>. C. E. Shannon, Philosophical Magazine 41, March 1950, copy at the Computer History Museum. Read Dec 29, 2026.</li>
+                <li id="s27" data-s="S15"><a href="https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf" target="_blank" rel="noopener">Prediction and Entropy of Printed English</a>. C. E. Shannon, Bell System Technical Journal 30, January 1951, copy at Princeton University. Read Dec 28, 2026.</li>
+                <li id="s28" data-s="S42"><a href="https://www.webofstories.com/play/marvin.minsky/136" target="_blank" rel="noopener">Building my randomly wired neural network machine</a>. M. Minsky, Web of Stories, recorded in January 2011. Read Dec 28, 2026.</li>
+                <li id="s29" data-s="S51"><a href="https://www.webofstories.com/play/marvin.minsky/137" target="_blank" rel="noopener">Show and tell: My neural network machine</a>. M. Minsky, Web of Stories, recorded in January 2011. Read Dec 28, 2026.</li>
+                <li id="s30" data-s="S16"><a href="https://news.mit.edu/2016/marvin-minsky-obituary-0125" target="_blank" rel="noopener">Marvin Minsky dies at 88</a>. MIT News, January 2016. Read Dec 28, 2026.</li>
+                <li id="s31" data-s="S45"><a href="https://www.computerconservationsociety.org/resurrection/res60.htm" target="_blank" rel="noopener">Programming ENTER: Christopher Strachey's Draughts Program</a>. D. Link, Resurrection 60, Computer Conservation Society, winter 2012/3. Read Dec 28, 2026.</li>
+                <li id="s32" data-s="S39"><a href="https://www.cs.virginia.edu/~evans/greatworks/samuel1959.pdf" target="_blank" rel="noopener">Some Studies in Machine Learning Using the Game of Checkers</a>. A. L. Samuel, IBM Journal, July 1959, copy at the University of Virginia. Read Dec 28, 2026.</li>
+                <li id="s33" data-s="S20"><a href="https://web.archive.org/web/2005/http://www-03.ibm.com/ibm/history/exhibits/701/701_translator.html" target="_blank" rel="noopener">701 Translator</a>. IBM, press release of January 8, 1954, copy in the Wayback Machine. Read Dec 28, 2026.</li>
+                <li id="s34" data-s="S21"><a href="http://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html" target="_blank" rel="noopener">A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence</a>. J. McCarthy, M. L. Minsky, N. Rochester and C. E. Shannon, August 31, 1955, copy at Stanford University. Read Dec 28, 2026.</li>
+                <li id="s35" data-s="S41"><a href="https://web.archive.org/web/2012/http://www-03.ibm.com/ibm/history/ibm100/us/en/icons/ibm700series/impacts/" target="_blank" rel="noopener">The IBM 700 Series</a>. IBM, copy in the Wayback Machine. Read Dec 28, 2026.</li>
+                <li id="s36" data-s="S55"><a href="https://resource.rockarch.org/?p=22217" target="_blank" rel="noopener">"A Roomful of Brains": Early Advances in Computer Science and Artificial Intelligence</a>. Rockefeller Archive Center. Read Dec 28, 2026.</li>
+                <li id="s37" data-s="S23"><a href="http://raysolomonoff.com/dartmouth/dartray.pdf" target="_blank" rel="noopener">Ray Solomonoff and the Dartmouth Summer Research Project in Artificial Intelligence, 1956</a>. G. Solomonoff. Read Dec 28, 2026.</li>
+                <li id="s38" data-s="S25"><a href="https://www.rand.org/pubs/papers/P868.html" target="_blank" rel="noopener">The Logic Theory Machine: A Complex Information Processing System</a>. A. Newell and H. A. Simon, RAND, 1956. Read Dec 28, 2026.</li>
+                <li id="s39" data-s="S47"><a href="https://chomsky.info/wp-content/uploads/195609-.pdf" target="_blank" rel="noopener">Three Models for the Description of Language</a>. N. Chomsky, 1956, copy at chomsky.info. Read Dec 28, 2026.</li>
+                <li id="s40" data-s="S34"><a href="https://cse.buffalo.edu/~rapaport/Papers/Papers.by.Others/newell-etal58-EltsThHProbSlvg-PsyRev.pdf" target="_blank" rel="noopener">Elements of a Theory of Human Problem Solving</a>. A. Newell, J. C. Shaw and H. A. Simon, Psychological Review 65, 1958, copy at the University at Buffalo. Read Dec 28, 2026.</li>
+                <li id="s41" data-s="S158"><a href="https://home.csulb.edu/~cwallis/382/readings/482/Newell&amp;Simonpssh.1976.html" target="_blank" rel="noopener">Computer Science as Empirical Inquiry: Symbols and Search</a>. A. Newell and H. A. Simon, Turing Award lecture, printed in 1976, copy at California State University, Long Beach. Read Dec 29, 2026.</li>
+                <li id="s42" data-s="S58"><a href="https://econpapers.repec.org/RePEc:inm:oropre:v:6:y:1958:i:1:p:1-10" target="_blank" rel="noopener">Heuristic Problem Solving: The Next Advance in Operations Research</a>. H. A. Simon and A. Newell, Operations Research 6, 1958, abstract at EconPapers. Read Dec 28, 2026.</li>
+                <li id="s43" data-s="S59"><a href="https://quoteinvestigator.com/2024/04/18/ai-prediction/" target="_blank" rel="noopener">Prediction About AI Systems</a>. Quote Investigator, April 2024. Read Dec 28, 2026.</li>
+                <li id="s44" data-s="S35"><a href="https://arxiv.org/abs/1810.04053" target="_blank" rel="noopener">The 30-Year Cycle In The AI Debate</a>. J.-M. Chauvet, arXiv, October 2018, quotes Rosenblatt's report of 1957. Read Dec 28, 2026.</li>
+                <li id="s45" data-s="S102"><a href="https://news.cornell.edu/stories/2019/09/professors-perceptron-paved-way-ai-60-years-too-soon" target="_blank" rel="noopener">Professor's perceptron paved the way for AI, 60 years too soon</a>. Cornell Chronicle, September 2019. Read Dec 28, 2026.</li>
+                <li id="s46" data-s="S143"><a href="https://archive.org/details/DTIC_AD0256582" target="_blank" rel="noopener">Principles of Neurodynamics</a>. F. Rosenblatt, Cornell Aeronautical Laboratory, March 1961, scan at the Internet Archive. Read Dec 28, 2026.</li>
+                <li id="s47" data-s="S101"><a href="https://homepages.math.uic.edu/~lreyzin/papers/rosenblatt58.pdf" target="_blank" rel="noopener">The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain</a>. F. Rosenblatt, Psychological Review 65, 1958, copy at the University of Illinois Chicago. Read Dec 28, 2026.</li>
+                <li id="s48" data-s="S104"><a href="http://jmc.stanford.edu/articles/mcc59/mcc59.pdf" target="_blank" rel="noopener">Programs with Common Sense</a>. J. McCarthy, talk of 1958, copy at Stanford University. Read Dec 28, 2026.</li>
+                <li id="s49" data-s="S17"><a href="https://www.ibm.com/history/early-games" target="_blank" rel="noopener">The games that helped AI evolve</a>. IBM. Read Dec 28, 2026.</li>
+                <li id="s50" data-s="S153"><a href="https://gwern.net/doc/ai/nn/1959-selfridge.pdf" target="_blank" rel="noopener">Pandemonium: A Paradigm for Learning</a>. O. G. Selfridge, 1959, copy at gwern.net. Read Dec 28, 2026.</li>
+                <li id="s51" data-s="S105"><a href="http://jmc.stanford.edu/articles/mcc59.html" target="_blank" rel="noopener">Programs with Common Sense, the author's note on the paper</a>. J. McCarthy, Stanford University. Read Dec 28, 2026.</li>
+                <li id="s52" data-s="S108"><a href="https://aitopics.org/doc/classics:504E1BAC/" target="_blank" rel="noopener">Pandemonium: A Paradigm for Learning</a>. O. G. Selfridge, 1959, record at AITopics. Read Dec 28, 2026.</li>
+                <li id="s53" data-s="S110"><a href="http://jmc.stanford.edu/articles/recursive/recursive.pdf" target="_blank" rel="noopener">Recursive Functions of Symbolic Expressions and Their Computation by Machine, Part I</a>. J. McCarthy, April 1960, copy at Stanford University. Read Dec 28, 2026.</li>
+                <li id="s54" data-s="S103"><a href="http://jmc.stanford.edu/articles/lisp/lisp.pdf" target="_blank" rel="noopener">History of Lisp</a>. J. McCarthy, Stanford University, February 1979. Read Dec 28, 2026.</li>
+                <li id="s55" data-s="S109"><a href="https://groups.csail.mit.edu/medg/people/psz/Licklider.html" target="_blank" rel="noopener">Man-Computer Symbiosis</a>. J. C. R. Licklider, IRE Transactions on Human Factors in Electronics 1, March 1960, copy at MIT. Read Dec 28, 2026.</li>
+                <li id="s56" data-s="S111"><a href="https://ifr.org/robot-history" target="_blank" rel="noopener">Robot History</a>. International Federation of Robotics. Read Dec 28, 2026.</li>
+                <li id="s57" data-s="S112"><a href="https://dspace.mit.edu/handle/1721.1/11997" target="_blank" rel="noopener">A Heuristic Program that Solves Symbolic Integration Problems in Freshman Calculus: Symbolic Automatic Integrator (SAINT)</a>. J. R. Slagle, doctoral thesis, MIT, 1961. Read Dec 28, 2026.</li>
+                <li id="s58" data-s="S152"><a href="https://interlisp.org/history/bibliography/eiatqtvr/" target="_blank" rel="noopener">A Heuristic Program that Solves Symbolic Integration Problems in Freshman Calculus</a>. J. R. Slagle, Journal of the ACM 10, October 1963, abstract at Interlisp.org. Read Dec 28, 2026.</li>
+                <li id="s59" data-s="S144"><a href="https://web.archive.org/web/2020/https://webdocs.cs.ualberta.ca/~chinook/project/legacy.html" target="_blank" rel="noopener">Arthur Samuel's Legacy</a>. Chinook project, University of Alberta, copy in the Wayback Machine. Read Dec 28, 2026.</li>
+                <li id="s60" data-s="S113"><a href="https://www.multicians.org/project-mac.html" target="_blank" rel="noopener">Project MAC</a>. Multicians.org. Read Dec 28, 2026.</li>
+                <li id="s61" data-s="S149"><a href="https://github.com/norvig/paip-lisp/blob/main/docs/chapter7.md" target="_blank" rel="noopener">Paradigms of Artificial Intelligence Programming, chapter 7: STUDENT</a>. P. Norvig, GitHub. Read Dec 28, 2026.</li>
+                <li id="s62" data-s="S115"><a href="https://dspace.mit.edu/handle/1721.1/5922" target="_blank" rel="noopener">Natural Language Input for a Computer Problem Solving System</a>. D. G. Bobrow, MIT, March 1964. Read Dec 28, 2026.</li>
+                <li id="s63" data-s="S57"><a href="https://www.rand.org/pubs/papers/P3244.html" target="_blank" rel="noopener">Alchemy and Artificial Intelligence</a>. H. L. Dreyfus, RAND, 1965. Read Dec 28, 2026.</li>
+                <li id="s64" data-s="S117"><a href="https://vtechworks.lib.vt.edu/handle/10919/89424" target="_blank" rel="noopener">Speculations Concerning the First Ultraintelligent Machine</a>. I. J. Good, 1965, abstract at Virginia Tech. Read Dec 28, 2026.</li>
+                <li id="s65" data-s="S62"><a href="https://plato.stanford.edu/entries/artificial-intelligence/" target="_blank" rel="noopener">Artificial Intelligence</a>. Stanford Encyclopedia of Philosophy. Read Dec 28, 2026.</li>
+                <li id="s66" data-s="S119 S120"><a href="https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf" target="_blank" rel="noopener">ELIZA, a Computer Program for the Study of Natural Language Communication between Man and Machine</a>. J. Weizenbaum, Communications of the ACM 9, January 1966, copy at Stanford University. Read Dec 28, 2026.</li>
+                <li id="s67" data-s="S146"><a href="https://arxiv.org/html/2501.06707" target="_blank" rel="noopener">ELIZA Reanimated: The world's first chatbot restored on the world's first time sharing system</a>. R. Lane and others, arXiv, January 2025. Read Dec 28, 2026.</li>
+                <li id="s68" data-s="S125"><a href="https://www.sri.com/hoi/shakey-the-robot/" target="_blank" rel="noopener">Shakey the Robot</a>. SRI. Read Dec 29, 2026.</li>
+                <li id="s69" data-s="S151"><a href="https://www.computerhistory.org/chess/getting-going/" target="_blank" rel="noopener">Getting Going</a>. Mastering the Game, Computer History Museum. Read Dec 28, 2026.</li>
+                <li id="s70" data-s="S160"><a href="https://ai.stanford.edu/~nilsson/OnlinePubs-Nils/PublishedPapers/astar.pdf" target="_blank" rel="noopener">A Formal Basis for the Heuristic Determination of Minimum Cost Paths</a>. P. E. Hart, N. J. Nilsson and B. Raphael, 1968, copy at Stanford University. Read Dec 29, 2026.</li>
+                <li id="s71" data-s="S164"><a href="https://theory.stanford.edu/~amitp/GameProgramming/Heuristics.html" target="_blank" rel="noopener">Heuristics</a>. A. Patel, Amit's Thoughts on Pathfinding, Stanford University. Read Dec 29, 2026.</li>
+                <li id="s72" data-s="S150"><a href="https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote03.html" target="_blank" rel="noopener">Lecture 3: The Perceptron</a>. Cornell University, course CS 4780, 2018. Read Dec 28, 2026.</li>
+                <li id="s73" data-s="S156"><a href="https://plato.stanford.edu/entries/frame-problem/" target="_blank" rel="noopener">The Frame Problem</a>. Stanford Encyclopedia of Philosophy. Read Dec 28, 2026.</li>
+                <li id="s74" data-s="S133"><a href="https://ftp.gwdg.de/pub/misc/EMIS/journals/DMJDMV/vol-ismp/52_griewank-andreas-b.pdf" target="_blank" rel="noopener">Who Invented the Reverse Mode of Differentiation?</a>. A. Griewank, Documenta Mathematica, extra volume ISMP, 2012. Read Dec 28, 2026.</li>
+                <li id="s75" data-s="S130"><a href="https://people.idsia.ch/~juergen/who-invented-backpropagation.html" target="_blank" rel="noopener">Who Invented Backpropagation?</a>. J. Schmidhuber, IDSIA, 2014, updated in 2025. Read Dec 28, 2026.</li>
+                <li id="s76" data-s="S145"><a href="https://web.archive.org/web/2018/https://hci.stanford.edu/winograd/shrdlu/" target="_blank" rel="noopener">SHRDLU</a>. T. Winograd, Stanford University, copy in the Wayback Machine. Read Dec 28, 2026.</li>
+                <li id="s77" data-s="S157"><a href="https://ntrs.nasa.gov/api/citations/19930075166/downloads/19930075166.pdf" target="_blank" rel="noopener">Multi-System Approach to Speech Understanding</a>. R. Reddy, Carnegie Mellon University, NASA Technical Reports Server. Read Dec 28, 2026.</li>
+                <li id="s78" data-s="S135"><a href="http://alain.colmerauer.free.fr/alcol/ArchivesPublications/PrologHistory/19november92.pdf" target="_blank" rel="noopener">The birth of Prolog</a>. A. Colmerauer and P. Roussel, November 1992. Read Dec 28, 2026.</li>
+                <li id="s79" data-s="S138"><a href="http://www-formal.stanford.edu/jmc/reviews/lighthill/lighthill.html" target="_blank" rel="noopener">Review of "Artificial Intelligence: A General Survey"</a>. J. McCarthy, Stanford University. Read Dec 28, 2026.</li>
+                <li id="s80" data-s="S137"><a href="http://www.aiai.ed.ac.uk/events/lighthill1973/" target="_blank" rel="noopener">Lighthill Controversy Debate at the Royal Institution</a>. BBC TV, June 1973, University of Edinburgh. Read Dec 28, 2026.</li>
+                <li id="s81" data-s="S140"><a href="https://www.humanoid.waseda.ac.jp/booklet/kato_2.html" target="_blank" rel="noopener">Humanoid History: WABOT</a>. Waseda University. Read Dec 28, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>
