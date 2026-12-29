@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Long-running agents and durable execution - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="How an AI agent survives a crash: what a run writes down, who brings it back, and the key that keeps a refund from being paid twice.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Long-running agents and durable execution - AI Wiki">
+    <meta property="og:description" content="How an AI agent survives a crash: what a run writes down, who brings it back, and the key that keeps a refund from being paid twice.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/durable-agents">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/durable-agents">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#agents">Agents</a><span aria-current="page">Long-running agents and durable execution</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="advanced">Advanced</span></p>
+        <h1>Long-running agents and durable execution</h1>
+        <p class="lead">A run of an agent, its work on one task, can take hours or days, and a deployment, a time limit or a crash can end its process halfway. Durable execution records each finished step and starts a stopped run again from there. You decide what is written down, who brings the run back, and what keeps a refund from being paid twice.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">12 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Decide what brings a stopped run back: a log of your own, the checkpoints of an agent framework, or an engine, which is software made for durable execution</li>
+                <li>Give an action with an effect a key that survives the crash, and say what the key does not stop</li>
+                <li>Decide whether a snapshot of the run is enough or you need the log of its steps</li>
+                <li>Prepare for what goes wrong with saved runs, such as new code that meets an old run</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>Paid, but not written down</h2>
+            <p>Customer C-17 has changed their mind about order A-1043, 12.00 EUR, an amount the assistant may refund alone. The agent looks up the order and calls <code>refund_order</code>; the money goes out. Then a deployment stops the process. It leaves this log, a line for each finished step (a model or tool call); <code>paid</code> in line 2 is the customer's own payment:</p>
+            <figure class="code"><figcaption>The log after the crash</figcaption><pre><code data-run="examples/durable-agents/log.txt">{"step":1,"model":["get_order","A-1043"]}
+{"step":2,"tool":"paid, 12.00 EUR"}
+{"step":3,"model":["refund_order","A-1043"]}</code></pre></figure>
+            <p>Line 4, the refund, is missing. The next process finds a refund that was decided but has no result, and pays again.</p>
+            <p>Crashes and time limits end a process too: AWS Lambda stops a function after at most 30 minutes, in some setups 90.<a class="cite" href="#s1" data-f="F103">1</a> Or the run <a href="human-in-the-loop.html">waits for a person</a> until tomorrow, too long to keep a process open. Many runs are too short to meet this: in January 2026 Claude Code worked about 45 seconds on the median message, over 45 minutes on one in a thousand.<a class="cite" href="#s2" data-f="F152 F153">2</a></p>
+            <p>The model <a href="llm-apis.html#state">remembers nothing</a> between two calls; the <a href="agent-loop.html#state">agent loop</a> keeps the conversation. If only the process holds it, the run ends with the process. If it is saved outside, any process can continue. Such an agent is called <strong>stateless</strong>, because its process keeps nothing,<a class="cite" href="#s3" data-f="F157">3</a> or <strong>stateful</strong>, because its conversation is stored.<a class="cite" href="#s4" data-f="F193">4</a></p>
+        </section>
+
+        <section id="how-it-works">
+            <h2>What brings a run back</h2>
+            <p>It takes three things. A saved state, here the log, tells a new process what is done. Something notices the stop and starts that process. And the open step, begun but not saved, can run a second time without harm.</p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 326" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Process 1 finishes steps 1 to 3, and each of them gets a line in the log. In step 4 it pays the refund and crashes before the line is written. Process 2 takes steps 1 to 3 from the log and does step 4 again.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <text class="d-text small" x="20" y="22">Process 1</text>
+                    <rect class="d-box" x="20" y="32" width="200" height="60" rx="10"/>
+                    <text class="d-text strong" x="120" y="58" text-anchor="middle">Steps 1 to 3</text>
+                    <text class="d-text small" x="120" y="80" text-anchor="middle">finished</text>
+                    <rect class="d-box hot" x="240" y="32" width="200" height="60" rx="10"/>
+                    <text class="d-text strong" x="340" y="58" text-anchor="middle">Step 4: refund</text>
+                    <text class="d-text small" x="340" y="80" text-anchor="middle">money paid</text>
+                    <line class="d-line" x1="120" y1="94" x2="120" y2="148" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="132" y="126">saved</text>
+                    <line class="d-line dash" x1="340" y1="94" x2="340" y2="148" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="352" y="126">crash</text>
+                    <text class="d-text small" x="20" y="140">The log</text>
+                    <rect class="d-box" x="20" y="150" width="200" height="46" rx="10"/>
+                    <text class="d-text strong" x="120" y="179" text-anchor="middle">Lines 1 to 3</text>
+                    <rect class="d-box soft" x="240" y="150" width="200" height="46" rx="10"/>
+                    <text class="d-text" x="340" y="178" text-anchor="middle">no line 4</text>
+                    <line class="d-line" x1="120" y1="198" x2="120" y2="252" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="132" y="230">read</text>
+                    <line class="d-line dash" x1="340" y1="198" x2="340" y2="252" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="352" y="230">open</text>
+                    <text class="d-text small" x="20" y="244">Process 2</text>
+                    <rect class="d-box" x="20" y="254" width="200" height="60" rx="10"/>
+                    <text class="d-text strong" x="120" y="280" text-anchor="middle">Steps 1 to 3</text>
+                    <text class="d-text small" x="120" y="302" text-anchor="middle">from the log</text>
+                    <rect class="d-box hot" x="240" y="254" width="200" height="60" rx="10"/>
+                    <text class="d-text strong" x="340" y="280" text-anchor="middle">Step 4 again</text>
+                    <text class="d-text small" x="340" y="302" text-anchor="middle">paid twice?</text>
+                </svg>
+                <figcaption>The log answers for the finished steps; the open one runs again, whatever it did.</figcaption>
+            </figure>
+
+            <p>The first two can come from three places; the third is up to your code.</p>
+            <div class="table"><table>
+                <thead><tr><th>Question</th><th>A log of your own</th><th>Checkpoints of a framework</th><th>An engine, such as Temporal</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">What is saved, and when?</th><td>What you write, after each step</td><td>The state of the run, after each stage, such as a task</td><td>The result of each step, as it ends<a class="cite" href="#s5" data-f="F90">5</a></td></tr>
+                    <tr><th scope="row">Who notices the stop?</th><td>A queue or job of yours</td><td>Your code,<a class="cite" href="#s5" data-f="F92">5</a> or a server from the framework's maker<a class="cite" href="#s6" data-f="F190">6</a></td><td>The engine;<a class="cite" href="#s5" data-f="F92">5</a> an exception is the library <a href="#engines">DBOS</a></td></tr>
+                    <tr><th scope="row">What runs again?</th><td>The open step</td><td>The open stage, from its start<a class="cite" href="#s7" data-f="F48">7</a></td><td>Your function from the top, with the saved results, then the open step<a class="cite" href="#s8" data-f="F83">8</a></td></tr>
+                    <tr><th scope="row">What does it cost you?</th><td>Writing the log, a lock, the restart</td><td>Small stages, a store, the restart</td><td>Rules for your code, often a service</td></tr>
+                </tbody>
+            </table></div>
+            <p>An engine, like <a href="#example">the script below</a>, replays the run, so your code must take the same path each time: model calls and requests,<a class="cite" href="#s9" data-f="F6 F7">9</a> the clock and random numbers<a class="cite" href="#s8" data-f="F85">8</a> belong inside steps.</p>
+            <p>In a process of your own, a framework leaves the restart to your code, so Temporal<a class="cite" href="#s10" data-f="F26">10</a> and Restate,<a class="cite" href="#s5" data-f="F92">5</a> makers of engines, do not call its checkpoints durable execution. What frameworks save:</p>
+            <div class="table"><table>
+                <thead><tr><th>Framework</th><th>What it saves, once set up</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">LangGraph</th><td>The state after each super-step, a round of functions that run together; inside a round, the output of each finished function<a class="cite" href="#s11" data-f="F37 F38 F43">11</a></td></tr>
+                    <tr><th scope="row">Microsoft Agent Framework</th><td>The state after each super-step, when the whole round is done<a class="cite" href="#s12" data-f="F66 F68">12</a></td></tr>
+                    <tr><th scope="row">CrewAI</th><td>By default a checkpoint after each task, each method of a flow and each turn of a conversation<a class="cite" href="#s13" data-f="F78 F80">13</a></td></tr>
+                    <tr><th scope="row">Google ADK</th><td>The results of finished tools; experimental in Java<a class="cite" href="#s14" data-f="F62 F63 F64 F194">14</a></td></tr>
+                    <tr><th scope="row">OpenAI Agents SDK</th><td>The conversation, in a session you pass in;<a class="cite" href="#s15" data-f="F191">15</a> a paused run, if your code stores it;<a class="cite" href="#s16" data-f="F71">16</a> for restarts its documentation names engines<a class="cite" href="#s16" data-f="F70">16</a></td></tr>
+                    <tr><th scope="row">Claude Agent SDK</th><td>The conversation, on the local disk<a class="cite" href="#s17" data-f="F74 F75">17</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>LangGraph has three durability modes: <code>async</code>, the default,<a class="cite" href="#s18" data-f="F170">18</a> saves while the next stage runs, so a crash can cost the last checkpoint;<a class="cite" href="#s11" data-f="F40">11</a> <code>sync</code> saves first,<a class="cite" href="#s11" data-f="F41">11</a> <code>exit</code> only at the end.<a class="cite" href="#s11" data-f="F39">11</a> LangSmith Agent Server, which runs LangGraph agents, brings a run back itself after a failure that may pass, an orderly shutdown<a class="cite" href="#s19" data-f="F184">19</a> or a crash, which it looks for every 2 minutes by default.<a class="cite" href="#s6" data-f="F190">6</a> Without a checkpoint the run starts over.<a class="cite" href="#s20" data-f="F185">20</a></p>
+        </section>
+
+        <section id="once">
+            <h2>The gap between doing and saving</h2>
+            <p>Neither a checkpoint<a class="cite" href="#s7" data-f="F49">7</a> nor an engine<a class="cite" href="#s21" data-f="F110">21</a> closes the gap. Temporal's documentation tells the same story: the step succeeds, the worker process dies before it can report, and the customer can be charged twice.<a class="cite" href="#s22" data-f="F17">22</a></p>
+            <aside class="key-idea"><p class="label">Key idea</p><p>Saving proves that a finished step happened. It does not prove that an unfinished one did not.</p></aside>
+            <p>An idempotency key closes the gap: a name for one action, sent along with the call. A service that supports it answers a known key with the first result and does not act again.<a class="cite" href="#s23" data-f="F31">23</a></p>
+            <ul>
+                <li><strong>Make it from what is saved before the call:</strong> the order, if it can be refunded only once;<a class="cite" href="#s7" data-f="F51">7</a> otherwise the run and the step, as Temporal advises,<a class="cite" href="#s22" data-f="F20">22</a> but new code can shift the step numbers. A key made up during the attempt is lost with it.<a class="cite" href="#s7" data-f="F50">7</a></li>
+                <li><strong>Keep the model out of it.</strong> Asked again after a crash, it may write a slightly different request, which the service takes for a new one.<a class="cite" href="#s24" data-f="F126">24</a> In a paper of March 2026 Claude Code with the model Qwen3-32B paid twice at a simulated bank in all 10 runs restored from a checkpoint, each time under a new payment id, and in none of 10 without a checkpoint.<a class="cite" href="#s24" data-f="F127">24</a> So take the call to repeat from the log.</li>
+                <li><strong>Read what the service does with it.</strong> API v1 of the payment service Stripe gives back even a saved error,<a class="cite" href="#s23" data-f="F31">23</a> refuses a known key with other parameters<a class="cite" href="#s23" data-f="F34">23</a> and forgets keys some time after 24 hours,<a class="cite" href="#s23" data-f="F33">23</a> so after a long sleep look at the order first.</li>
+            </ul>
+            <p>If the service takes no key, ask what happened before you repeat the call: a <a href="tool-calling.html#lost-answer">lost answer</a> means unknown, not failed,<a class="cite" href="#s7" data-f="F54">7</a> and a refund that is still running may not show yet. A message cannot be taken back: send it last, and accept that it may go out twice. A wrong refund is made good by another booking (compensation), with a key too.<a class="cite" href="#s25" data-f="F143">25</a></p>
+        </section>
+
+        <section id="example">
+            <h2>One crash, without and with a key</h2>
+            <p>The model, the tools and the payment service are stand-ins with prepared answers; the log, the crash and the second process are real.</p>
+            <figure class="code"><figcaption>agent.php: the log</figcaption><pre><code data-file="examples/durable-agents/agent.php">&lt;?php
+declare(strict_types=1);
+// php agent.php &lt;run&gt; &lt;key|no-key&gt; [step to die in]
+[, $run, $mode, $dieIn] = $argv + [3 =&gt; 0];
+
+// The log: one line for every finished step of this run, in order.
+$log = fopen("/tmp/$run.log", 'a+');
+// One process per run. The lock goes when its process dies.
+flock($log, LOCK_EX | LOCK_NB) || exit("another process has $run\n");
+rewind($log);
+$done = [];
+while (str_ends_with($line = (string) fgets($log), "\n")) {
+    $done[] = $line;
+}
+ftruncate($log, strlen(implode($done))); // a torn last line is no step
+
+// Takes the result of a step from the log, or does the step and logs it.
+$step = function (int $n, string $who, callable $work)
+        use ($run, $log, $done, $dieIn): mixed {
+    if ($n &lt;= count($done)) {
+        echo 'read  ', $done[$n - 1];
+        return json_decode($done[$n - 1], true)[$who];
+    }
+    $result = $work("$run/$n"); // the key: the same in every process
+    if ($n === (int) $dieIn) {
+        posix_kill(getmypid(), 9); // the work is done, its line is missing
+    }
+    $line = json_encode(['step' =&gt; $n, $who =&gt; $result]) . "\n";
+    // On the disk before the next step starts, or no next step.
+    fwrite($log, $line) === strlen($line) &amp;&amp; fsync($log) || exit(1);
+    echo 'wrote ', $line;
+    return $result;
+};</code></pre></figure>
+            <p>The payment service pays once per key:</p>
+            <figure class="code"><figcaption>agent.php: the payment service</figcaption><pre><code data-file="examples/durable-agents/agent.php">// Stand-in for the payment service: its own books, and it knows its keys.
+function refund(string $order, ?string $key): string
+{
+    $file = '/tmp/refunds.log';
+    $lines = is_file($file) ? file($file, FILE_IGNORE_NEW_LINES) : [];
+    foreach ($lines as $line) {
+        [$id, $oldKey, $oldOrder] = explode(' ', $line);
+        if ($oldKey === $key) {
+            $oldOrder === $order || throw new LogicException("wrong $key");
+            echo "      payment service: knows $key, still $id\n";
+            return $id;
+        }
+    }
+    $id = 'R-' . (count($lines) + 1);
+    file_put_contents($file, "$id " . ($key ?? '-') . " $order\n", FILE_APPEND);
+    echo "      payment service: pays $id, 12.00 EUR for $order\n";
+    return $id;
+}</code></pre></figure>
+            <p>Model calls go through <code>$step</code> too, so the second process repeats the request from the log:</p>
+            <figure class="code"><figcaption>agent.php: the loop</figcaption><pre><code data-file="examples/durable-agents/agent.php">// Stand-in for the model: its next call follows from the results so far.
+$model = fn(array $seen): array =&gt; match (count($seen)) {
+    0 =&gt; ['get_order', 'A-1043'],
+    1 =&gt; ['refund_order', 'A-1043'],
+    2 =&gt; ['send_message', 'A-1043'],
+    default =&gt; ['done', ''],
+};
+$tools = [
+    'get_order' =&gt; fn(string $order, string $key) =&gt; 'paid, 12.00 EUR',
+    'refund_order' =&gt; fn(string $order, string $key)
+        =&gt; refund($order, $mode === 'key' ? $key : null),
+    'send_message' =&gt; fn(string $order, string $key) =&gt; 'sent',
+];
+
+$seen = []; // the results so far: all that the model gets to read
+for ($n = 1; ; $n += 2) {
+    [$tool, $order] = $step($n, 'model', fn() =&gt; $model($seen));
+    if ($tool === 'done') {
+        break;
+    }
+    $seen[] = $step($n + 1, 'tool', fn($key) =&gt; $tools[$tool]($order, $key));
+}</code></pre></figure>
+            <p>Played without a key and with one: the first process dies after the payment, before its line (<code># …</code> stands for lines you have seen):</p>
+            <figure class="code"><figcaption>run.sh: output</figcaption><pre><code data-run="examples/durable-agents/out.txt">== no-key, process 1
+wrote {"step":1,"model":["get_order","A-1043"]}
+wrote {"step":2,"tool":"paid, 12.00 EUR"}
+wrote {"step":3,"model":["refund_order","A-1043"]}
+      payment service: pays R-1, 12.00 EUR for A-1043
+Killed
+== no-key, process 2
+read  {"step":1,"model":["get_order","A-1043"]}
+read  {"step":2,"tool":"paid, 12.00 EUR"}
+read  {"step":3,"model":["refund_order","A-1043"]}
+      payment service: pays R-2, 12.00 EUR for A-1043
+wrote {"step":4,"tool":"R-2"}
+wrote {"step":5,"model":["send_message","A-1043"]}
+wrote {"step":6,"tool":"sent"}
+wrote {"step":7,"model":["done",""]}
+refunds paid: 2
+# …
+== key, process 2
+# …
+      payment service: knows run-7/4, still R-1
+wrote {"step":4,"tool":"R-1"}
+# …
+refunds paid: 1</code></pre></figure>
+            <p>The lock keeps a second process away, and a torn last line is cut off. What still gets through:</p>
+            <ul>
+                <li>Nobody notices the crash; let a job look for unfinished runs whose lock is free.</li>
+                <li>With a key from run and step, a second run for the same order pays again, and so does new code that shifts the step numbers. One from the order stops both, until the service forgets it.</li>
+                <li>The lock holds on one machine. For several, save the worker and an expiry with the run, and renew the expiry; PostgreSQL's <code>FOR UPDATE SKIP LOCKED</code> holds only until the transaction ends.<a class="cite" href="#s26" data-f="F192">26</a></li>
+                <li>A run that dies at once loses the customer's wish, unless it is saved first.<a class="cite" href="#s11" data-f="F42">11</a></li>
+            </ul>
+        </section>
+
+        <section id="event-log">
+            <h2>A snapshot or a log</h2>
+            <p>A checkpoint is a snapshot: the state at one point. A log keeps everything that happened, and the state is worked out from it. That is called event sourcing;<a class="cite" href="#s27" data-f="F137">27</a> a snapshot then only shortens the reading.<a class="cite" href="#s27" data-f="F138">27</a> Anthropic's hosted Managed Agents work like this: when the process with the loop dies, a new one reads the log and continues.<a class="cite" href="#s28" data-f="F159">28</a></p>
+            <p>The price: new code must still read events in their old form,<a class="cite" href="#s27" data-f="F140">27</a> the log grows with the run,<a class="cite" href="#s29" data-f="F147">29</a> and personal data may have to be deleted from it; keep that elsewhere and log its id.<a class="cite" href="#s27" data-f="F141">27</a> For most systems, says Microsoft, storing the latest state is enough.<a class="cite" href="#s27" data-f="F139">27</a></p>
+            <p>A snapshot is enough to continue. Take the log if somebody will ask how a decision came about.</p>
+        </section>
+
+        <section id="engines">
+            <h2>Engines and their limits</h2>
+            <p>Some workflow engines take a graph of steps in a language of their own, such as AWS Step Functions.<a class="cite" href="#s30" data-f="F108">30</a> Others take ordinary code:</p>
+            <div class="table"><table>
+                <thead><tr><th>Engine</th><th>Limits named on the pages cited</th><th>What you run, where the log lives</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Temporal</th><td>No time limit by default,<a class="cite" href="#s31" data-f="F189">31</a> but 51,200 events or 50 MB<a class="cite" href="#s32" data-f="F22">32</a></td><td>Your workers, and a server with a database or Temporal Cloud;<a class="cite" href="#s33" data-f="F4">33</a> long steps should send a heartbeat, a sign of life<a class="cite" href="#s34" data-f="F177">34</a></td></tr>
+                    <tr><th scope="row">Restate</th><td>None</td><td>Its server,<a class="cite" href="#s35" data-f="F94">35</a> free to use, not to resell as a service<a class="cite" href="#s36" data-f="F95">36</a></td></tr>
+                    <tr><th scope="row">DBOS</th><td>None</td><td>A library and your PostgreSQL;<a class="cite" href="#s37" data-f="F82">37</a> on several machines its service Conductor or you bring a run back<a class="cite" href="#s8" data-f="F84">8</a></td></tr>
+                    <tr><th scope="row">Inngest</th><td>In its cloud 30 days (Free) to 366 (Business);<a class="cite" href="#s38" data-f="F98">38</a> 1,000 steps<a class="cite" href="#s38" data-f="F99">38</a></td><td>Your functions; Inngest keeps the results<a class="cite" href="#s39" data-f="F96">39</a></td></tr>
+                    <tr><th scope="row">AWS Lambda durable functions</th><td>A year;<a class="cite" href="#s30" data-f="F100">30</a> 30,000 operations, 100 MB<a class="cite" href="#s1" data-f="F104">1</a></td><td>A Lambda function; AWS keeps the log<a class="cite" href="#s30" data-f="F100">30</a></td></tr>
+                    <tr><th scope="row">Azure Durable Functions</th><td>One timer: six days, any length in .NET and Java<a class="cite" href="#s40" data-f="F188">40</a></td><td>A function app; log at Azure or in your SQL Server<a class="cite" href="#s41" data-f="F186">41</a></td></tr>
+                    <tr><th scope="row">Cloudflare Workflows</th><td>One wait: 5 years;<a class="cite" href="#s42" data-f="F111">42</a> 1,024 steps (Free), 10,000 or more (Paid)<a class="cite" href="#s42" data-f="F113">42</a></td><td>A workflow; Cloudflare keeps the state<a class="cite" href="#s42" data-f="F112">42</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>For PHP, Temporal has an SDK.<a class="cite" href="#s43" data-f="F118">43</a> The Laravel package durable-workflow gets only security fixes; its successor is a server with a PHP SDK.<a class="cite" href="#s44" data-f="F119">44</a></p>
+            <p>Temporal connects to agent frameworks in Python, among them the OpenAI Agents SDK (generally available),<a class="cite" href="#s45" data-f="F29">45</a> LangGraph<a class="cite" href="#s10" data-f="F27">10</a> and Microsoft Agent Framework (public previews),<a class="cite" href="#s46" data-f="F175">46</a> the Claude Agent SDK (pre-release).<a class="cite" href="#s47" data-f="F174">47</a></p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>Start with the smallest thing that survives</h2>
+            <p>The last line that fits decides:</p>
+            <ol>
+                <li><strong>The run is short and only reads:</strong> start it again.<a class="cite" href="#s5" data-f="F93">5</a></li>
+                <li><strong>A step has an effect, or repeating the run costs too much:</strong> save the steps, with the checkpoints of your framework or in a log like the one above, and let a queue bring stopped runs back. Laravel's queue returns a job that is still open after <code>retry_after</code> seconds,<a class="cite" href="#s48" data-f="F180">48</a> whether its worker is dead or slow, so lock the run.<a class="cite" href="#s48" data-f="F182">48</a></li>
+                <li><strong>Many runs are open at once, for days or until a person answers:</strong> an engine. The price: its rules for your code and, except with a library such as DBOS,<a class="cite" href="#s37" data-f="F82">37</a> a service to run or rent.</li>
+            </ol>
+            <p>From the second line on, an action with an effect needs a key.</p>
+        </section>
+
+        <section id="failure-modes">
+            <h2>What goes wrong with saved runs</h2>
+            <div class="table"><table>
+                <thead><tr><th>What happens</th><th>How it shows</th><th>What helps</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">New code meets an old run</th><td>Temporal stops with a non-determinism error;<a class="cite" href="#s9" data-f="F8">9</a> <a href="#example">the script above</a> goes on with shifted step numbers</td><td>Old runs finish on the old version, or an <code>if</code> keeps the old path<a class="cite" href="#s9" data-f="F12">9</a></td></tr>
+                    <tr><th scope="row">A step can never succeed</th><td>Temporal tries it forever, by default<a class="cite" href="#s49" data-f="F21">49</a></td><td>A limit of attempts, then a person</td></tr>
+                    <tr><th scope="row">Two workers take one run</th><td>Steps appear twice in the log</td><td>A lock with an expiry;<a class="cite" href="#s48" data-f="F182">48</a> the key, in case it expires too early</td></tr>
+                    <tr><th scope="row">The world changed while the run slept</th><td>The log says <code>paid</code>, the order says <code>refunded</code></td><td>Read again inside the step that acts;<a class="cite" href="#s50" data-f="F61">50</a> a separate read step may be answered from the log</td></tr>
+                    <tr><th scope="row">The log gets too big</th><td>Temporal warns from 10,240 events on<a class="cite" href="#s32" data-f="F22">32</a></td><td>A new run from the current state;<a class="cite" href="#s51" data-f="F24">51</a> large results stored outside<a class="cite" href="#s38" data-f="F99">38</a></td></tr>
+                    <tr><th scope="row">Secrets and customer data in the log</th><td>CrewAI saves a credential as it is if no environment variable holds it<a class="cite" href="#s13" data-f="F81">13</a></td><td>Encryption, an option in LangGraph<a class="cite" href="#s11" data-f="F47">11</a> and Temporal<a class="cite" href="#s52" data-f="F150">52</a></td></tr>
+                    <tr><th scope="row">A used approval comes back with an old state</th><td>A second action runs on the approval of the first</td><td>The service that checks approvals keeps <a href="human-in-the-loop.html">a list of the used ones</a><a class="cite" href="#s24" data-f="F128">24</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The process died during <code>refund_order</code>, and the log has no line for it. May the next process refund?</summary><p>Yes, with the same key and as long as the service still knows it; Stripe's API v1 forgets keys some time after 24 hours.<a class="cite" href="#s23" data-f="F33">23</a> Without a key, ask the service first: a missing line means unknown, not unpaid.<a class="cite" href="#s7" data-f="F54">7</a></p></details>
+            <details class="question"><summary>An agent looks up orders and answers questions, less than a minute per run. Does it need an engine?</summary><p>No. It changes nothing, so a lost run is started again.<a class="cite" href="#s5" data-f="F93">5</a> That is different once it refunds: then the steps are saved and the refund gets a key.</p></details>
+            <details class="question"><summary>Many runs are waiting for an answer, and you want to deploy a new version of the agent. What do you find out first?</summary><p>In which code the old runs go on. Temporal compares their log with the steps of the code and stops when they do not match.<a class="cite" href="#s9" data-f="F8">9</a> The script above does not compare: with shifted step numbers a refund gets a new key and can be paid again. Let them finish on the old version, or keep the old path as a branch.<a class="cite" href="#s9" data-f="F12">9</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="human-in-the-loop.html">Human in the loop</a>: the question a run waits for</li>
+                <li><a href="agent-loop.html#state">The agent loop</a>: what its state consists of</li>
+                <li><a href="agent-memory.html">Agent memory</a>: what later conversations need</li>
+                <li><span data-wiki="agent-harness.html">Agent harness</span>: work that outgrows the context window</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S35"><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html" target="_blank" rel="noopener">Lambda quotas</a>. Amazon Web Services. Read Dec 29, 2026.</li>
+                <li id="s2" data-s="S29"><a href="https://www.anthropic.com/research/measuring-agent-autonomy" target="_blank" rel="noopener">Measuring AI agent autonomy in practice</a>. Anthropic, February 2026. Read Dec 29, 2026.</li>
+                <li id="s3" data-s="S25"><a href="https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-12-stateless-reducer.md" target="_blank" rel="noopener">12-factor agents, factor 12: Make your agent a stateless reducer</a>. HumanLayer, GitHub. Read Dec 29, 2026.</li>
+                <li id="s4" data-s="S64"><a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Claude Managed Agents overview</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s5" data-s="S47"><a href="https://restate.dev/what-is-durable-execution" target="_blank" rel="noopener">What is Durable Execution?</a> Restate, December 2026. Read Dec 29, 2026.</li>
+                <li id="s6" data-s="S100"><a href="https://docs.langchain.com/langsmith/scalability-and-resilience" target="_blank" rel="noopener">Scalability &amp; resilience, Agent Server</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s7" data-s="S18"><a href="https://docs.langchain.com/oss/python/langgraph/fault-tolerance" target="_blank" rel="noopener">Fault tolerance, LangGraph</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s8" data-s="S31"><a href="https://docs.dbos.dev/architecture" target="_blank" rel="noopener">DBOS Architecture</a>. DBOS. Read Dec 29, 2026.</li>
+                <li id="s9" data-s="S3"><a href="https://docs.temporal.io/workflow-definition" target="_blank" rel="noopener">Temporal Workflow Definition</a>. Temporal. Read Dec 29, 2026.</li>
+                <li id="s10" data-s="S14"><a href="https://temporal.io/blog/temporal-langgraph-plugin-durable-execution" target="_blank" rel="noopener">LangGraph in production: Temporal's LangGraph Plugin adds Durable Execution</a>. Temporal, July 2026. Read Dec 29, 2026.</li>
+                <li id="s11" data-s="S12"><a href="https://docs.langchain.com/oss/python/langgraph/checkpointers" target="_blank" rel="noopener">Checkpointers, LangGraph</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s12" data-s="S20"><a href="https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints" target="_blank" rel="noopener">Checkpoints, Agent Framework</a>. Microsoft. Read Dec 29, 2026.</li>
+                <li id="s13" data-s="S24"><a href="https://docs.crewai.com/en/concepts/checkpointing" target="_blank" rel="noopener">Checkpointing</a>. CrewAI. Read Dec 29, 2026.</li>
+                <li id="s14" data-s="S19"><a href="https://adk.dev/runtime/resume/" target="_blank" rel="noopener">Resume Agents, Agent Development Kit</a>. Google. Read Dec 29, 2026.</li>
+                <li id="s15" data-s="S101"><a href="https://openai.github.io/openai-agents-python/sessions/" target="_blank" rel="noopener">Sessions, Agents SDK for Python</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s16" data-s="S21"><a href="https://openai.github.io/openai-agents-python/running_agents/" target="_blank" rel="noopener">Running agents, Agents SDK for Python</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s17" data-s="S22"><a href="https://code.claude.com/docs/en/agent-sdk/sessions" target="_blank" rel="noopener">Work with sessions, Claude Agent SDK</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s18" data-s="S86"><a href="https://github.com/langchain-ai/langgraph/blob/HEAD/libs/langgraph/langgraph/pregel/main.py" target="_blank" rel="noopener">langgraph, pregel/main.py</a>. LangChain, GitHub. Read Dec 29, 2026.</li>
+                <li id="s19" data-s="S92"><a href="https://docs.langchain.com/langsmith/env-var-self-hosted" target="_blank" rel="noopener">Self-hosted Agent Server environment variables</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s20" data-s="S99"><a href="https://docs.langchain.com/langsmith/agent-server-revisions" target="_blank" rel="noopener">Agent Server revisions</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s21" data-s="S38"><a href="https://learn.microsoft.com/en-us/azure/durable-task/sdks/durable-agents-microsoft-agent-framework" target="_blank" rel="noopener">Durable Task Extension for Microsoft Agent Framework</a>. Microsoft. Read Dec 29, 2026.</li>
+                <li id="s22" data-s="S5"><a href="https://docs.temporal.io/activity-definition" target="_blank" rel="noopener">Activity Definition</a>. Temporal. Read Dec 29, 2026.</li>
+                <li id="s23" data-s="S13"><a href="https://docs.stripe.com/api/idempotent_requests" target="_blank" rel="noopener">Idempotent requests</a>. Stripe. Read Dec 29, 2026.</li>
+                <li id="s24" data-s="S68"><a href="https://arxiv.org/html/2603.20625v1" target="_blank" rel="noopener">ACRFence: Preventing Semantic Rollback Attacks in Agent Checkpoint-Restore</a>. arXiv, March 2026. Read Dec 29, 2026.</li>
+                <li id="s25" data-s="S61"><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction" target="_blank" rel="noopener">Compensating Transaction pattern</a>. Microsoft, Azure Architecture Center. Read Dec 29, 2026.</li>
+                <li id="s26" data-s="S102"><a href="https://www.postgresql.org/docs/current/explicit-locking.html" target="_blank" rel="noopener">Explicit Locking, PostgreSQL documentation</a>. PostgreSQL. Read Dec 29, 2026.</li>
+                <li id="s27" data-s="S60"><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing" target="_blank" rel="noopener">Event Sourcing pattern</a>. Microsoft, Azure Architecture Center. Read Dec 29, 2026.</li>
+                <li id="s28" data-s="S27"><a href="https://www.anthropic.com/engineering/managed-agents" target="_blank" rel="noopener">Scaling Managed Agents: Decoupling the brain from the hands</a>. Anthropic, April 2026. Read Dec 29, 2026.</li>
+                <li id="s29" data-s="S71"><a href="https://arxiv.org/html/2605.21997v1" target="_blank" rel="noopener">The Log is the Agent</a>. arXiv, May 2026. Read Dec 29, 2026.</li>
+                <li id="s30" data-s="S34"><a href="https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html" target="_blank" rel="noopener">Lambda durable functions</a>. Amazon Web Services. Read Dec 29, 2026.</li>
+                <li id="s31" data-s="S98"><a href="https://docs.temporal.io/encyclopedia/detecting-workflow-failures" target="_blank" rel="noopener">Detecting Workflow failures</a>. Temporal. Read Dec 29, 2026.</li>
+                <li id="s32" data-s="S6"><a href="https://docs.temporal.io/workflow-execution/limits" target="_blank" rel="noopener">Workflow Execution limits</a>. Temporal. Read Dec 29, 2026.</li>
+                <li id="s33" data-s="S2"><a href="https://docs.temporal.io/temporal" target="_blank" rel="noopener">What is Temporal?</a> Temporal. Read Dec 29, 2026.</li>
+                <li id="s34" data-s="S78"><a href="https://docs.temporal.io/encyclopedia/detecting-activity-failures" target="_blank" rel="noopener">Detecting Activity failures</a>. Temporal. Read Dec 29, 2026.</li>
+                <li id="s35" data-s="S45"><a href="https://github.com/restatedev/restate" target="_blank" rel="noopener">Restate</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s36" data-s="S46"><a href="https://github.com/restatedev/restate/blob/HEAD/LICENSE" target="_blank" rel="noopener">Restate, LICENSE</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s37" data-s="S30"><a href="https://docs.dbos.dev/why-dbos" target="_blank" rel="noopener">Why DBOS?</a> DBOS. Read Dec 29, 2026.</li>
+                <li id="s38" data-s="S33"><a href="https://www.inngest.com/docs/usage-limits/inngest" target="_blank" rel="noopener">Durable Execution limits</a>. Inngest. Read Dec 29, 2026.</li>
+                <li id="s39" data-s="S32"><a href="https://www.inngest.com/docs/learn/how-functions-are-executed" target="_blank" rel="noopener">Durable Workflows</a>. Inngest. Read Dec 29, 2026.</li>
+                <li id="s40" data-s="S95"><a href="https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-timers" target="_blank" rel="noopener">Durable timers</a>. Microsoft. Read Dec 29, 2026.</li>
+                <li id="s41" data-s="S93"><a href="https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-storage-providers" target="_blank" rel="noopener">Storage providers for Durable Task</a>. Microsoft. Read Dec 29, 2026.</li>
+                <li id="s42" data-s="S39"><a href="https://developers.cloudflare.com/workflows/reference/limits/" target="_blank" rel="noopener">Limits, Cloudflare Workflows</a>. Cloudflare. Read Dec 29, 2026.</li>
+                <li id="s43" data-s="S43"><a href="https://docs.temporal.io/develop/php" target="_blank" rel="noopener">PHP SDK developer guide</a>. Temporal. Read Dec 29, 2026.</li>
+                <li id="s44" data-s="S42"><a href="https://github.com/durable-workflow/workflow" target="_blank" rel="noopener">Durable Workflow for Laravel</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s45" data-s="S15"><a href="https://temporal.io/blog/announcing-openai-agents-sdk-integration" target="_blank" rel="noopener">Production-ready agents with the OpenAI Agents SDK + Temporal</a>. Temporal, July 2025, updated March 2026. Read Dec 29, 2026.</li>
+                <li id="s46" data-s="S76"><a href="https://docs.temporal.io/develop/python/integrations/microsoft-agent-framework" target="_blank" rel="noopener">Microsoft Agent Framework integration</a>. Temporal. Read Dec 29, 2026.</li>
+                <li id="s47" data-s="S73"><a href="https://docs.temporal.io/develop/python/integrations/claude-agent-sdk" target="_blank" rel="noopener">Claude Agent SDK integration</a>. Temporal. Read Dec 29, 2026.</li>
+                <li id="s48" data-s="S87"><a href="https://github.com/laravel/docs/blob/HEAD/queues.md" target="_blank" rel="noopener">Queues, Laravel documentation</a>. Laravel, GitHub. Read Dec 29, 2026.</li>
+                <li id="s49" data-s="S8"><a href="https://docs.temporal.io/encyclopedia/retry-policies" target="_blank" rel="noopener">What is a Temporal Retry Policy?</a> Temporal. Read Dec 29, 2026.</li>
+                <li id="s50" data-s="S16"><a href="https://docs.langchain.com/oss/python/langgraph/interrupts" target="_blank" rel="noopener">Interrupts, LangGraph</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s51" data-s="S7"><a href="https://docs.temporal.io/workflow-execution/continue-as-new" target="_blank" rel="noopener">Continue-As-New</a>. Temporal. Read Dec 29, 2026.</li>
+                <li id="s52" data-s="S53"><a href="https://docs.temporal.io/payload-codec" target="_blank" rel="noopener">Payload Codec</a>. Temporal. Read Dec 29, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

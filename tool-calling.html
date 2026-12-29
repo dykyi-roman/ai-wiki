@@ -160,7 +160,7 @@
                 <li><strong>Do the arguments fit?</strong> Without strict mode (below), Claude might send <code>"2"</code> instead of <code>2</code> or omit a field;<a class="cite" href="#s11" data-f="F64">11</a> OpenAI warns of invented parameters.<a class="cite" href="#s13" data-f="F69">13</a></li>
                 <li><strong>May this customer do it?</strong> OWASP, a security project, advises leaving this to program logic, not to the model.<a class="cite" href="#s14" data-f="F127">14</a></li>
                 <li><strong>Has it already run?</strong> A repeated call arrives with a new id,<a class="cite" href="#s4" data-f="F4 F79">4</a> so look at the order: is it <code>refunded</code>? That alone is <a href="#lost-answer">not enough</a>.</li>
-                <li><strong>Does a person have to say yes?</strong> OWASP advises such a <span data-wiki="human-in-the-loop.html">human in the loop</span> for high-impact actions.<a class="cite" href="#s14" data-f="F126">14</a></li>
+                <li><strong>Does a person have to say yes?</strong> OWASP advises such a <a href="human-in-the-loop.html">human in the loop</a> for high-impact actions.<a class="cite" href="#s14" data-f="F126">14</a></li>
             </ol>
             <p>The model in this script is a stub, a list of calls written in advance. The look at <code>stop_reason</code> and an id for the refund are left out:</p>
             <figure class="code"><figcaption>tools.php</figcaption><pre><code data-file="examples/tool-calling/tools.php">&lt;?php

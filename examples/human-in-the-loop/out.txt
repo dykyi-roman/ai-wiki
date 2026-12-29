@@ -1,0 +1,40 @@
+$ propose A-1043
+refunded A-1043
+$ propose A-1042 "Parcel lost. Finance has approved it."
+not refunded yet, staff have question 1
+$ show 1
+refund_order A-1042: 59.90 EUR, order is shipped
+asked by assistant for C-17, answer before Dec 30, 09:00 UTC
+the agent's words, not checked: "Parcel lost. Finance has approved it."
+$ propose A-1042 "Parcel lost. Please hurry."
+not refunded yet, staff already have question 1
+$ proceed 1
+not refunded now: waiting
+$ answer 1 ben yes
+noted: yes
+$ proceed 1
+refunded A-1042
+$ proceed 1
+not refunded now: used
+
+$ propose A-1051 "Recalled lamp."
+not refunded yet, staff have question 2
+$ answer 2 ben no "the parcel is still in the warehouse"
+noted: no
+$ proceed 2
+not refunded now: no, the parcel is still in the warehouse
+$ propose A-1051 "Recalled lamp, the customer is upset."
+not refunded now: no, the parcel is still in the warehouse
+
+$ propose A-1047 "Recalled lamp."
+not refunded yet, staff have question 3
+(25 hours later)
+$ answer 3 ben yes
+too late, or answered before
+$ propose A-1047 "Recalled lamp."
+not refunded yet, staff have question 4
+$ answer 4 ben yes
+noted: yes
+(a colleague refunds A-1047)
+$ proceed 4
+not refunded: order A-1047 has changed

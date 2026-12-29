@@ -18,10 +18,14 @@
     <url><loc>https://aiwi.pages.dev/tool-calling</loc></url>
     <url><loc>https://aiwi.pages.dev/workflows-and-agents</loc></url>
     <url><loc>https://aiwi.pages.dev/planning</loc></url>
+    <url><loc>https://aiwi.pages.dev/multi-agent-systems</loc></url>
+    <url><loc>https://aiwi.pages.dev/human-in-the-loop</loc></url>
+    <url><loc>https://aiwi.pages.dev/durable-agents</loc></url>
     <url><loc>https://aiwi.pages.dev/llm-apis</loc></url>
     <url><loc>https://aiwi.pages.dev/mcp</loc></url>
     <url><loc>https://aiwi.pages.dev/mcp-security</loc></url>
     <url><loc>https://aiwi.pages.dev/a2a</loc></url>
     <url><loc>https://aiwi.pages.dev/acp</loc></url>
     <url><loc>https://aiwi.pages.dev/mcp-a2a-acp</loc></url>
+    <url><loc>https://aiwi.pages.dev/agent-patterns</loc></url>
 </urlset>

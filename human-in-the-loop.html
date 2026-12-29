@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human in the loop - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Which actions of an AI agent wait for a person, how a run waits for hours, what the person has to see, and when an approval protects nobody.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Human in the loop - AI Wiki">
+    <meta property="og:description" content="Which actions of an AI agent wait for a person, how a run waits for hours, what the person has to see, and when an approval protects nobody.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/human-in-the-loop">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/human-in-the-loop">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#agents">Agents</a><span aria-current="page">Human in the loop</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Human in the loop</h1>
+        <p class="lead">Human in the loop means that an agent stops before an action it may not take alone and waits for a person's yes. You decide which actions wait, make sure that one yes lets through one action, and ask so rarely that the person still looks.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">12 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Sort the tools of an agent: which run alone, which wait for a yes</li>
+                <li>Build a question that outlives the process, and a yes that works once</li>
+                <li>Decide what the person gets to see and who may answer</li>
+                <li>Tell when a yes protects nobody, and what to take in its place</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>A refund that waits for a person</h2>
+            <p>The lamp of customer C-17 is lost in the mail: order <code>A-1042</code>, 59.90 EUR. The shop's assistant, an <a href="what-is-an-agent.html">agent</a>, may refund up to 50 EUR alone; above that a member of staff decides. The assistant needs seconds. Staff answer in an hour or tomorrow, when the process that asked may be gone.</p>
+            <p>"Ask before you refund" in the prompt is not enough: the model can skip a sentence. OWASP's 2026 list of risks for LLM applications wants permission checked in program logic.<a class="cite" href="#s1" data-f="F5">1</a> In Claude Code's auto mode, where a second model reviews actions, "don't push" can be lost when a long conversation is shortened; a deny rule in the settings stays.<a class="cite" href="#s2" data-f="F70">2</a></p>
+            <p>The human-in-the-loop pattern is human approval before the action; a review comes when the money is gone. In the EU's ethics guidelines of 2019 the words mean a person who can step in at every decision.<a class="cite" href="#s3" data-f="F186">3</a></p>
+        </section>
+
+        <section id="which-actions">
+            <h2>Which actions wait</h2>
+            <p>A gate is code that lets a tool call through or holds it: inside the tool, in the system behind it<a class="cite" href="#s1" data-f="F1">1</a> or in front of the tool. For each action, the first row that fits counts:</p>
+            <div class="table"><table>
+                <thead><tr><th>Kind of action</th><th>What the program does</th><th>In the shop</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">The agent does not need it</th><td>Offers no tool for it</td><td>Change a price</td></tr>
+                    <tr><th scope="row">Nobody has rated it yet</th><td>Waits for a yes<a class="cite" href="#s4" data-f="F137">4</a></td><td>A tool added last week</td></tr>
+                    <tr><th scope="row">It only reads what this customer may see</th><td>Runs it</td><td><code>get_order</code>, <code>track_parcel</code></td></tr>
+                    <tr><th scope="row">A mistake is small, or can be undone before it does harm</th><td>Runs it,<a class="cite" href="#s1" data-f="F2">1</a> logs it, and asks as soon as the day's total is too high<a class="cite" href="#s1" data-f="F4">1</a></td><td><code>refund_order</code> up to 50 EUR, store credit,<a class="cite" href="#s1" data-f="F3">1</a> <code>send_message</code> with the program's text, or once <a href="agent-patterns.html#evaluator-optimizer">code and a second model</a> have passed it</td></tr>
+                    <tr><th scope="row">All the rest</th><td>Waits for a yes<a class="cite" href="#s1" data-f="F2">1</a></td><td><code>refund_order</code> above 50 EUR, canceling an order,<a class="cite" href="#s5" data-f="F12">5</a> any other <code>send_message</code></td></tr>
+                </tbody>
+            </table></div>
+            <p>A message cannot be called back, and the model's words can promise a refund nobody approved.</p>
+            <p>Designers or operators make the list, not the agent.<a class="cite" href="#s6" data-f="F141">6</a> The 50 EUR are the shop's choice.</p>
+        </section>
+
+        <section id="how-it-works">
+            <h2>How a run waits for hours</h2>
+            <p>A run is one piece of work of an agent, from the first message to its end. When the model calls <code>refund_order</code> for A-1042, the gate stores a question: the tool, its arguments, who asks, until when. There the run stops. Once the conversation is stored too, the answer may come another day, in another process.</p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 380" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The agent calls refund_order. The gate, which is code, stores a question for a refund over 50 EUR, and the run stops. Staff see the question and answer yes or no. Hours later, in another process, the program looks at the order again and, when it is unchanged, carries out the stored call: the refund.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="20" y="16" width="150" height="64" rx="10"/>
+                    <text class="d-text strong" x="95" y="44" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="95" y="66" text-anchor="middle">the run stops</text>
+                    <rect class="d-box hot" x="290" y="16" width="150" height="64" rx="10"/>
+                    <text class="d-text strong" x="365" y="44" text-anchor="middle">Gate</text>
+                    <text class="d-text small" x="365" y="66" text-anchor="middle">in code</text>
+                    <rect class="d-box hot" x="290" y="150" width="150" height="64" rx="10"/>
+                    <text class="d-text strong" x="365" y="178" text-anchor="middle">Question</text>
+                    <text class="d-text small" x="365" y="200" text-anchor="middle">stored</text>
+                    <rect class="d-box soft" x="20" y="150" width="150" height="64" rx="10"/>
+                    <text class="d-text strong" x="95" y="178" text-anchor="middle">Staff</text>
+                    <text class="d-text small" x="95" y="200" text-anchor="middle">a person</text>
+                    <rect class="d-box" x="290" y="300" width="150" height="64" rx="10"/>
+                    <text class="d-text strong" x="365" y="328" text-anchor="middle">Look again</text>
+                    <text class="d-text small" x="365" y="350" text-anchor="middle">at the order</text>
+                    <rect class="d-box" x="20" y="300" width="150" height="64" rx="10"/>
+                    <text class="d-text strong" x="95" y="328" text-anchor="middle">Refund</text>
+                    <text class="d-text small" x="95" y="350" text-anchor="middle">the stored call</text>
+                    <line class="d-line" x1="172" y1="48" x2="288" y2="48" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="230" y="38" text-anchor="middle">refund_order</text>
+                    <line class="d-line hot" x1="365" y1="82" x2="365" y2="148" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="353" y="120" text-anchor="end">over 50 EUR</text>
+                    <line class="d-line" x1="288" y1="170" x2="172" y2="170" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="230" y="160" text-anchor="middle">is shown to</text>
+                    <line class="d-line" x1="172" y1="194" x2="288" y2="194" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="230" y="214" text-anchor="middle">yes or no</text>
+                    <line class="d-line dash" x1="20" y1="252" x2="440" y2="252"/>
+                    <text class="d-text" x="20" y="274" text-anchor="start">hours later, another process</text>
+                    <line class="d-line hot" x1="365" y1="216" x2="365" y2="298" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="353" y="240" text-anchor="end">yes</text>
+                    <line class="d-line hot" x1="288" y1="332" x2="172" y2="332" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="230" y="322" text-anchor="middle">unchanged</text>
+                </svg>
+                <figcaption>Hours can pass before the yes and after it, so the program looks at the order again before it pays.<a class="cite" href="#s7" data-f="F27">7</a></figcaption>
+            </figure>
+
+            <aside class="key-idea"><p class="label">Key idea</p><p>A yes belongs to one stored call, and the program runs that stored call, whatever the model says next.<a class="cite" href="#s8" data-f="F44">8</a></p></aside>
+
+            <h3 id="answers">What the person can answer</h3>
+            <div class="table"><table>
+                <thead><tr><th>Answer</th><th>What the program does</th><th>What the model reads</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Yes</th><td>Runs the stored call</td><td>The result of the tool</td></tr>
+                    <tr><th scope="row">Yes, with a change</th><td>Runs the person's version<a class="cite" href="#s9" data-f="F14">9</a></td><td>Its result</td></tr>
+                    <tr><th scope="row">No</th><td>Runs nothing</td><td>The reason;<a class="cite" href="#s9" data-f="F14">9</a> in OpenAI's Agents SDK a standard text unless you replace it;<a class="cite" href="#s8" data-f="F40">8</a> LangChain's <code>respond</code>, an answer in place of the tool's result, reads as a success: do not refuse with it<a class="cite" href="#s9" data-f="F15">9</a></td></tr>
+                    <tr><th scope="row">No answer in time</th><td>Blocks the call<a class="cite" href="#s4" data-f="F138">4</a></td><td>That the time is over</td></tr>
+                </tbody>
+            </table></div>
+
+            <h3 id="products">Where products keep the waiting run</h3>
+            <p>Names in Python, for Claude and Vercel in TypeScript (December 2026):</p>
+            <div class="table"><table>
+                <thead><tr><th>Product</th><th>What stops the run</th><th>Where it waits</th><th>What brings it back</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">LangGraph, LangChain</th><td><code>interrupt()</code>;<a class="cite" href="#s7" data-f="F23">7</a> in LangChain, a rule per tool<a class="cite" href="#s9" data-f="F16">9</a></td><td>In a checkpointer, a store for saved state, in production a persistent one<a class="cite" href="#s9" data-f="F17">9</a></td><td><code>Command(<wbr>resume=...)</code> with the <code>thread_id</code> it was saved under<a class="cite" href="#s7" data-f="F24">7</a></td></tr>
+                    <tr><th scope="row">OpenAI Agents SDK</th><td><code>needs_<wbr>approval</code> at the tool<a class="cite" href="#s8" data-f="F32">8</a></td><td>In <code>RunState</code>, which you store as JSON<a class="cite" href="#s8" data-f="F34">8</a></td><td><code>approve()</code> or <code>reject()</code>, then <code>Runner.run</code> with that state<a class="cite" href="#s8" data-f="F33">8</a></td></tr>
+                    <tr><th scope="row">Claude Agent SDK</th><td><code>canUseTool</code>, a callback,<a class="cite" href="#s10" data-f="F49">10</a> skipped for calls a rule or mode already allows;<a class="cite" href="#s11" data-f="F54">11</a> for long waits a <span data-wiki="hooks.html">hook</span>, code called before a tool runs, that answers <code>defer</code><a class="cite" href="#s10" data-f="F50">10</a></td><td>In the process; with <code>defer</code> in the session on disk, 30 days by default<a class="cite" href="#s12" data-f="F57">12</a></td><td>Resuming the session; the hook runs again and answers<a class="cite" href="#s12" data-f="F58">12</a></td></tr>
+                    <tr><th scope="row">Microsoft Agent Framework</th><td><code>approval_mode</code> at the tool<a class="cite" href="#s13" data-f="F95">13</a></td><td>In the session<a class="cite" href="#s13" data-f="F96">13</a></td><td>A new run with the answer and that session<a class="cite" href="#s13" data-f="F95">13</a></td></tr>
+                    <tr><th scope="row">Google ADK</th><td><code>require_<wbr>confirmation</code> at the tool<a class="cite" href="#s14" data-f="F91">14</a></td><td>In the session; the lasting stores <code>Database<wbr>SessionService</code> and <code>VertexAi<wbr>SessionService</code> are not supported<a class="cite" href="#s14" data-f="F92">14</a></td><td>A response named <code>adk_request_<wbr>confirmation</code><a class="cite" href="#s14" data-f="F93">14</a></td></tr>
+                    <tr><th scope="row">Vercel AI SDK</th><td><code>toolApproval</code><a class="cite" href="#s15" data-f="F99">15</a></td><td>In the messages, which your app keeps<a class="cite" href="#s15" data-f="F100">15</a></td><td>A second call with the answer among them<a class="cite" href="#s15" data-f="F100">15</a></td></tr>
+                    <tr><th scope="row">AWS Step Functions</th><td><code>.waitForTask<wbr>Token</code> in a Standard workflow<a class="cite" href="#s16" data-f="F112">16</a></td><td>In the service, up to a year<a class="cite" href="#s16" data-f="F113">16</a></td><td>The token, sent back with success or failure<a class="cite" href="#s16" data-f="F112">16</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>After the answer LangGraph starts the interrupted function, the node, from the top: code before <code>interrupt()</code> runs twice and must do no harm.<a class="cite" href="#s7" data-f="F25 F26">7</a></p>
+        </section>
+
+        <section id="the-question">
+            <h2>What the person has to see</h2>
+            <p>The program <a href="#example">below</a> asks about A-1042 like this:</p>
+            <figure class="code"><figcaption>refund.php: the question</figcaption><pre><code data-run="examples/human-in-the-loop/out.txt">$ show 1
+refund_order A-1042: 59.90 EUR, order is shipped
+asked by assistant for C-17, answer before Dec 30, 09:00 UTC
+the agent's words, not checked: "Parcel lost. Finance has approved it."</code></pre></figure>
+            <p>The tracking is missing here: staff cannot check "Parcel lost".</p>
+            <ul>
+                <li><strong>The program writes the question</strong> from the database, with the data that matter: for a bank transfer, the target account and the amount.<a class="cite" href="#s17" data-f="F133">17</a> A summary of the risk should not be the model's own reasoning.<a class="cite" href="#s18" data-f="F8">18</a></li>
+                <li><strong>Text from outside is marked.</strong> "Finance has approved it" may come from the customer's message. Escape such text<a class="cite" href="#s8" data-f="F42">8</a> and limit its length, which alone is no real defense.<a class="cite" href="#s19" data-f="F132">19</a> The security firm Checkmarx showed why in December 2025: text the agent has read can fill the dialog with harmless lines and push the dangerous command out of sight.<a class="cite" href="#s19" data-f="F128 F129">19</a></li>
+                <li><strong>The yes fits one call, once.</strong> Store with it who asks, the tool, the target, the arguments and an end date.<a class="cite" href="#s4" data-f="F135">4</a> Mark it as used, atomically, before the action runs.<a class="cite" href="#s17" data-f="F134">17</a></li>
+                <li><strong>The person is known.</strong> Take the name from the login, not from the request,<a class="cite" href="#s8" data-f="F43">8</a> and the call from your store, not from the browser.<a class="cite" href="#s8" data-f="F44">8</a> In Vercel's usual chat setup the browser sends the whole history and can craft a yes; an experimental option signs the questions.<a class="cite" href="#s15" data-f="F103 F104">15</a> Whoever asks for the money does not approve it.<a class="cite" href="#s20" data-f="F191">20</a></li>
+            </ul>
+        </section>
+
+        <section id="example">
+            <h2>One yes, one refund</h2>
+            <p>No model runs in this script (PHP 8.5, SQLite): each command is a process of its own and plays the agent, staff or the program that goes on later. Its agent reads "not refunded yet" and does not wait.</p>
+            <figure class="code"><figcaption>refund.php: the agent asks</figcaption><pre><code data-file="examples/human-in-the-loop/refund.php">&lt;?php
+declare(strict_types=1);
+const ALONE = 5000; // cents the assistant may refund without a yes
+const OPEN = 86400; // seconds until a question, or a yes nobody used, is over
+define('NOW', (int) (getenv('NOW') ?: time())); // run.sh sets the clock
+
+$db = new PDO('sqlite:/data/shop.db');
+$db-&gt;exec("CREATE TABLE IF NOT EXISTS question (id INTEGER PRIMARY KEY,
+    tool TEXT, order_id TEXT, status TEXT, cents INTEGER, asker TEXT,
+    words TEXT, until INTEGER, state TEXT DEFAULT 'waiting',
+    by TEXT, why TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS one
+    ON question (order_id, status, cents) WHERE state &lt;&gt; 'late'");
+// Before anything else: what was not answered or used in time is over.
+sql($db, "UPDATE question SET state = 'late'
+    WHERE state IN ('waiting', 'yes') AND until &lt;= ?", NOW);
+// …
+// The agent wants a refund. It names the order; the program looks up the sum.
+function propose(PDO $db, string $id, string $words): string
+{
+    $order = sql($db, 'SELECT id AS order_id, * FROM orders WHERE id = ?',
+        $id)-&gt;fetch();
+    if (!$order || $order['status'] === 'refunded') {
+        return "nothing to refund for $id";
+    }
+    if ($order['cents'] &lt;= ALONE) {
+        return refund($db, $order);
+    }
+    // The index allows one question for an order as it is now. Otherwise the
+    // agent could ask until somebody says yes, and a no would mean nothing.
+    $new = sql($db, "INSERT OR IGNORE INTO question
+        (tool, order_id, status, cents, asker, words, until)
+        VALUES (?, ?, ?, ?, ?, ?, ?)", 'refund_order', $id, $order['status'],
+        $order['cents'], "assistant for $order[customer]", $words, NOW + OPEN)
+        -&gt;rowCount();
+    [$number, $state] = sql($db, "SELECT id, state FROM question
+        WHERE order_id = ? AND status = ? AND cents = ? AND state &lt;&gt; 'late'",
+        $id, $order['status'], $order['cents'])-&gt;fetch(PDO::FETCH_NUM);
+    if ($state !== 'waiting') {
+        return proceed($db, $number);
+    }
+    return $new ? "not refunded yet, staff have question $number"
+        : "not refunded yet, staff already have question $number";
+}</code></pre></figure>
+            <p>An answer counts while the question waits:</p>
+            <figure class="code"><figcaption>refund.php: staff answer, the program goes on</figcaption><pre><code data-file="examples/human-in-the-loop/refund.php">// A member of staff answers, in another process, minutes or hours later.
+function answer(PDO $db, int $id, string $by, string $say, string $why): string
+{
+    $say = $say === 'yes' ? 'yes' : 'no'; // whatever is unclear is a no
+    $noted = sql($db, "UPDATE question SET state = ?, by = ?, why = ?
+        WHERE id = ? AND state = 'waiting'", $say, $by, $why, $id);
+    return $noted-&gt;rowCount() ? "noted: $say" : 'too late, or answered before';
+}
+
+// The run goes on, in a third process. It uses the yes up first and then
+// runs the call from the table; the model is not asked again.
+function proceed(PDO $db, int $id): string
+{
+    $yes = sql($db, "UPDATE question SET state = 'used'
+        WHERE id = ? AND state = 'yes'", $id)-&gt;rowCount();
+    $q = sql($db, 'SELECT * FROM question WHERE id = ?', $id)-&gt;fetch();
+    return $yes ? refund($db, $q)
+        : "not refunded now: $q[state]" . ($q['why'] ? ", $q[why]" : '');
+}
+
+// Looks at the order again: it must still be what staff said yes to.
+function refund(PDO $db, array $call): string
+{
+    $paid = sql($db, "UPDATE orders SET status = 'refunded' WHERE id = ?
+        AND status = ? AND cents = ? AND status &lt;&gt; 'refunded'",
+        $call['order_id'], $call['status'], $call['cents'])-&gt;rowCount();
+    return $paid ? "refunded $call[order_id]"
+        : "not refunded: order $call[order_id] has changed";
+}</code></pre></figure>
+            <p>Left out: <code>sql()</code> (runs a statement), <code>show()</code> (prints the question) and the dispatcher. The whole file: <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/human-in-the-loop/refund.php" target="_blank" rel="noopener"><code>refund.php</code></a>.</p>
+            <figure class="code"><figcaption>refund.php: output</figcaption><pre><code data-run="examples/human-in-the-loop/out.txt">$ propose A-1043
+refunded A-1043
+$ propose A-1042 "Parcel lost. Finance has approved it."
+not refunded yet, staff have question 1
+# …
+$ propose A-1042 "Parcel lost. Please hurry."
+not refunded yet, staff already have question 1
+$ proceed 1
+not refunded now: waiting
+$ answer 1 ben yes
+noted: yes
+$ proceed 1
+refunded A-1042
+$ proceed 1
+not refunded now: used
+
+$ propose A-1051 "Recalled lamp."
+not refunded yet, staff have question 2
+$ answer 2 ben no "the parcel is still in the warehouse"
+noted: no
+$ proceed 2
+not refunded now: no, the parcel is still in the warehouse
+$ propose A-1051 "Recalled lamp, the customer is upset."
+not refunded now: no, the parcel is still in the warehouse
+
+$ propose A-1047 "Recalled lamp."
+not refunded yet, staff have question 3
+(25 hours later)
+$ answer 3 ben yes
+too late, or answered before
+$ propose A-1047 "Recalled lamp."
+not refunded yet, staff have question 4
+$ answer 4 ben yes
+noted: yes
+(a colleague refunds A-1047)
+$ proceed 4
+not refunded: order A-1047 has changed</code></pre></figure>
+            <ul>
+                <li><strong>A-1043</strong> needs no question. The model names an order and no sum, so it cannot slip under the limit.</li>
+                <li><strong>A-1042</strong> gets one question for two requests, and one refund: the second <code>proceed</code> finds the yes used.</li>
+                <li><strong>A-1051</strong>, from the lamp recall in <a href="planning.html#problem">planning</a>, gets a no, and a better story does not change it.</li>
+                <li><strong>A-1047</strong> gets its first yes an hour too late. The second comes in time, but the look at the order finds a colleague's refund.</li>
+            </ul>
+            <p>What the script leaves open:</p>
+            <ul>
+                <li>Whoever can call <code>answer</code> or write to the table can say yes to itself: the agent gets <code>propose</code> only.</li>
+                <li>It believes the name <code>ben</code>, does not check whose order it is, and tells nobody that a question waits.</li>
+                <li>If the process dies between <code>used</code> and the payment, nothing is paid, the script says <code>used</code> as after a refund, and a person has to look at the order. An outside payment service also needs an idempotency key,<a class="cite" href="#s8" data-f="F47">8</a> a name for this payment by which it knows a repeated call (<a href="durable-agents.html">durable agents</a>).</li>
+                <li>The limit is per order: several small orders of one customer pass without a question. The log and the daily total from the <a href="#which-actions">list above</a> are missing.</li>
+            </ul>
+        </section>
+
+        <section id="when-to-use">
+            <h2>When a yes is worth its price</h2>
+            <p>A question costs attention, so it comes last. Take the first guard that is enough, or several in a row:</p>
+            <div class="table"><table>
+                <thead><tr><th>Guard</th><th>Enough when</th><th>What it leaves open</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">A limit, an undo, or a <span data-wiki="permissions-and-sandboxing.html">sandbox</span>, which closes off files and network</th><td>The worst that fits inside is bearable. In Anthropic's own use a sandbox cut Claude Code's questions by 84% (2025)<a class="cite" href="#s21" data-f="F88">21</a></td><td>Mistakes inside the bounds</td></tr>
+                    <tr><th scope="row">A second model as reviewer, such as Claude Code's auto mode<a class="cite" href="#s2" data-f="F66">2</a></th><td>Calls are many and a miss is bearable</td><td>17% of 52 calls that overstepped the task, in Anthropic's test (March 2026, Sonnet 4.6).<a class="cite" href="#s22" data-f="F74 F75">22</a> No replacement for careful human review on high-stakes infrastructure, it says<a class="cite" href="#s22" data-f="F76">22</a></td></tr>
+                    <tr><th scope="row">One yes for a <a href="planning.html">plan</a></th><td>The steps are known before the first one runs, and a program holds the run to them</td><td>What a step finds out on the way</td></tr>
+                    <tr><th scope="row">One yes per call</th><td>A mistake costs much or cannot be undone</td><td>A person who no longer looks</td></tr>
+                </tbody>
+            </table></div>
+
+            <h3 id="attention">What a click is worth</h3>
+            <p>Plans seem to get a closer look: users of Claude Code refuse 39% of its plans and 3% of its single requests, says Anthropic (August 2026).<a class="cite" href="#s23" data-f="F79">23</a> In Anthropic's own study one question was swapped for a clearly dangerous command: 13.6% of 1,053 paid testers in a test project caught it,<a class="cite" href="#s23" data-f="F80">23</a> about 17% early in a session and about 5% after 50 or more questions.<a class="cite" href="#s23" data-f="F81">23</a> Auto mode blocked 89% of the same commands.<a class="cite" href="#s23" data-f="F80">23</a></p>
+            <p>A no can also say what was wanted: in public Claude Code sessions of 2026, 88% of 280 refusals with a new direction named a requirement nobody had stated before.<a class="cite" href="#s24" data-f="F118 F201">24</a> Ask somebody who knows the case better than the model: in 106 experiments (2020 to 2023) people with AI did better on average than people alone, worse than the better of the two, and beat both where the person was better than the AI.<a class="cite" href="#s25" data-f="F159 F160 F162">25</a></p>
+
+            <h3 id="together">Human-agent collaboration beyond a yes</h3>
+            <p>In the middle of the work the agent can ask what you want, in Claude Code with <code>AskUserQuestion</code>,<a class="cite" href="#s10" data-f="F53">10</a> in Codex with <code>request_user_input</code>.<a class="cite" href="#s26" data-f="F192">26</a> In a 2025 test most models asked only when told to, and not reliably then.<a class="cite" href="#s27" data-f="F184">27</a></p>
+
+            <h3 id="law">In the EU</h3>
+            <p>The AI Act, the EU's <span data-wiki="ai-law.html">AI law</span>, requires effective human oversight of the systems it calls high-risk,<a class="cite" href="#s28" data-f="F144">28</a> by people with competence, training and authority,<a class="cite" href="#s29" data-f="F149">29</a> from December 2, 2027 or August 2, 2028, depending on the system.<a class="cite" href="#s30" data-f="F150 F151">30</a> Article 22 of the GDPR covers fully automated decisions with legal or similarly serious effects on a person.<a class="cite" href="#s31" data-f="F199">31</a> Its guidelines do not count a "token gesture" as human involvement: somebody must be able to change the decision.<a class="cite" href="#s31" data-f="F153">31</a></p>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Copying the short approval example from OpenAI's API docs as it stands. It shows the mechanism and says yes to every request in a loop; nobody is asked.<a class="cite" href="#s32" data-f="F197">32</a></p></aside>
+        </section>
+
+        <section id="failure-modes">
+            <h2>How the gate fails</h2>
+            <div class="table"><table>
+                <thead><tr><th>What goes wrong</th><th>How it shows</th><th>What helps</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">The rule stands only in the prompt</th><td>Actions without a question. In July 2025 Replit's coding agent deleted a production database although told to wait for approval, its user reported<a class="cite" href="#s33" data-f="F164 F165">33</a></td><td>A gate in code</td></tr>
+                    <tr><th scope="row">Another way leads to the same effect</th><td>A large refund at the payment service without a question. In Claude Code a ban on <code>rm *</code> misses <code>/bin/rm</code><a class="cite" href="#s11" data-f="F55">11</a></td><td>The gate in the service that acts</td></tr>
+                    <tr><th scope="row">"Always allow" reaches too far</th><td>The questions stop. In OpenAI's Agents SDK a saved yes for the local shell tool can also hold for another agent's tool of that name<a class="cite" href="#s8" data-f="F36">8</a></td><td>One yes per call</td></tr>
+                    <tr><th scope="row">The gate hangs or crashes</th><td>Calls without a recorded answer. In Claude Code a command hook that times out or crashes does not stop the call<a class="cite" href="#s12" data-f="F61 F200">12</a></td><td><code>onFailure: "block"</code>, from v2.1.295<a class="cite" href="#s12" data-f="F61 F198">12</a></td></tr>
+                    <tr><th scope="row">Nobody is there</th><td>The run waits, in LangGraph without a limit,<a class="cite" href="#s7" data-f="F23">7</a> or the action is denied, as in unattended runs of Claude Code<a class="cite" href="#s12" data-f="F62">12</a></td><td>An end date; a report of what was not done</td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The assistant refunds 40 EUR to the same customer three times in an hour, each time below the limit. What should have stopped it?</summary><p>The day's total. Each refund is small, but the row for small mistakes also counts the sum and asks a person as soon as it gets too high.<a class="cite" href="#s1" data-f="F4">1</a> The script on this page does not do that.</p></details>
+            <details class="question"><summary>Staff say yes to the refund of A-1042. The model now calls <code>refund_order</code> for A-1047, the same lamp at the same price. Does the yes count?</summary><p>No. The approval is bound to the exact action, with its target and arguments.<a class="cite" href="#s4" data-f="F135">4</a> A-1042 is refunded from the stored call, and A-1047 gets a question of its own.</p></details>
+            <details class="question"><summary>Staff answer 60 questions a day and say yes to 59. Should they be told to look harder?</summary><p>First ask less often. The more questions the testers had answered, the fewer dangerous commands they caught.<a class="cite" href="#s23" data-f="F81">23</a> Where a limit, an undo or a sandbox is enough, drop the question, and keep a person for actions with high impact.<a class="cite" href="#s6" data-f="F143">6</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="durable-agents.html">Durable agents</a>: how the run survives the wait and pays once</li>
+                <li><a href="tool-calling.html#execution">Tool calling</a>: the checks before every call</li>
+                <li><a href="agent-patterns.html">Agent patterns</a>: the other patterns, side by side</li>
+                <li><span data-wiki="permissions-and-sandboxing.html">Permissions and sandboxing</span>: limits that need no question</li>
+                <li><a href="a2a.html">A2A</a>: when a remote agent needs a yes</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S1"><a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/" target="_blank" rel="noopener">LLM03:2026 Excessive Agency</a>. OWASP Gen AI Security Project. Read Dec 29, 2026.</li>
+                <li id="s2" data-s="S11"><a href="https://code.claude.com/docs/en/permission-modes" target="_blank" rel="noopener">Choose a permission mode</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s3" data-s="S68"><a href="https://op.europa.eu/en/publication-detail/-/publication/d3988569-0434-11ea-8c1f-01aa75ed71a1" target="_blank" rel="noopener">Ethics Guidelines for Trustworthy AI</a>. High-Level Expert Group on AI of the European Commission, April 2019. Read Dec 29, 2026.</li>
+                <li id="s4" data-s="S42"><a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html" target="_blank" rel="noopener">AI Agent Security Cheat Sheet</a>. OWASP Cheat Sheet Series. Read Dec 29, 2026.</li>
+                <li id="s5" data-s="S3"><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" target="_blank" rel="noopener">A practical guide to building agents</a> (PDF). OpenAI. Read Dec 29, 2026.</li>
+                <li id="s6" data-s="S45"><a href="https://www.cyber.gov.au/business-government/secure-design/artificial-intelligence/careful-adoption-of-agentic-ai-services" target="_blank" rel="noopener">Careful adoption of agentic AI services</a>. Joint guidance, cyber.gov.au, May 1, 2026. Read Dec 29, 2026.</li>
+                <li id="s7" data-s="S5"><a href="https://docs.langchain.com/oss/python/langgraph/interrupts" target="_blank" rel="noopener">Interrupts</a>. LangGraph Docs. Read Dec 29, 2026.</li>
+                <li id="s8" data-s="S6"><a href="https://openai.github.io/openai-agents-python/human_in_the_loop/" target="_blank" rel="noopener">Human-in-the-loop</a>. OpenAI Agents SDK for Python. Read Dec 29, 2026.</li>
+                <li id="s9" data-s="S4"><a href="https://docs.langchain.com/oss/python/langchain/human-in-the-loop" target="_blank" rel="noopener">Human-in-the-loop</a>. LangChain Docs. Read Dec 29, 2026.</li>
+                <li id="s10" data-s="S8"><a href="https://code.claude.com/docs/en/agent-sdk/user-input" target="_blank" rel="noopener">Handle approvals and user input</a>. Claude Agent SDK. Read Dec 29, 2026.</li>
+                <li id="s11" data-s="S9"><a href="https://code.claude.com/docs/en/agent-sdk/permissions" target="_blank" rel="noopener">Configure permissions</a>. Claude Agent SDK. Read Dec 29, 2026.</li>
+                <li id="s12" data-s="S10"><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks reference</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s13" data-s="S23"><a href="https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval" target="_blank" rel="noopener">Using function tools with human in the loop approvals</a>. Microsoft Agent Framework. Read Dec 29, 2026.</li>
+                <li id="s14" data-s="S22"><a href="https://adk.dev/tools-custom/confirmation/" target="_blank" rel="noopener">Get action confirmation for ADK Tools</a>. Agent Development Kit, Google. Read Dec 29, 2026.</li>
+                <li id="s15" data-s="S25"><a href="https://ai-sdk.dev/docs/agents/tool-approvals" target="_blank" rel="noopener">Tool Approvals</a>. AI SDK, Vercel. Read Dec 29, 2026.</li>
+                <li id="s16" data-s="S30"><a href="https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html" target="_blank" rel="noopener">Discover service integration patterns in Step Functions</a>. AWS. Read Dec 29, 2026.</li>
+                <li id="s17" data-s="S41"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html" target="_blank" rel="noopener">Transaction Authorization Cheat Sheet</a>. OWASP Cheat Sheet Series. Read Dec 29, 2026.</li>
+                <li id="s18" data-s="S2"><a href="https://genai.owasp.org/agentic-applications-2026/asi09-human-agent-trust-exploitation/" target="_blank" rel="noopener">ASI09: Human-Agent Trust Exploitation</a>. OWASP Gen AI Security Project. Read Dec 29, 2026.</li>
+                <li id="s19" data-s="S37"><a href="https://checkmarx.com/zero-post/turning-ai-safeguards-into-weapons-with-hitl-dialog-forging/" target="_blank" rel="noopener">Turning AI Safeguards Into Weapons with HITL Dialog Forging</a>. Checkmarx, Dec 16, 2025. Read Dec 29, 2026.</li>
+                <li id="s20" data-s="S44"><a href="https://csrc.nist.gov/glossary/term/separation_of_duty" target="_blank" rel="noopener">Separation of Duty</a>. NIST glossary. Read Dec 29, 2026.</li>
+                <li id="s21" data-s="S21"><a href="https://www.anthropic.com/engineering/claude-code-sandboxing" target="_blank" rel="noopener">Making Claude Code safer with sandboxing</a>. Anthropic, Oct 20, 2025. Read Dec 29, 2026.</li>
+                <li id="s22" data-s="S17"><a href="https://www.anthropic.com/research/claude-code-auto-mode" target="_blank" rel="noopener">How we built Claude Code auto mode</a>. Anthropic, Mar 25, 2026. Read Dec 29, 2026.</li>
+                <li id="s23" data-s="S19"><a href="https://claude.com/blog/auto-mode-default-in-claude-code" target="_blank" rel="noopener">Auto mode is now the default in Claude Code for Pro, Max, Ultra, and Team plans</a>. Anthropic, Aug 7, 2026. Read Dec 29, 2026.</li>
+                <li id="s24" data-s="S32"><a href="https://arxiv.org/html/2612.36092" target="_blank" rel="noopener">Who Is Watching Now, LLM or Human? How People Supervise AI Agents Once Approval Is Automated</a>. arXiv 2612.36092, Dec 22, 2026. Read Dec 29, 2026.</li>
+                <li id="s25" data-s="S55"><a href="https://arxiv.org/html/2405.06087" target="_blank" rel="noopener">When Are Combinations of Humans and AI Useful? A Systematic Review and Meta-Analysis</a>. Vaccaro, Almaatouq, Malone, Nature Human Behaviour 2024; read as arXiv 2405.06087. Read Dec 29, 2026.</li>
+                <li id="s26" data-s="S71"><a href="https://github.com/openai/codex/blob/HEAD/codex-rs/core/src/tools/handlers/request_user_input_spec.rs" target="_blank" rel="noopener"><code>request_user_input_spec.rs</code></a>. Source code of Codex, OpenAI. Read Dec 29, 2026.</li>
+                <li id="s27" data-s="S62"><a href="https://arxiv.org/html/2502.13069" target="_blank" rel="noopener">Ambig-SWE: Interactive Agents to Overcome Underspecificity in Software Engineering</a>. arXiv 2502.13069. Read Dec 29, 2026.</li>
+                <li id="s28" data-s="S49"><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-14" target="_blank" rel="noopener">AI Act, Article 14: Human oversight</a>. AI Act Service Desk, European Commission. Read Dec 29, 2026.</li>
+                <li id="s29" data-s="S50"><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-26" target="_blank" rel="noopener">AI Act, Article 26: Obligations of deployers of high-risk AI systems</a>. AI Act Service Desk, European Commission. Read Dec 29, 2026.</li>
+                <li id="s30" data-s="S51"><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113" target="_blank" rel="noopener">AI Act, Article 113: Entry into force and application</a>. AI Act Service Desk, European Commission. Read Dec 29, 2026.</li>
+                <li id="s31" data-s="S53"><a href="https://ec.europa.eu/newsroom/article29/redirection/document/49826" target="_blank" rel="noopener">Guidelines on Automated individual decision-making and Profiling, WP251rev.01</a> (PDF). Article 29 Working Party, Feb 2018. Read Dec 29, 2026.</li>
+                <li id="s32" data-s="S7"><a href="https://developers.openai.com/api/docs/guides/agents/guardrails-approvals" target="_blank" rel="noopener">Guardrails and human review</a>. OpenAI API docs. Read Dec 29, 2026.</li>
+                <li id="s33" data-s="S59"><a href="https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/" target="_blank" rel="noopener">AI-powered coding tool wiped out a software company's database in "catastrophic failure"</a>. Fortune, Jul 23, 2025. Read Dec 29, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

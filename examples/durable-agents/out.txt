@@ -1,0 +1,32 @@
+== no-key, process 1
+wrote {"step":1,"model":["get_order","A-1043"]}
+wrote {"step":2,"tool":"paid, 12.00 EUR"}
+wrote {"step":3,"model":["refund_order","A-1043"]}
+      payment service: pays R-1, 12.00 EUR for A-1043
+Killed
+== no-key, process 2
+read  {"step":1,"model":["get_order","A-1043"]}
+read  {"step":2,"tool":"paid, 12.00 EUR"}
+read  {"step":3,"model":["refund_order","A-1043"]}
+      payment service: pays R-2, 12.00 EUR for A-1043
+wrote {"step":4,"tool":"R-2"}
+wrote {"step":5,"model":["send_message","A-1043"]}
+wrote {"step":6,"tool":"sent"}
+wrote {"step":7,"model":["done",""]}
+refunds paid: 2
+== key, process 1
+wrote {"step":1,"model":["get_order","A-1043"]}
+wrote {"step":2,"tool":"paid, 12.00 EUR"}
+wrote {"step":3,"model":["refund_order","A-1043"]}
+      payment service: pays R-1, 12.00 EUR for A-1043
+Killed
+== key, process 2
+read  {"step":1,"model":["get_order","A-1043"]}
+read  {"step":2,"tool":"paid, 12.00 EUR"}
+read  {"step":3,"model":["refund_order","A-1043"]}
+      payment service: knows run-7/4, still R-1
+wrote {"step":4,"tool":"R-1"}
+wrote {"step":5,"model":["send_message","A-1043"]}
+wrote {"step":6,"tool":"sent"}
+wrote {"step":7,"model":["done",""]}
+refunds paid: 1

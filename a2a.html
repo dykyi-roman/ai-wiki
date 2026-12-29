@@ -392,7 +392,7 @@ $mine = &amp;$store[$client];
             <p>Everything from an agent outside your control is untrusted input: its card, messages, artifacts and task states.<a class="cite" href="#s16" data-f="F120">16</a> A description in the card can carry instructions. If it goes into a prompt unfiltered, your model may follow them (<span data-wiki="prompt-injection.html">prompt injection</span>).<a class="cite" href="#s16" data-f="F121">16</a></p>
             <p>A webhook address is open to anybody: refuse calls without the credential that you gave the server, and accept only ids of tasks that you started.<a class="cite" href="#s6" data-f="F229">6</a></p>
             <aside class="mistake"><p class="label">The mistake to catch</p><p>Choosing the token by the name of the login scheme in the card, such as <code>partnerToken</code>. The other side writes the card. A security advisory for the client of the Java SDK shows what can happen: an application calls several agents with one credential store and one session; a malicious agent puts the scheme name of another agent into its card and is sent that agent's bearer token.<a class="cite" href="#s17" data-f="F127 F232">17</a> The advisory names 1.5.1.Final, the version its proof of concept ran against; whatever older version you have, take 1.6.0.Final or newer.<a class="cite" href="#s17" data-f="F232">17</a> Choose the token by the address it was issued for.</p></aside>
-            <p><code>TASK_STATE_AUTH_REQUIRED</code> means that the remote agent needs an authorization to go on.<a class="cite" href="#s6" data-f="F105">6</a> Show the request to a person who may decide (<span data-wiki="human-in-the-loop.html">human in the loop</span>), and keep credentials out of the messages: by default they travel outside the protocol.<a class="cite" href="#s6" data-f="F105">6</a> Once the agent has them, it may go on without a message from you, so keep asking with <code>GetTask</code>.<a class="cite" href="#s6" data-f="F231">6</a></p>
+            <p><code>TASK_STATE_AUTH_REQUIRED</code> means that the remote agent needs an authorization to go on.<a class="cite" href="#s6" data-f="F105">6</a> Show the request to a person who may decide (<a href="human-in-the-loop.html">human in the loop</a>), and keep credentials out of the messages: by default they travel outside the protocol.<a class="cite" href="#s6" data-f="F105">6</a> Once the agent has them, it may go on without a message from you, so keep asking with <code>GetTask</code>.<a class="cite" href="#s6" data-f="F231">6</a></p>
         </section>
 
         <section id="when-to-use">
@@ -458,7 +458,7 @@ $mine = &amp;$store[$client];
             <ul>
                 <li><a href="mcp-a2a-acp.html">MCP, A2A and ACP compared</a>: one order in all three protocols, and which ACP is which</li>
                 <li><a href="mcp-security.html">MCP security</a>: OAuth, and text that gives orders to your model</li>
-                <li><span data-wiki="multi-agent-systems.html">Multi-agent systems</span>: whether a second agent pays off at all</li>
+                <li><a href="multi-agent-systems.html">Multi-agent systems</a>: whether a second agent pays off at all</li>
                 <li><span data-wiki="agent-identity.html">Agent identity and authorization</span>: on whose behalf an agent acts</li>
             </ul>
         </section>

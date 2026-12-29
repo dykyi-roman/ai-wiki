@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent patterns - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Eight agent patterns, from prompt chaining to trace-driven evaluation: the failure each one answers, what it costs in model calls, when to leave it out.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Agent patterns - AI Wiki">
+    <meta property="og:description" content="Eight agent patterns, from prompt chaining to trace-driven evaluation: the failure each one answers, what it costs in model calls, when to leave it out.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/agent-patterns">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/agent-patterns">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#patterns">Patterns</a><span aria-current="page">Agent patterns</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Agent patterns</h1>
+        <p class="lead">An <a href="what-is-an-agent.html">agent</a> pattern is a known way to arrange the calls to a <a href="ai-ml-llm.html">model</a>, the code between them and the people who decide. Each of the eight on this page answers a failure you can see, such as a prompt with too many jobs or an answer that takes too long, and each adds calls, waiting or work.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">18 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Find the pattern for the failure you see</li>
+                <li>Estimate how many model calls it adds</li>
+                <li>Tell when a simpler form is enough</li>
+                <li>Combine patterns, and see what your framework already has</li>
+            </ul>
+        </aside>
+
+        <section id="choose">
+            <h2>Which failure do you see?</h2>
+            <p>Begin with one model call that gets the right documents and a few examples; for many applications that is enough.<a class="cite" href="#s1" data-f="F20">1</a> When it fails, name the failure and look it up here; if you cannot name it yet, the last row comes first:</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">What goes wrong</th><th scope="col">Pattern</th><th scope="col">Extra model calls for one request</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">One prompt has several jobs and gets one of them wrong</th><td><a href="#prompt-chaining">Prompt chaining</a></td><td>One for each further step</td></tr>
+                    <tr><th scope="row">A change that helps one kind of request hurts another</th><td><a href="#routing">Routing</a></td><td>One to sort; none if a classical algorithm sorts<a class="cite" href="#s1" data-f="F8">1</a></td></tr>
+                    <tr><th scope="row">The answer takes too long, or differs each time and no program can check it</th><td><a href="#parallelization">Parallelization</a></td><td>One for each further part or repetition; one more if a model joins the results</td></tr>
+                    <tr><th scope="row">Each request splits into different parts, and your fixed list misses some</th><td><a href="#orchestrator-workers">Orchestrator-workers</a></td><td>One more for the lead, which splits and joins,<a class="cite" href="#s1" data-f="F14">1</a> plus all calls of the workers</td></tr>
+                    <tr><th scope="row">Halfway through, the conversation needs a specialist</th><td><a href="#handoffs">Handoffs</a></td><td>One for each handoff</td></tr>
+                    <tr><th scope="row">The first answer is not good enough</th><td><a href="#evaluator-optimizer">Evaluator-optimizer</a></td><td>One to judge and two more per rewrite; if a program judges, one per rewrite</td></tr>
+                    <tr><th scope="row">A wrong action costs much or cannot be taken back</th><td><a href="#human-in-the-loop">Human in the loop</a></td><td>None, but a person's time and a wait</td></tr>
+                    <tr><th scope="row">It fails now and then, and nobody knows why</th><td><a href="#trace-driven-evaluation">Trace-driven evaluation</a></td><td>None; the tests are runs of their own</td></tr>
+                </tbody>
+            </table></div>
+            <aside class="key-idea"><p class="label">Key idea</p><p>Take the next pattern when the simpler form has shown a failure that you can name.</p></aside>
+            <p>Anthropic,<a class="cite" href="#s1" data-f="F19">1</a> OpenAI,<a class="cite" href="#s2" data-f="F25">2</a> Microsoft<a class="cite" href="#s3" data-f="F45">3</a> and Google Cloud<a class="cite" href="#s4" data-f="F153">4</a> all advise beginning with the simpler form. One row is an exception: where a mistake would cost much, a person decides from the first day, until the agent has proved reliable.<a class="cite" href="#s2" data-f="F26">2</a></p>
+            <p>In prompt chaining, routing, parallelization and evaluator-optimizer, your code sets the order of the calls, which makes time and cost easier to predict.<a class="cite" href="#s5" data-f="F68 F158">5</a> In orchestrator-workers and handoffs, a model decides what comes next (<a href="workflows-and-agents.html">workflow or agent</a>). Human in the loop and trace-driven evaluation can be added to any of the others. A ninth pattern, planner and executor, writes all steps down before the first one runs: <a href="planning.html">planning</a>.</p>
+            <p>In all examples, customer C-17 of an online shop has two orders: A-1042, a lamp for 59.90&nbsp;EUR, and A-1043 for 12.00&nbsp;EUR.</p>
+        </section>
+
+        <section id="prompt-chaining">
+            <h2>Prompt chaining: one job per call</h2>
+            <p>One prompt has to read a complaint, look at the order and write the answer, and it keeps getting one of the three wrong. Prompt chaining splits the task into fixed steps: each model call works on the output of the call before it.<a class="cite" href="#s1" data-f="F2">1</a> Between two calls, code can check that the work is still on track; this check is called a gate.<a class="cite" href="#s1" data-f="F3">1</a></p>
+            <p>Also called: pipeline, sequential orchestration, linear delegation.<a class="cite" href="#s3" data-f="F35">3</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 236" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Prompt chaining: a complaint goes to a first model call, which reads it. A gate in code checks the result and can stop the chain and ask back. If the result is fine, a second model call writes the answer.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Complaint</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Read</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">model call</text>
+                    <line class="d-line" x1="220" y1="61" x2="220" y2="90" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="114" text-anchor="middle">Gate</text>
+                    <text class="d-text small" x="220" y="134" text-anchor="middle">in code</text>
+                    <line class="d-line dash" x1="279" y1="118" x2="318" y2="118" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="326" y="123">ask back</text>
+                    <line class="d-line" x1="220" y1="145" x2="220" y2="174" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="176" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="198" text-anchor="middle">Write</text>
+                    <text class="d-text small" x="220" y="218" text-anchor="middle">model call</text>
+                    <line class="d-line" x1="279" y1="202" x2="318" y2="202" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="176" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="207" text-anchor="middle">Answer</text>
+                </svg>
+                <figcaption>Two calls with one job each, and a check in code between them.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>The task splits cleanly into steps that stay the same, one prompt with all the steps has proved unreliable,<a class="cite" href="#s6" data-f="F160">6</a> and a better answer is worth a longer wait.<a class="cite" href="#s1" data-f="F4">1</a></dd>
+                <dd>In a study of 2024, GPT-4 drafted, criticized and rewrote 100 summaries. With all three steps in one prompt, the result beat a plain first draft 53 times; in three calls, 77 times, although it was longer and strayed from the point more often than the draft. The judge was GPT-4 too.<a class="cite" href="#s7" data-f="F138 F139 F184">7</a></dd>
+                <dt>It needs</dt>
+                <dd>A gate that can tell a bad result from a good one; without it, all later steps build on the mistake.<a class="cite" href="#s3" data-f="F40">3</a></dd>
+                <dt>Leave it when</dt>
+                <dd>One call does the few steps well. Or the work has to go back, or to branch in ways nobody can write down beforehand:<a class="cite" href="#s3" data-f="F41">3</a> then take an <a href="agent-loop.html">agent loop</a>, in which the model picks each step.</dd>
+                <dt>In the shop</dt>
+                <dd>The first call turns a complaint into fields: order A-1042, parcel lost, wants the money back. The gate looks up whether the order belongs to C-17. If not, the chain asks for the number; if so, the second call writes the answer. A wish that was misread gets through this gate.</dd>
+            </dl>
+        </section>
+
+        <section id="routing">
+            <h2>Routing: sort first, then answer</h2>
+            <p>One prompt answers every kind of message, and a change that helps refunds makes the answers about deliveries worse.<a class="cite" href="#s1" data-f="F7">1</a> Routing sorts first: a model or a classical algorithm finds the kind of the message,<a class="cite" href="#s1" data-f="F8">1</a> which then goes to a prompt, <a href="tool-calling.html">tools</a> and a process made for it.<a class="cite" href="#s1" data-f="F6 F9">1</a></p>
+            <p>Also called: router pattern,<a class="cite" href="#s8" data-f="F60">8</a> classifier,<a class="cite" href="#s9" data-f="F49">9</a> dispatcher.<a class="cite" href="#s3" data-f="F43">3</a> Two makers of agent frameworks use the word for more: Microsoft for a <a href="#handoffs">handoff</a>,<a class="cite" href="#s3" data-f="F37">3</a> LangChain for a router that may ask several agents and joins their answers.<a class="cite" href="#s8" data-f="F60">8</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 236" role="img" aria-labelledby="d2t">
+                    <title id="d2t">Routing: a message goes to the router, which sends it one of three ways: to the prompt for status questions, to the prompt for refunds, or, when it fits neither, to staff.</title>
+                    <rect class="d-box soft" x="4" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="123" text-anchor="middle">Message</text>
+                    <line class="d-line" x1="121" y1="118" x2="160" y2="118" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="123" text-anchor="middle">Router</text>
+                    <path class="d-line" d="M279 118 H299 V34 H318" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="279" y1="118" x2="318" y2="118" marker-end="url(#arrow)"/>
+                    <path class="d-line" d="M279 118 H299 V202 H318" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="378" y="39" text-anchor="middle">Status</text>
+                    <rect class="d-box" x="320" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="378" y="123" text-anchor="middle">Refund</text>
+                    <rect class="d-box" x="320" y="176" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="378" y="198" text-anchor="middle">Staff</text>
+                    <text class="d-text small" x="378" y="218" text-anchor="middle">all the rest</text>
+                </svg>
+                <figcaption>The router decides who answers; what fits no kind goes to staff.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>The kinds differ clearly, each is better handled alone, and the sorting is reliable.<a class="cite" href="#s1" data-f="F8">1</a></dd>
+                <dt>It needs</dt>
+                <dd>A place for messages that fit no kind, such as staff. And a rule for messages with two wishes: which one comes first.<a class="cite" href="#s10" data-f="F142">10</a></dd>
+                <dt>Leave it when</dt>
+                <dd>One agent tells the kinds apart by itself. Newer models often can, so keep a router only if a test shows that it helps.<a class="cite" href="#s6" data-f="F159">6</a> Or the kind shows only later in the conversation: then take a <a href="#handoffs">handoff</a>.<a class="cite" href="#s3" data-f="F43">3</a></dd>
+                <dt>In the shop</dt>
+                <dd>"Where is my order?" is easy: it goes to a small, cheaper model (<span data-wiki="model-routing.html">model routing</span>) with <code>track_parcel</code>, "I want my money back" to the refund prompt with <code>get_order</code> and <code>refund_order</code>, all the rest to staff. "I have been waiting for two weeks" asks for the status without saying so; the router's prompt needs examples of such messages.<a class="cite" href="#s10" data-f="F143">10</a></dd>
+            </dl>
+        </section>
+
+        <section id="parallelization">
+            <h2>Parallelization: several calls at once</h2>
+            <p>Calls wait for each other although none needs the other's result, or the same question gets a different answer each time. Parallelization runs several model calls at once, and code joins the results. The calls do different parts of the task, or they are votes: the same task several times.<a class="cite" href="#s1" data-f="F10">1</a></p>
+            <p>Also called: concurrent orchestration, fan-out/fan-in, scatter-gather, map-reduce.<a class="cite" href="#s3" data-f="F36">3</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 236" role="img" aria-labelledby="d3t">
+                    <title id="d3t">Parallelization: a request goes to three model calls that run at the same time. Code joins their three results into one answer.</title>
+                    <rect class="d-box soft" x="4" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="123" text-anchor="middle">Request</text>
+                    <path class="d-line" d="M121 118 H141 V34 H160" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="121" y1="118" x2="160" y2="118" marker-end="url(#arrow)"/>
+                    <path class="d-line" d="M121 118 H141 V202 H160" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="39" text-anchor="middle">Call 1</text>
+                    <rect class="d-box hot" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="123" text-anchor="middle">Call 2</text>
+                    <rect class="d-box hot" x="162" y="176" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="207" text-anchor="middle">Call 3</text>
+                    <path class="d-line" d="M279 34 H299 V118"/>
+                    <path class="d-line" d="M279 202 H299 V118"/>
+                    <line class="d-line" x1="279" y1="118" x2="318" y2="118" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="378" y="82" text-anchor="middle">joined in code</text>
+                    <rect class="d-box soft" x="320" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="123" text-anchor="middle">Answer</text>
+                </svg>
+                <figcaption>The calls run at the same time; code joins the results.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>The parts do not build on each other.<a class="cite" href="#s3" data-f="F42">3</a> Then the wait shrinks: Anthropic's research system of 2025 needed up to 90% less time for complex questions once agents and tools ran side by side, by its own count.<a class="cite" href="#s11" data-f="F154">11</a></dd>
+                <dd>Or one try is not sure enough: then take votes,<a class="cite" href="#s1" data-f="F11">1</a> if no program can check the answer. In a study of 2023, the most frequent of 40 answers raised the model PaLM-540B from 56.5% with one answer to 74.4% on school math problems; five or ten answers bring most of the gain.<a class="cite" href="#s12" data-f="F89 F90">12</a></dd>
+                <dt>It needs</dt>
+                <dd>A rule, set beforehand, for results that contradict each other, such as a majority.<a class="cite" href="#s6" data-f="F162">6</a></dd>
+                <dt>Leave it when</dt>
+                <dd>The majority is often wrong on examples with known answers, as when a document is missing: then more votes only confirm the mistake. In a preprint of 2026, 64 votes lowered the accuracy of two small models on more than half of 198 hard science questions, although the average rose slightly.<a class="cite" href="#s13" data-f="F91 F92">13</a></dd>
+                <dd>One of the parts is a safety check, and the agent beside it can act. OpenAI's Agents SDK, a library for agents, by default runs checks of the input beside the agent, so a tool may have run before the check fails; with <code>run_in_parallel=False</code> the agent waits.<a class="cite" href="#s14" data-f="F71 F72">14</a></dd>
+                <dt>In the shop</dt>
+                <dd>C-17 asks about A-1042 and A-1043 in one message: each order gets a call, both at once, and code joins the answers. If the <a href="#routing">router</a> sorts the same message differently from try to try, code asks it five times, four extra calls; when fewer than four answers agree, staff sort it.</dd>
+            </dl>
+        </section>
+
+        <section id="orchestrator-workers">
+            <h2>Orchestrator-workers: a lead splits the task</h2>
+            <p>A fixed list of parts misses some, because each request splits differently. So a lead, itself a model, splits the task when it arrives, gives each worker one part, and joins the results.<a class="cite" href="#s1" data-f="F14">1</a> In parallelization your code sets the parts; here the lead chooses them for this one request.<a class="cite" href="#s1" data-f="F15">1</a></p>
+            <p>Also called: supervisor pattern,<a class="cite" href="#s15" data-f="F178">15</a> manager,<a class="cite" href="#s2" data-f="F21">2</a> coordinator,<a class="cite" href="#s4" data-f="F28">4</a> subagents.<a class="cite" href="#s8" data-f="F59">8</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 214" role="img" aria-labelledby="d4t">
+                    <title id="d4t">Orchestrator-workers: a request goes to the lead. The lead sends a brief to each of two workers, gets a result back from each, and writes the answer.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Request</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Lead</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">a model</text>
+                    <line class="d-line" x1="279" y1="34" x2="318" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="39" text-anchor="middle">Answer</text>
+                    <path class="d-line hot" d="M190 62 V90 H120 V152" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <path class="d-line hot" d="M250 62 V90 H320 V152" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="118" text-anchor="middle">brief down,</text>
+                    <text class="d-text small" x="220" y="138" text-anchor="middle">result up</text>
+                    <rect class="d-box" x="62" y="154" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="120" y="176" text-anchor="middle">Worker</text>
+                    <text class="d-text small" x="120" y="196" text-anchor="middle">one part</text>
+                    <rect class="d-box" x="262" y="154" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="320" y="176" text-anchor="middle">Worker</text>
+                    <text class="d-text small" x="320" y="196" text-anchor="middle">one part</text>
+                </svg>
+                <figcaption>The lead decides how many workers there are and what each one does.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>The parts become clear only from the request, as when nobody knows which files a change will touch, and how.<a class="cite" href="#s1" data-f="F180">1</a></dd>
+                <dt>It needs</dt>
+                <dd>A full <a href="multi-agent-systems.html">brief</a> for each worker: the goal, the form of the result, tools and sources, and where its part ends. Without that, workers do the same work twice or leave gaps.<a class="cite" href="#s11" data-f="F145">11</a></dd>
+                <dt>Leave it when</dt>
+                <dd>Only the number of parts is open, not what they are: then a loop in your code can <a href="#parallelization">start the calls at once</a>. Or the parts need the same context or depend on each other.<a class="cite" href="#s11" data-f="F147">11</a></dd>
+                <dd>The answer is not worth the price: by Anthropic's own count of June 2025, systems with several agents use about 15 times the <a href="tokens.html">tokens</a> of a chat, a single agent about 4 times. A lead that waits for all its workers is as slow as the slowest.<a class="cite" href="#s11" data-f="F146 F148">11</a></dd>
+                <dd>Several workers would have to act and not only read. Cognition, which makes a coding agent, has found that several agents work best when one of them writes and the others advise.<a class="cite" href="#s16" data-f="F101">16</a></dd>
+                <dt>In the shop</dt>
+                <dd>The shop recalls a lamp, and the notice blames its cable. So the lead sends out three workers: one for other products with this cable, one for orders of the lamp, one for the product texts. Another cause would need other workers. No worker refunds anything; the lead makes one list for staff.</dd>
+            </dl>
+        </section>
+
+        <section id="handoffs">
+            <h2>Handoffs: another agent takes over</h2>
+            <p>A customer asks about a parcel and, halfway through, wants the money back, for which the first agent has no tools. With a handoff, it passes the conversation to another agent, which answers from then on.<a class="cite" href="#s5" data-f="F65">5</a> In OpenAI's Agents SDK the new agent gets the whole conversation so far, unless you filter it.<a class="cite" href="#s17" data-f="F70">17</a></p>
+            <p>Also called: transfer, triage, dispatch,<a class="cite" href="#s3" data-f="F37">3</a> decentralized pattern.<a class="cite" href="#s2" data-f="F22">2</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 236" role="img" aria-labelledby="d5t">
+                    <title id="d5t">Handoffs: the customer first talks to the parcel agent. The parcel agent hands off to the refund agent, and from then on the customer talks to the refund agent.</title>
+                    <rect class="d-box soft" x="4" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="123" text-anchor="middle">Customer</text>
+                    <path class="d-line dash" d="M122 110 H190 V34 H318" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="254" y="24" text-anchor="middle">first</text>
+                    <path class="d-line" d="M122 126 H190 V202 H318" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="254" y="224" text-anchor="middle">from then on</text>
+                    <rect class="d-box" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="378" y="30" text-anchor="middle">Parcel</text>
+                    <text class="d-text small" x="378" y="50" text-anchor="middle">agent</text>
+                    <line class="d-line hot" x1="378" y1="61" x2="378" y2="174" marker-end="url(#arrow)"/>
+                    <text class="d-text strong" x="366" y="123" text-anchor="end">handoff</text>
+                    <rect class="d-box hot" x="320" y="176" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="378" y="198" text-anchor="middle">Refund</text>
+                    <text class="d-text small" x="378" y="218" text-anchor="middle">agent</text>
+                </svg>
+                <figcaption>After the handoff the refund agent talks to the customer, and the parcel agent is out.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>The specialist should take over fully, without the first agent staying involved,<a class="cite" href="#s2" data-f="F24">2</a> and is needed only once the conversation has begun.<a class="cite" href="#s3" data-f="F43">3</a></dd>
+                <dt>It needs</dt>
+                <dd>A way back, if the first agent is to answer again: in OpenAI's Agents SDK you register a second handoff, and the model decides whether to use it.<a class="cite" href="#s5" data-f="F67">5</a></dd>
+                <dd>A limit, once there is a way back: two agents can pass the customer back and forth.<a class="cite" href="#s3" data-f="F44">3</a> The framework Strands Agents has <code>max_handoffs</code> for that in Python, <code>maxSteps</code> in TypeScript.<a class="cite" href="#s18" data-f="F133 F183">18</a> Decide who answers when the limit is reached.</dd>
+                <dt>Leave it when</dt>
+                <dd>One agent with one more tool would do: OpenAI advises trying that first.<a class="cite" href="#s2" data-f="F25">2</a> Or the first message already shows who should answer: then <a href="#routing">routing</a> is enough,<a class="cite" href="#s3" data-f="F43">3</a> although OpenAI's guide hands off here too.<a class="cite" href="#s2" data-f="F24">2</a> Or one agent should stay in charge and talk to the customer: then take a <a href="#orchestrator-workers">lead</a>, which <a href="multi-agent-systems.html">calls the specialist like a tool</a>.<a class="cite" href="#s2" data-f="F23">2</a></dd>
+                <dd>One question needs several specialists, and handoffs run one after another. LangChain counts on paper seven model calls or more for a question about three programming languages, against five with a router or a lead.<a class="cite" href="#s8" data-f="F64">8</a></dd>
+                <dt>In the shop</dt>
+                <dd>Say one agent with all the tools confuses the rules for parcels and refunds, so the shop takes two. The parcel agent finds with <code>track_parcel</code> that the lamp is lost. C-17 asks for the money back. The parcel agent hands off, and the refund agent, which has <code>refund_order</code>, reads what was said and answers C-17 itself.</dd>
+            </dl>
+        </section>
+
+        <section id="evaluator-optimizer">
+            <h2>Evaluator-optimizer: judge, then rewrite</h2>
+            <p>The first answer is not good enough, but the model could do better if told what is wrong. One call writes, another judges and says what to change, and the first writes again.<a class="cite" href="#s1" data-f="F16">1</a></p>
+            <p>Also called: maker-checker, generator-verifier, reflection loop,<a class="cite" href="#s3" data-f="F38">3</a> review and critique.<a class="cite" href="#s4" data-f="F27">4</a> In the reflection pattern in the narrow sense, a model judges its own work.<a class="cite" href="#s19" data-f="F53">19</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 214" role="img" aria-labelledby="d6t">
+                    <title id="d6t">Evaluator-optimizer: a task goes to the writer. The writer sends a draft to the evaluator, which sends back what is wrong. When the draft passes, the writer's text is the answer.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Task</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Writer</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">model call</text>
+                    <line class="d-line" x1="279" y1="34" x2="318" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="39" text-anchor="middle">Answer</text>
+                    <line class="d-line" x1="190" y1="61" x2="190" y2="152" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="180" y="112" text-anchor="end">draft</text>
+                    <line class="d-line hot" x1="250" y1="153" x2="250" y2="62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="260" y="112">what is wrong</text>
+                    <rect class="d-box hot" x="150" y="154" width="140" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="176" text-anchor="middle">Evaluator</text>
+                    <text class="d-text small" x="220" y="196" text-anchor="middle">with a list</text>
+                </svg>
+                <figcaption>The draft goes round until it passes, or until the limit of rounds.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>You can write down what a good answer is, answers get measurably better when a person comments on them, and a model can give such comments.<a class="cite" href="#s1" data-f="F17">1</a></dd>
+                <dt>It needs</dt>
+                <dd>A judge other than the writer, which is hard to make critical of its own work.<a class="cite" href="#s20" data-f="F94">20</a> Let a program check what a rule can decide, such as a sum or a schema: correction works well with reliable feedback from outside, a survey of 2024 found.<a class="cite" href="#s21" data-f="F85">21</a> If the program can check everything, no judging call is needed.<a class="cite" href="#s6" data-f="F161">6</a></dd>
+                <dd>A separate call with a list of points for the rest: a judge asked only whether an answer is good waves it through.<a class="cite" href="#s22" data-f="F164">22</a> Test whether it helps: for general tasks, the survey found no proof that a judge steered by a prompt alone does.<a class="cite" href="#s21" data-f="F84">21</a></dd>
+                <dd>A limit of rounds, and a plan for when it is reached.<a class="cite" href="#s3" data-f="F39">3</a></dd>
+                <dt>Leave it when</dt>
+                <dd>The first draft is good enough, or the answer must come at once.<a class="cite" href="#s6" data-f="F161">6</a></dd>
+                <dd>The model would only look at its own answer again, with no new information from outside. In a study of 2023, all models tested, GPT-4 among them, got worse at reasoning tasks this way.<a class="cite" href="#s23" data-f="F81">23</a> A preprint of June 2026 saw newer models gain on most tests; still, on two hard sets up to 13.25% of all answers went from right to wrong.<a class="cite" href="#s24" data-f="F86 F87">24</a></dd>
+                <dt>In the shop</dt>
+                <dd>Before a message goes to C-17, code compares its order number and amount with the stored order. Then a second call goes through a list: does it answer the question, and promise only what the shop offers? After two rounds without a pass, staff get the draft and the faults.</dd>
+            </dl>
+        </section>
+
+        <section id="human-in-the-loop">
+            <h2>Human in the loop: ask before acting</h2>
+            <p>A large refund paid by mistake is gone before anybody notices. So the program stops the agent, <a href="human-in-the-loop.html">asks a person</a>, and goes on only with the answer.<a class="cite" href="#s4" data-f="F32">4</a></p>
+            <p>Also called: approval.<a class="cite" href="#s25" data-f="F167">25</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 214" role="img" aria-labelledby="d7t">
+                    <title id="d7t">Human in the loop: the agent asks for a refund. A stop in code holds the action and sends a question to staff. Staff answer yes or no; after a yes the refund runs.</title>
+                    <rect class="d-box" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="62" y="39" text-anchor="middle">Agent</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Stop</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">in code</text>
+                    <line class="d-line" x1="279" y1="34" x2="318" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="39" text-anchor="middle">Refund</text>
+                    <line class="d-line" x1="190" y1="61" x2="190" y2="152" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="180" y="112" text-anchor="end">question</text>
+                    <line class="d-line hot" x1="250" y1="153" x2="250" y2="62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="260" y="112">yes or no</text>
+                    <rect class="d-box" x="162" y="154" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="185" text-anchor="middle">Staff</text>
+                </svg>
+                <figcaption>Without a yes, a refund above the limit does not run, whatever the model has written.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>The action is sensitive, cannot be undone or costs much, such as a large refund, or the agent has used up its tries.<a class="cite" href="#s2" data-f="F26">2</a></dd>
+                <dt>It needs</dt>
+                <dd>A way to ask, which has to be built and maintained.<a class="cite" href="#s4" data-f="F33">4</a> And a stop before each tool that can do the action: a second tool that pays would go around the first.</dd>
+                <dt>Leave it when</dt>
+                <dd>The action only reads, or a mistake is easy to undo, or it is small, even if nobody can undo it. A limit in code is enough there, if it also counts the day's total.</dd>
+                <dt>In the shop</dt>
+                <dd>The agent refunds up to 50&nbsp;EUR alone: A-1043 (12.00&nbsp;EUR) goes through, A-1042 (59.90&nbsp;EUR) waits until staff say yes.</dd>
+            </dl>
+        </section>
+
+        <section id="trace-driven-evaluation">
+            <h2>Trace-driven evaluation: failures become tests</h2>
+            <p>The agent fails now and then, and its last answer does not show why. A trace does: it is the complete record of a run, with messages, tool calls and results.<a class="cite" href="#s26" data-f="F115">26</a> Trace-driven evaluation reads the traces of real runs, names the failures, turns them into tests, and runs these before and after every change,<a class="cite" href="#s27" data-f="F102 F103">27</a> because old traces cannot show what a new version will do.<a class="cite" href="#s28" data-f="F150">28</a></p>
+            <p>Also called: the name is not settled. The tool MLflow says trace-based evaluation, but means only the scoring of recorded runs;<a class="cite" href="#s28" data-f="F149">28</a> reading and counting the failures is known as error analysis.<a class="cite" href="#s26" data-f="F116">26</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 214" role="img" aria-labelledby="d8t">
+                    <title id="d8t">Trace-driven evaluation: the traces of real runs are read, and the failures get names. Each frequent failure becomes a test. The tests run before and after a change, and the new version leaves new traces.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="30" text-anchor="middle">Traces</text>
+                    <text class="d-text small" x="62" y="50" text-anchor="middle">real runs</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Failures</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">named</text>
+                    <line class="d-line" x1="279" y1="34" x2="318" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="378" y="30" text-anchor="middle">Tests</text>
+                    <text class="d-text small" x="378" y="50" text-anchor="middle">repeatable</text>
+                    <line class="d-line hot" x1="378" y1="62" x2="378" y2="152" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="368" y="112" text-anchor="end">run before and after</text>
+                    <rect class="d-box" x="320" y="154" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="378" y="185" text-anchor="middle">Change</text>
+                    <path class="d-line" d="M319 180 H62 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="190" y="170" text-anchor="middle">new version, new traces</text>
+                </svg>
+                <figcaption>A failure that has become a test is noticed when it comes back.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>The agent has users, or at least trial runs with real requests.</dd>
+                <dt>It needs</dt>
+                <dd>Traces of real runs: start with 100 varied ones and read at least the first 30 yourself, advises Hamel Husain, who teaches evaluation.<a class="cite" href="#s26" data-f="F117">26</a></dd>
+                <dd>Tests made from real failures: 20 to 50 are a good start, says Anthropic.<a class="cite" href="#s29" data-f="F107">29</a> Add opposite cases, in which the tested behavior would be wrong, and run each test several times, because answers vary. Let code judge where a rule is enough, and where a <span data-wiki="llm-as-a-judge.html">model judges</span>, compare its verdicts with those of people.<a class="cite" href="#s29" data-f="F106 F109 F110">29</a></dd>
+                <dt>Leave it when</dt>
+                <dd>There are no real runs yet: then write the first <span data-wiki="evals.html">evals</span>, tests for the answers of a model, by hand. Or nobody has settled what may be stored and who may read it: traces hold what customers wrote.<a class="cite" href="#s28" data-f="F151">28</a></dd>
+                <dd>Nobody has time to read. A model that gets a whole trace at once is no substitute: on TRAIL, a benchmark of 2025 with 148 marked traces, the best model then, Gemini 2.5 Pro, scored 11% at naming errors and their place.<a class="cite" href="#s30" data-f="F152">30</a> A framework that judges step by step reached over 60% in 2026, by the count of its maker, Deepchecks.<a class="cite" href="#s31" data-f="F179">31</a></dd>
+                <dt>In the shop</dt>
+                <dd>One failure comes back in the traces: C-17 writes "my order", and the agent refunds A-1043 instead of A-1042. The test: the agent must ask which order is meant. The opposite test: when the message names the order, it must not ask.</dd>
+            </dl>
+        </section>
+
+        <section id="combine">
+            <h2>How do the patterns work together?</h2>
+            <p>A step of one pattern can hold another pattern. One answer to C-17 goes through four of them, and its trace feeds <a href="#trace-driven-evaluation">trace-driven evaluation</a>:</p>
+            <ol class="flow">
+                <li data-icon="route"><strong>Sort</strong><p>"The lamp of A-1042 never came, I want my money back" goes to the refund prompt.</p><p class="gist">Routing: 1&nbsp;call</p></li>
+                <li data-icon="list-checks"><strong>Read and check</strong><p>A call turns the message into fields. A gate checks that the order belongs to C-17 and the parcel is lost.</p><p class="gist">Prompt chaining: 1&nbsp;call</p></li>
+                <li data-icon="user-check"><strong>Ask</strong><p>59.90&nbsp;EUR is above 50&nbsp;EUR, so the refund waits until staff say yes. Then code pays.</p><p class="gist">Human in the loop: no&nbsp;call</p></li>
+                <li data-icon="repeat"><strong>Write and judge</strong><p>One call writes the message; code and a second call check it.</p><p class="gist">Evaluator-optimizer: 2&nbsp;calls</p></li>
+            </ol>
+            <p>That makes at least four model calls and a person's yes, where a single prompt takes one call. So add one pattern at a time, run the same tests before and after, and keep the pattern only if it removes the failure you named.<a class="cite" href="#s1" data-f="F19">1</a></p>
+            <h3>What your framework already has</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Framework</th><th scope="col">Agents share the work</th><th scope="col">Your code sets the order</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">LangChain, LangGraph</th><td>Subagents, handoffs<a class="cite" href="#s8" data-f="F59">8</a></td><td>Router;<a class="cite" href="#s8" data-f="F60">8</a> chaining and parallel calls<a class="cite" href="#s32" data-f="F56 F57">32</a></td></tr>
+                    <tr><th scope="row">OpenAI Agents SDK</th><td>Agents as tools, handoffs<a class="cite" href="#s5" data-f="F65">5</a></td><td>Chains, routes, parallel calls and judge loops, written in plain code<a class="cite" href="#s5" data-f="F68">5</a></td></tr>
+                    <tr><th scope="row">Google ADK</th><td>Coordinator and dispatcher<a class="cite" href="#s33" data-f="F130">33</a></td><td>Sequential pipeline, fan-out and gather, generate and review<a class="cite" href="#s33" data-f="F130 F185">33</a></td></tr>
+                    <tr><th scope="row">Microsoft Agent Framework</th><td>Handoff;<a class="cite" href="#s34" data-f="F123">34</a> group chat, one conversation for all; Magentic-One, with a manager<a class="cite" href="#s35" data-f="F181">35</a></td><td>Sequential, concurrent<a class="cite" href="#s34" data-f="F123">34</a></td></tr>
+                    <tr><th scope="row">CrewAI</th><td>Hierarchical process, with a manager<a class="cite" href="#s36" data-f="F131">36</a></td><td>Sequential process;<a class="cite" href="#s36" data-f="F131">36</a> <code>@router()</code> in Flows<a class="cite" href="#s37" data-f="F170">37</a></td></tr>
+                    <tr><th scope="row">Strands Agents</th><td>Swarm, with handoffs<a class="cite" href="#s38" data-f="F132">38</a></td><td>Graph, with edges you define<a class="cite" href="#s38" data-f="F132">38</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>All six also have a pause for a person: LangChain,<a class="cite" href="#s25" data-f="F167">25</a> the OpenAI Agents SDK,<a class="cite" href="#s39" data-f="F169">39</a> Google ADK,<a class="cite" href="#s33" data-f="F130">33</a> Microsoft Agent Framework,<a class="cite" href="#s34" data-f="F123">34</a> CrewAI<a class="cite" href="#s37" data-f="F182">37</a> and Strands Agents.<a class="cite" href="#s38" data-f="F186">38</a></p>
+            <p>The package <code>langgraph-supervisor</code> is no longer actively maintained.<a class="cite" href="#s15" data-f="F178">15</a> In Google ADK, <code>SequentialAgent</code>, <code>ParallelAgent</code> and <code>LoopAgent</code> give a warning in Python and TypeScript and will be removed;<a class="cite" href="#s33" data-f="F129">33</a> graph-based and dynamic workflows replace them.<a class="cite" href="#s40" data-f="F128">40</a></p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>Answers about parcels are good, answers about refunds are bad. A colleague proposes a lead with three workers. What do you try first?</summary><p>A better prompt for refunds. If that makes the parcel answers worse, routing: the kinds are known before a message comes, so one call that sorts is enough, and nobody has to split the task anew for each request.<a class="cite" href="#s1" data-f="F8 F15">1</a> A lead adds a call of its own and all calls of its workers. Test the version without a router as well: newer models often sort such messages in one loop.<a class="cite" href="#s6" data-f="F159">6</a></p></details>
+            <details class="question"><summary>A model writes the answers and then asks itself "Is this good?". In a month it has found no fault. What do you change?</summary><p>The question and the judge. Without criteria, a judge waves everything through.<a class="cite" href="#s22" data-f="F164">22</a> First let a program check what a rule can decide, such as the amount and the order number. Then a separate call goes through a list of points, with a limit of rounds and a plan for when it is reached.<a class="cite" href="#s3" data-f="F39">3</a> Compare the answers with and without that call: for general tasks, a survey of 2024 found no proof that a judge steered by a prompt alone helps.<a class="cite" href="#s21" data-f="F84">21</a></p></details>
+            <details class="question"><summary>Thirty failures from the traces have become tests, and the new prompt passes all thirty. Does it go live?</summary><p>Not yet. Add the opposite cases, in which the tested behavior would be wrong, and run every test several times, because answers vary.<a class="cite" href="#s29" data-f="F106 F109">29</a> After the change, go on reading new traces: the tests know the failures that somebody has already seen.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="multi-agent-systems.html">Multi-agent systems</a>: lead or handoff, and what gets lost between two agents</li>
+                <li><a href="human-in-the-loop.html">Human in the loop</a>: which actions wait, and what a yes covers</li>
+                <li><a href="durable-agents.html">Durable agents</a>: how a run survives a crash or a long wait</li>
+                <li><a href="planning.html">Planning</a>: the ninth pattern, in which the steps are written down first</li>
+                <li><span data-wiki="agent-frameworks.html">Agent frameworks</span>: what the makers in the table offer beyond patterns</li>
+                <li><span data-wiki="agent-security-patterns.html">Security patterns for agents</span>: arrangements that limit what an attacker can reach</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S1"><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective AI agents</a>. Anthropic, December 2024. Read Dec 29, 2026.</li>
+                <li id="s2" data-s="S2"><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" target="_blank" rel="noopener">A practical guide to building agents</a>, PDF. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s3" data-s="S4"><a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns" target="_blank" rel="noopener">AI agent orchestration patterns</a>, Azure Architecture Center. Microsoft, December 2026. Read Dec 29, 2026.</li>
+                <li id="s4" data-s="S3"><a href="https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system" target="_blank" rel="noopener">Choose a design pattern for your agentic AI system</a>. Google Cloud. Read Dec 29, 2026.</li>
+                <li id="s5" data-s="S7"><a href="https://openai.github.io/openai-agents-python/multi_agent/" target="_blank" rel="noopener">Agent orchestration</a>, OpenAI Agents SDK. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s6" data-s="S17"><a href="https://claude.com/blog/common-workflow-patterns-for-ai-agents-and-when-to-use-them" target="_blank" rel="noopener">Common agentic design patterns for AI agent workflows—and when to use them</a>. Anthropic, March 2026. Read Dec 29, 2026.</li>
+                <li id="s7" data-s="S66"><a href="https://arxiv.org/html/2406.00507v1" target="_blank" rel="noopener">Prompt Chaining or Stepwise Prompt? Refinement in Text Summarization</a>. arXiv, 2024. Read Dec 29, 2026.</li>
+                <li id="s8" data-s="S6"><a href="https://docs.langchain.com/oss/python/langchain/multi-agent" target="_blank" rel="noopener">Multi-agent</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s9" data-s="S13"><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-patterns/workflow-for-routing.html" target="_blank" rel="noopener">Workflow for routing</a>, AWS Prescriptive Guidance. Amazon. Read Dec 29, 2026.</li>
+                <li id="s10" data-s="S67"><a href="https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing" target="_blank" rel="noopener">Ticket routing</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s11" data-s="S71"><a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a>. Anthropic, June 2025. Read Dec 29, 2026.</li>
+                <li id="s12" data-s="S33"><a href="https://arxiv.org/html/2203.11171v4" target="_blank" rel="noopener">Self-Consistency Improves Chain of Thought Reasoning in Language Models</a>. arXiv, version of 2023. Read Dec 29, 2026.</li>
+                <li id="s13" data-s="S37"><a href="https://arxiv.org/html/2608.11403v3" target="_blank" rel="noopener">When Self-Consistency Backfires: Majority Vote Hurts the Majority of Hard Science Problems for Small LLMs</a>. arXiv, 2026. Read Dec 29, 2026.</li>
+                <li id="s14" data-s="S9"><a href="https://openai.github.io/openai-agents-python/guardrails/" target="_blank" rel="noopener">Guardrails</a>, OpenAI Agents SDK. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s15" data-s="S77"><a href="https://docs.langchain.com/oss/python/langchain/multi-agent/subagents" target="_blank" rel="noopener">Subagents</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s16" data-s="S40"><a href="https://cognition.ai/blog/multi-agents-working" target="_blank" rel="noopener">Multi-Agents: What's Actually Working</a>. Cognition, April 2026. Read Dec 29, 2026.</li>
+                <li id="s17" data-s="S8"><a href="https://openai.github.io/openai-agents-python/handoffs/" target="_blank" rel="noopener">Handoffs</a>, OpenAI Agents SDK. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s18" data-s="S49"><a href="https://strandsagents.com/latest/documentation/docs/user-guide/concepts/multi-agent/swarm/" target="_blank" rel="noopener">Swarm Multi-Agent Pattern</a>. Strands Agents. Read Dec 29, 2026.</li>
+                <li id="s19" data-s="S19"><a href="https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance/" target="_blank" rel="noopener">Four AI Agent Strategies That Improve GPT-4 and GPT-3.5 Performance</a>. Andrew Ng, The Batch, March 2024. Read Dec 29, 2026.</li>
+                <li id="s20" data-s="S39"><a href="https://www.anthropic.com/engineering/harness-design-long-running-apps" target="_blank" rel="noopener">Harness design for long-running application development</a>. Anthropic, March 2026. Read Dec 29, 2026.</li>
+                <li id="s21" data-s="S31"><a href="https://arxiv.org/html/2406.01297v3" target="_blank" rel="noopener">When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs</a>. Kamoi and others, arXiv, 2024. Read Dec 29, 2026.</li>
+                <li id="s22" data-s="S18"><a href="https://claude.com/blog/multi-agent-coordination-patterns" target="_blank" rel="noopener">Multi-agent coordination patterns: Five approaches and when to use them</a>. Anthropic, April 2026. Read Dec 29, 2026.</li>
+                <li id="s23" data-s="S30"><a href="https://arxiv.org/html/2310.01798v2" target="_blank" rel="noopener">Large Language Models Cannot Self-Correct Reasoning Yet</a>. Huang and others, arXiv, 2023. Read Dec 29, 2026.</li>
+                <li id="s24" data-s="S32"><a href="https://arxiv.org/html/2606.23196v1" target="_blank" rel="noopener">When Does Intrinsic Self-Correction Help? A Task-Sensitive Analysis</a>. arXiv, June 2026. Read Dec 29, 2026.</li>
+                <li id="s25" data-s="S57"><a href="https://docs.langchain.com/oss/python/langchain/middleware/built-in" target="_blank" rel="noopener">Prebuilt middleware</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s26" data-s="S41"><a href="https://hamel.dev/blog/posts/evals-faq/" target="_blank" rel="noopener">AI Evals: Everything You Need to Know</a>. Hamel Husain. Read Dec 29, 2026.</li>
+                <li id="s27" data-s="S42"><a href="https://developers.openai.com/api/docs/guides/agent-evals" target="_blank" rel="noopener">Evaluate agent workflows</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s28" data-s="S69"><a href="https://mlflow.org/articles/evaluate-ai-agent-production-traces/" target="_blank" rel="noopener">How to Evaluate an AI Agent Using Production Traces</a>. MLflow, November 2026. Read Dec 29, 2026.</li>
+                <li id="s29" data-s="S38"><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Demystifying evals for AI agents</a>. Anthropic, January 2026. Read Dec 29, 2026.</li>
+                <li id="s30" data-s="S68"><a href="https://arxiv.org/pdf/2505.08638" target="_blank" rel="noopener">TRAIL: Trace Reasoning and Agentic Issue Localization</a>, PDF. Patronus AI, arXiv, 2025. Read Dec 29, 2026.</li>
+                <li id="s31" data-s="S70"><a href="https://arxiv.org/html/2605.14865" target="_blank" rel="noopener">Holistic Evaluation and Failure Diagnosis of AI Agents</a>. Deepchecks, arXiv, May 2026. Read Dec 29, 2026.</li>
+                <li id="s32" data-s="S5"><a href="https://docs.langchain.com/oss/python/langgraph/workflows-agents" target="_blank" rel="noopener">Workflows and agents</a>, LangGraph. LangChain. Read Dec 29, 2026.</li>
+                <li id="s33" data-s="S21"><a href="https://adk.dev/workflows/patterns/" target="_blank" rel="noopener">Workflow patterns</a>, Agent Development Kit. Google. Read Dec 29, 2026.</li>
+                <li id="s34" data-s="S60"><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank" rel="noopener">Microsoft Agent Framework Version 1.0</a>. Microsoft, April 2026. Read Dec 29, 2026.</li>
+                <li id="s35" data-s="S52"><a href="https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/" target="_blank" rel="noopener">Workflow orchestrations in Agent Framework</a>. Microsoft, August 2026. Read Dec 29, 2026.</li>
+                <li id="s36" data-s="S54"><a href="https://docs.crewai.com/en/concepts/processes" target="_blank" rel="noopener">Processes</a>. CrewAI. Read Dec 29, 2026.</li>
+                <li id="s37" data-s="S72"><a href="https://docs.crewai.com/en/concepts/flows" target="_blank" rel="noopener">Flows</a>. CrewAI. Read Dec 29, 2026.</li>
+                <li id="s38" data-s="S50"><a href="https://strandsagents.com/latest/documentation/docs/user-guide/concepts/multi-agent/multi-agent-patterns/" target="_blank" rel="noopener">Choose a multi-agent pattern</a>. Strands Agents. Read Dec 29, 2026.</li>
+                <li id="s39" data-s="S73"><a href="https://openai.github.io/openai-agents-python/human_in_the_loop/" target="_blank" rel="noopener">Human-in-the-loop</a>, OpenAI Agents SDK. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s40" data-s="S58"><a href="https://adk.dev/agents/workflow-agents/" target="_blank" rel="noopener">Template agent workflows</a>, Agent Development Kit. Google. Read Dec 29, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

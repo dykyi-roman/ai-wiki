@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-agent systems - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="When a task needs a second AI agent and when one is enough: delegation or handoff, who decides who is next, what a brief must say, and the limits to set.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Multi-agent systems - AI Wiki">
+    <meta property="og:description" content="When a task needs a second AI agent and when one is enough: delegation or handoff, who decides who is next, what a brief must say, and the limits to set.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/multi-agent-systems">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/multi-agent-systems">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#agents">Agents</a><span aria-current="page">Multi-agent systems</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="advanced">Advanced</span></p>
+        <h1>Multi-agent systems</h1>
+        <p class="lead">A multi-agent system divides a task among several agents, each with its own conversation. That keeps bulky work out of the main one, but an agent knows only what reaches it, and in Anthropic's tests such systems typically used 3 to 10 times the tokens of a single agent.<a class="cite" href="#s1" data-f="F5">1</a> So ask first whether the task needs a second agent, then who stays in charge and what crosses the border between them.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">12 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Decide whether a task needs a second agent or a better single one</li>
+                <li>Choose between calling another agent and handing the conversation over</li>
+                <li>Write a brief that carries what the other agent needs</li>
+                <li>Set the limits that stop agents from going around in circles</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>When one conversation gets too full</h2>
+            <p>Customer C-17 asks where the lamp of order A-1042 is. One agent opens the order, sees that the parcel is lost and asks staff to refund the 59.90 EUR; alone it may pay up to 50. This single-agent architecture, one model in one <a href="context-window.html">context window</a> with all the tools,<a class="cite" href="#s1" data-f="F2">1</a> is enough.</p>
+            <p>A week later C-17 asks whether the lamp has turned up. The answer stands in one of forty letters from the carrier. If the agent reads them itself, all forty stay in the conversation, and every further model call carries them. A second agent can read them in its own conversation and return one line.</p>
+            <p>Several model instances with separate conversations, coordinated by code, are a multi-agent system.<a class="cite" href="#s1" data-f="F1">1</a> One model in one loop is a single agent, whatever tools it uses<a class="cite" href="#s2" data-f="F200">2</a> and whatever instructions (skills) it loads on demand, although LangChain lists these as a multi-agent pattern.<a class="cite" href="#s3" data-f="F73">3</a> A single model call, as in many <a href="workflows-and-agents.html">workflows</a>, is no agent.<a class="cite" href="#s4" data-f="F26">4</a></p>
+        </section>
+
+        <section id="how-it-works">
+            <h2>Call it or hand over</h2>
+            <p>Support, the agent that talks to C-17, gets help from claims, an agent that settles lost parcels. Agent collaboration between them has two basic forms:</p>
+            <ul>
+                <li><strong>Delegation.</strong> Support calls claims like a tool: a text, the brief, goes in and an answer comes back. Support stays in charge as the lead; makers also say supervisor,<a class="cite" href="#s5" data-f="F74">5</a> orchestrator<a class="cite" href="#s4" data-f="F27">4</a> or manager.<a class="cite" href="#s6" data-f="F49">6</a></li>
+                <li><strong>Handoff.</strong> The conversation moves to claims, which answers C-17 from then on.</li>
+            </ul>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 420 408" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Delegation: C-17 exchanges every message with support. Support sends claims a brief and gets an answer back, and it answers the next message too. Handoff: C-17 writes to support at first, support passes the conversation to claims, and from then on C-17 and claims write to each other directly.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <text class="d-text strong" x="10" y="20">Delegation: support keeps the conversation</text>
+                    <rect class="d-box" x="10" y="40" width="104" height="46" rx="10"/>
+                    <text class="d-text strong" x="62" y="69" text-anchor="middle">C-17</text>
+                    <rect class="d-box hot" x="254" y="40" width="130" height="46" rx="10"/>
+                    <text class="d-text strong" x="319" y="69" text-anchor="middle">support</text>
+                    <rect class="d-box" x="254" y="138" width="130" height="46" rx="10"/>
+                    <text class="d-text strong" x="319" y="167" text-anchor="middle">claims</text>
+                    <line class="d-line hot" x1="116" y1="63" x2="252" y2="63" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="184" y="52" text-anchor="middle">every message</text>
+                    <line class="d-line" x1="290" y1="88" x2="290" y2="136" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="280" y="117" text-anchor="end">brief</text>
+                    <line class="d-line" x1="348" y1="136" x2="348" y2="88" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="358" y="117">answer</text>
+                    <text class="d-text strong" x="10" y="238">Handoff: the conversation moves to claims</text>
+                    <rect class="d-box" x="10" y="258" width="104" height="46" rx="10"/>
+                    <text class="d-text strong" x="62" y="287" text-anchor="middle">C-17</text>
+                    <rect class="d-box" x="254" y="258" width="130" height="46" rx="10"/>
+                    <text class="d-text strong" x="319" y="287" text-anchor="middle">support</text>
+                    <rect class="d-box hot" x="254" y="356" width="130" height="46" rx="10"/>
+                    <text class="d-text strong" x="319" y="385" text-anchor="middle">claims</text>
+                    <line class="d-line" x1="116" y1="281" x2="252" y2="281" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="184" y="270" text-anchor="middle">at first</text>
+                    <line class="d-line" x1="319" y1="306" x2="319" y2="354" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="309" y="335" text-anchor="end">the conversation</text>
+                    <path class="d-line hot" d="M62 306 V379 H252" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="157" y="368" text-anchor="middle">from then on</text>
+                </svg>
+                <figcaption>The highlighted agent answers the next message of C-17.</figcaption>
+            </figure>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Question</th><th scope="col">Delegation</th><th scope="col">Handoff</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Who answers the customer and decides what comes next?</th><td>The lead<a class="cite" href="#s6" data-f="F49">6</a><a class="cite" href="#s5" data-f="F74">5</a></td><td>The other agent, until the next handoff<a class="cite" href="#s6" data-f="F50">6</a><a class="cite" href="#s7" data-f="F89">7</a></td></tr>
+                    <tr><th scope="row">What does the second agent see?</th><td>By default only the brief<a class="cite" href="#s8" data-f="F59 F60">8</a><a class="cite" href="#s5" data-f="F76">5</a></td><td>The conversation so far, not always complete<a class="cite" href="#s9" data-f="F54">9</a><a class="cite" href="#s7" data-f="F91">7</a></td></tr>
+                    <tr><th scope="row">Can several work at once?</th><td>Yes<a class="cite" href="#s3" data-f="F86">3</a></td><td>No, one after another<a class="cite" href="#s3" data-f="F86">3</a></td></tr>
+                    <tr><th scope="row">Its names</th><td>Agent as a tool (OpenAI,<a class="cite" href="#s6" data-f="F49">6</a> Microsoft<a class="cite" href="#s7" data-f="F89">7</a>), subagent (LangChain<a class="cite" href="#s5" data-f="F74">5</a>), mode <code>single_turn</code> (Google's Agent Development Kit<a class="cite" href="#s10" data-f="F109">10</a>)</td><td>Handoff (OpenAI,<a class="cite" href="#s6" data-f="F50">6</a> Microsoft,<a class="cite" href="#s7" data-f="F89">7</a> LangChain<a class="cite" href="#s11" data-f="F80">11</a>), mode <code>chat</code> (Google<a class="cite" href="#s10" data-f="F110">10</a>)</td></tr>
+                </tbody>
+            </table></div>
+            <p>How much a handoff passes on differs. OpenAI's Agents SDK sends the whole history, unless a filter shortens it;<a class="cite" href="#s9" data-f="F54">9</a> Microsoft's Agent Framework leaves out tool calls and results,<a class="cite" href="#s7" data-f="F91">7</a> so support must first write down what the carrier reported; between separate agents in LangChain you choose the messages yourself.<a class="cite" href="#s11" data-f="F81">11</a> A handoff does not come back by itself: in OpenAI's SDK you register a way back, and the model decides whether to take it.<a class="cite" href="#s6" data-f="F52">6</a> When C-17 writes again, the framework<a class="cite" href="#s7" data-f="F94">7</a><a class="cite" href="#s12" data-f="F201 F202">12</a> or your program must still know who is active.</p>
+            <p>So delegate a bounded part whose result the lead needs; hand over when the customer's next questions belong to the other agent.<a class="cite" href="#s6" data-f="F51">6</a></p>
+        </section>
+
+        <section id="who-decides">
+            <h2>Who decides who is next</h2>
+            <p>Multi-agent architectures differ in who picks the next agent. This rule is agent orchestration; your code can hold it (a <a href="agent-patterns.html#prompt-chaining">fixed order</a>, for example), a model can, or both.<a class="cite" href="#s6" data-f="F63">6</a></p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Form</th><th scope="col">Who is next?</th><th scope="col">Take it for</th><th scope="col">Weak spot</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Lead with subagents, on several levels a hierarchy<a class="cite" href="#s13" data-f="F211">13</a></th><td>The lead picks<a class="cite" href="#s14" data-f="F16">14</a></td><td>The first step beyond one agent<a class="cite" href="#s14" data-f="F15">14</a></td><td>Details get lost on the way<a class="cite" href="#s14" data-f="F17">14</a></td></tr>
+                    <tr><th scope="row">Handoffs</th><td>The active agent picks<a class="cite" href="#s9" data-f="F53">9</a></td><td>Passing a customer to a specialist<a class="cite" href="#s6" data-f="F51">6</a></td><td>Endless loops<a class="cite" href="#s15" data-f="F100">15</a></td></tr>
+                    <tr><th scope="row">Group chat</th><td>A chat manager: your code or a model<a class="cite" href="#s16" data-f="F215">16</a></td><td>Discussing one result; all read everything<a class="cite" href="#s16" data-f="F95">16</a></td><td>Talking in circles; keep it to three agents<a class="cite" href="#s15" data-f="F101 F102">15</a></td></tr>
+                    <tr><th scope="row">Team with a task list</th><td>Whoever is free takes a task<a class="cite" href="#s14" data-f="F18">14</a></td><td>Separate parts with few dependencies<a class="cite" href="#s17" data-f="F139">17</a></td><td>Two edit the same file<a class="cite" href="#s14" data-f="F19">14</a></td></tr>
+                    <tr><th scope="row">Shared board</th><td>Whoever finds something to do there<a class="cite" href="#s14" data-f="F23">14</a></td><td>A wide search, like the <a href="#tests">hunt for security holes</a><a class="cite" href="#s18" data-f="F180">18</a></td><td>Endless answers to answers<a class="cite" href="#s14" data-f="F24">14</a></td></tr>
+                    <tr><th scope="row">Events</th><td>Whoever subscribed to the event<a class="cite" href="#s14" data-f="F20">14</a></td><td>Systems that keep getting new agents<a class="cite" href="#s14" data-f="F20">14</a></td><td>Lost events<a class="cite" href="#s14" data-f="F22">14</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>In service architecture, <strong>orchestration</strong> means that a center hands out the work and knows how far the case is,<a class="cite" href="#s19" data-f="F116">19</a> but can become the bottleneck.<a class="cite" href="#s19" data-f="F117">19</a> In <strong>choreography</strong> each part decides for itself when to act.<a class="cite" href="#s19" data-f="F115">19</a> No part sees the whole case,<a class="cite" href="#s19" data-f="F118">19</a> so nobody notices when <a href="#failure-modes">nothing happens</a>.<a class="cite" href="#s14" data-f="F22">14</a></p>
+            <p><strong>Swarm architecture</strong> has no fixed meaning: handoffs with one active agent (OpenAI's Swarm,<a class="cite" href="#s20" data-f="F70">20</a> LangGraph<a class="cite" href="#s12" data-f="F201">12</a>), handoffs with shared knowledge (Strands Agents from AWS<a class="cite" href="#s21" data-f="F123">21</a>) or a dispatcher with agents that can all talk to each other (Google Cloud<a class="cite" href="#s13" data-f="F107">13</a>).</p>
+        </section>
+
+        <section id="border">
+            <h2>What crosses the border</h2>
+            <p>With a delegation, what support does not write down does not exist for claims. Yet Cognition saw its coding agents assume that the agents they call share their state.<a class="cite" href="#s22" data-f="F48">22</a> So the <a href="planning.html#steps">brief</a> says it all: goal, form of the answer, tools and sources, task boundaries,<a class="cite" href="#s4" data-f="F198">4</a> and what is known and decided so far.</p>
+            <p>Agent communication tends to lose three things:</p>
+            <ul>
+                <li><strong>Decisions.</strong> Two agents build parts of one game, and the bird does not match the background, because neither sees the other's work (Cognition's example).<a class="cite" href="#s23" data-f="F41">23</a> Settle such things before you split.</li>
+                <li><strong>Findings.</strong> A subagent leaves the result out of its last message, the only one the lead reads.<a class="cite" href="#s5" data-f="F77">5</a> Ask for it in a fixed form.</li>
+                <li><strong>Details.</strong> Every station loses some; Anthropic calls it the telephone game.<a class="cite" href="#s1" data-f="F11">1</a> Put large results into files and pass on the reference.<a class="cite" href="#s4" data-f="F37">4</a></li>
+            </ul>
+            <aside class="key-idea"><p class="label">Key idea</p><p>Cut the work where a part can be done without knowing the rest: by context, not by job title.<a class="cite" href="#s1" data-f="F10">1</a></p></aside>
+            <h3>When the border is a network</h3>
+            <p>Distributed agents are separate programs. A call between them can arrive twice, out of order<a class="cite" href="#s19" data-f="F120">19</a> or not at all, so the receiver has to recognize a repeated call, and the caller needs a time limit: see <a href="durable-agents.html">durable agents</a>. The receiver must also check who is calling and whether the message was changed.<a class="cite" href="#s24" data-f="F191">24</a></p>
+            <p>Queues and event buses carry the messages;<a class="cite" href="#s25" data-f="F187">25</a> Microsoft's Durable Extension<a class="cite" href="#s26" data-f="F204">26</a> and Dapr Agents<a class="cite" href="#s27" data-f="F206">27</a> also save the state. For agents of another team or company there is an open protocol, <a href="a2a.html">A2A</a>.<a class="cite" href="#s28" data-f="F208">28</a></p>
+        </section>
+
+        <section id="example">
+            <h2>One lost lamp, three ways</h2>
+            <p>This PHP 8.5 program lets support bring in claims in three ways. One agent would do here; two show the difference. If the lamp is lost, C-17 wants a new one and no money back. The models are stand-ins with prepared answers, so the run shows what each agent reads, not how clever a model is.</p>
+            <figure class="code"><figcaption>team.php: the loop</figcaption><pre><code data-file="examples/multi-agent-systems/team.php">&lt;?php
+declare(strict_types=1);
+const MAX_CALLS = 8;    // model calls in one run, all agents together
+const MAX_HANDOFFS = 2; // how often the conversation may move in one run
+// What the tools answer. None pays or ships: above 50 EUR staff decide.
+const TOOLS = ['track_parcel' =&gt; 'lost', 'ask_staff' =&gt; 'question stored'];
+
+// Lets an agent work until there is an answer, and says who gave it.
+// $used counts for the whole run, delegated work included.
+function work(array $agents, string $name, array $seen, array &amp;$used): array
+{
+    while (++$used['calls'] &lt;= MAX_CALLS) {
+        [$step, $text] = $agents[$name]($seen);
+        [$kind, $target] = explode(' ', "$step ");
+        $words = count(explode(' ', implode(' ', $seen)));
+        $line = sprintf('  %-7s reads %2d words, ', $name, $words);
+        echo mb_strimwidth($line . rtrim("$step: $text", ': '), 0, 78, '...');
+        echo "\n";
+        if ($kind === 'answer') {
+            return [$name, $text];
+        }
+        if ($kind === 'handoff') { // the next agent reads all of $seen
+            if (++$used['handoffs'] &gt; MAX_HANDOFFS) {
+                throw new RuntimeException('too many handoffs');
+            }
+            $name = $target;
+            continue;
+        }
+        // Delegation: the brief goes in, the answer comes back, nothing else.
+        $result = $kind === 'delegate'
+            ? work($agents, $target, [$text], $used)[1] : TOOLS[$target];
+        $seen[] = "$target: $result";
+    }
+    throw new RuntimeException('too many model calls');
+}
+
+function start(array $agents, string $message): void
+{
+    $used = ['calls' =&gt; 0, 'handoffs' =&gt; 0];
+    try {
+        [$name] = work($agents, 'support', [$message], $used);
+        echo "  $used[calls] model calls, the next message goes to $name\n";
+    } catch (RuntimeException $e) {
+        echo '  stopped, ', $e-&gt;getMessage(), ": a person takes over\n";
+    }
+}</code></pre></figure>
+            <p>A delegation calls <code>work()</code> inside <code>work()</code>: the second agent starts with the brief alone, and only its answer comes back. A handoff changes <code>$name</code> and keeps <code>$seen</code>. Both limits count for the whole run, from a message to its answer.</p>
+            <figure class="code"><figcaption>team.php: agents and briefs</figcaption><pre><code data-file="examples/multi-agent-systems/team.php">// Each agent is a stub for a model: it reads the messages it is given,
+// nothing else, and names the next step and its text.
+$claims = function (array $seen): array {
+    // Proposes a refund, unless it reads another wish.
+    $wish = str_contains(implode($seen), 'new lamp') ? 'new lamp' : 'refund';
+    return str_starts_with(array_last($seen), 'ask_staff')
+        ? ['answer', "It is lost. Staff will decide on a $wish."]
+        : ['tool ask_staff', $wish];
+};
+// Support looks for the parcel, then passes the case on in one of two ways.
+$support = fn(array $pass): Closure =&gt; fn(array $seen): array
+    =&gt; match (count($seen)) {
+        1 =&gt; ['tool track_parcel', 'A-1042'],
+        2 =&gt; $pass,
+        3 =&gt; ['answer', substr($seen[2], strlen('claims: '))],
+    };
+$message = 'Where is order A-1042? If it is lost, please send a new lamp, '
+    . 'I do not want the money back.';
+$thin = 'A-1042 is lost. Settle the case.';
+$full = 'A-1042 is lost. The customer wants a new lamp and no refund. '
+    . 'Ask staff once, promise nothing, say in one line what you asked for.';
+foreach (['Delegation, thin brief' =&gt; ['delegate claims', $thin],
+    'Delegation, full brief' =&gt; ['delegate claims', $full],
+    'Handoff' =&gt; ['handoff claims', '']] as $title =&gt; $pass) {
+    echo "== $title\n";
+    start(['support' =&gt; $support($pass), 'claims' =&gt; $claims], $message);
+}
+// Invoices are nobody's job here: each agent passes the customer on.
+echo "== Handoffs back and forth\n";
+$agents = ['support' =&gt; fn(): array =&gt; ['handoff claims', ''],
+    'claims' =&gt; fn(): array =&gt; ['handoff support', '']];
+start($agents, 'Please correct my invoice.');</code></pre></figure>
+            <figure class="code"><figcaption>Output</figcaption><pre><code data-run="examples/multi-agent-systems/out.txt">== Delegation, thin brief
+  support reads 20 words, tool track_parcel: A-1042
+  support reads 22 words, delegate claims: A-1042 is lost. Settle the case.
+  claims  reads  6 words, tool ask_staff: refund
+  claims  reads  9 words, answer: It is lost. Staff will decide on a refund.
+  support reads 32 words, answer: It is lost. Staff will decide on a refund.
+  5 model calls, the next message goes to support
+== Delegation, full brief
+  support reads 20 words, tool track_parcel: A-1042
+  support reads 22 words, delegate claims: A-1042 is lost. The customer wan...
+  claims  reads 25 words, tool ask_staff: new lamp
+  claims  reads 28 words, answer: It is lost. Staff will decide on a new lamp.
+  support reads 33 words, answer: It is lost. Staff will decide on a new lamp.
+  5 model calls, the next message goes to support
+== Handoff
+  support reads 20 words, tool track_parcel: A-1042
+  support reads 22 words, handoff claims
+  claims  reads 22 words, tool ask_staff: new lamp
+  claims  reads 25 words, answer: It is lost. Staff will decide on a new lamp.
+  4 model calls, the next message goes to claims
+== Handoffs back and forth
+  support reads  4 words, handoff claims
+  claims  reads  4 words, handoff support
+  support reads  4 words, handoff claims
+  stopped, too many handoffs: a person takes over</code></pre></figure>
+            <p>With the thin brief, claims reads six words, finds no wish in them and asks staff for a refund: both limits hold, and the result is wrong. The full brief repeats the wish. The handoff needs no brief, because claims reads the whole conversation, and saves a call: the answer does not go through support.</p>
+            <p>The limits count calls, not effects, tokens or time: an agent that repeats <code>ask_staff</code> can store eight questions before it stops. The next message resets the count. A made-up agent name ends the program with an error, a made-up tool does not even stop it, and nothing checks <a href="tool-calling.html#execution">whose order it is</a> or remembers who is active.</p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>One agent first</h2>
+            <p>OpenAI,<a class="cite" href="#s29" data-f="F64">29</a> Microsoft<a class="cite" href="#s15" data-f="F97 F98">15</a> and Google Cloud<a class="cite" href="#s13" data-f="F103">13</a> advise starting with one agent. Anthropic has seen developers work for months on several, only to find that a better prompt for one did the same.<a class="cite" href="#s1" data-f="F3">1</a> It names three reasons for a second agent:<a class="cite" href="#s1" data-f="F4">1</a></p>
+            <ul>
+                <li>A subtask brings in more than 1,000 tokens, most of them irrelevant to the main task, and it is clear what to extract, as with the forty letters.<a class="cite" href="#s1" data-f="F9">1</a></li>
+                <li>Parts can run at the same time. The gain is thoroughness; the extra work often makes the whole slower.<a class="cite" href="#s1" data-f="F6">1</a></li>
+                <li>Parts need tools or instructions that get in each other's way.<a class="cite" href="#s1" data-f="F213">1</a> Some agents manage more than 15 distinct tools, others struggle with fewer than 10 that overlap.<a class="cite" href="#s29" data-f="F66">29</a> Loading tool definitions on demand may be enough.<a class="cite" href="#s1" data-f="F8">1</a></li>
+            </ul>
+            <p>Microsoft adds a fourth, separate rights,<a class="cite" href="#s15" data-f="F99">15</a> which your program must enforce. The first two lead to delegation, the last two also to a handoff, if claims has tools, instructions or rights of its own.</p>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Splitting by job title. Planner, coder and tester of one feature need the same context;<a class="cite" href="#s1" data-f="F10">1</a> in an experiment at Anthropic, such agents and a reviewer spent more tokens on coordination than on the work.<a class="cite" href="#s1" data-f="F12">1</a> A reviewer can gain from a fresh view: Cognition's works best without the coder's context.<a class="cite" href="#s22" data-f="F44">22</a></p></aside>
+            <h3 id="tests">What tests have measured</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Preprint, December 2026 (abstract): reasoning, business, research and software tasks<a class="cite" href="#s30" data-f="F178 F179">30</a></th><td>One agent matched or beat every multi-agent system with Sonnet 5 and Gemini 3.8 Flash, usually at lower cost;<a class="cite" href="#s30" data-f="F178">30</a> several agents won only with the older or weaker Sonnet 4.6 and Qwen3-235B<a class="cite" href="#s30" data-f="F179">30</a></td></tr>
+                    <tr><th scope="row">Vals AI, October 2026: building 50 web apps, GPT 6 Sol and Claude Opus 5.5, one run each<a class="cite" href="#s31" data-f="F171">31</a></th><td>Several agents cost 1.8 to 5.1 times as much; one of four comparisons showed a significant gain: 7.3 points, against 11.4 for one agent with more thinking, which cost more<a class="cite" href="#s31" data-f="F172 F173">31</a></td></tr>
+                    <tr><th scope="row">Google and MIT, April 2026: six benchmarks, models up to GPT-5, Gemini 2.5 Pro and Claude Sonnet 4.5<a class="cite" href="#s2" data-f="F146 F214">2</a></th><td>With a lead, a score of 0.63 against 0.35 for one agent on 50 questions about finance,<a class="cite" href="#s2" data-f="F148">2</a> but 0.28 against 0.57 on planning step by step;<a class="cite" href="#s2" data-f="F149">2</a> over all forms and tests, -0.3% on average<a class="cite" href="#s2" data-f="F152">2</a></td></tr>
+                    <tr><th scope="row">Anthropic, August 2026: security holes in 15 projects, Claude Mythos Preview<a class="cite" href="#s18" data-f="F180">18</a></th><td>45 agents on one forum made 266 finds, agents on their own 21 for a quarter of the tokens;<a class="cite" href="#s18" data-f="F180">18</a> in the directories both searched, the tokens per find seem similar<a class="cite" href="#s18" data-f="F181">18</a></td></tr>
+                    <tr><th scope="row">Anthropic, June 2025: research, Opus 4 leading Sonnet 4 subagents<a class="cite" href="#s4" data-f="F28">4</a></th><td>90.2% better than Opus 4 alone in an unpublished test,<a class="cite" href="#s4" data-f="F28">4</a> at about 15 times the tokens of a chat (one agent: about 4)<a class="cite" href="#s4" data-f="F32">4</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>The model matters: with the newest, several agents seldom scored better. So does the task: parts that do not need each other's results suit several agents; a chain in which each step builds on the last suits one.<a class="cite" href="#s4" data-f="F31">4</a> If several would write to the same thing, let one write and the others review.<a class="cite" href="#s22" data-f="F42">22</a> And compare with one agent on your own cases first.</p>
+        </section>
+
+        <section id="failure-modes">
+            <h2>How it breaks, and the brakes</h2>
+            <div class="table"><table>
+                <thead><tr><th scope="col">What breaks</th><th scope="col">How it shows</th><th scope="col">The brake</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Work done twice, or not at all<a class="cite" href="#s4" data-f="F33">4</a></th><td>Two reports from the same sources</td><td>Clear task boundaries in every brief<a class="cite" href="#s4" data-f="F198">4</a></td></tr>
+                    <tr><th scope="row">Handoffs back and forth<a class="cite" href="#s15" data-f="F100">15</a></th><td>New agent, same case</td><td>A limit on handoffs, then a person</td></tr>
+                    <tr><th scope="row">Agents answer each other without end<a class="cite" href="#s14" data-f="F24">14</a></th><td>Tokens rise, nothing new</td><td>A condition to stop, such as a time limit<a class="cite" href="#s14" data-f="F23">14</a></td></tr>
+                    <tr><th scope="row">One slow subagent holds up all<a class="cite" href="#s4" data-f="F36">4</a></th><td>The lead waits</td><td>A time limit; go on without it</td></tr>
+                    <tr><th scope="row">An event gets lost<a class="cite" href="#s14" data-f="F22">14</a></th><td>A case stays open without an error</td><td>An ID<a class="cite" href="#s19" data-f="F118">19</a> and a deadline for each case</td></tr>
+                    <tr><th scope="row">A planted instruction travels from agent to agent<a class="cite" href="#s32" data-f="F195">32</a></th><td>An agent does what nobody asked for</td><td>Rights for one task, a check before each risky call;<a class="cite" href="#s33" data-f="F194">33</a> in 2024, marking the sender alone did not stop it<a class="cite" href="#s32" data-f="F197">32</a></td></tr>
+                    <tr><th scope="row">The same mistake many times<a class="cite" href="#s18" data-f="F183">18</a></th><td>All agents agree at once</td><td>A check by code or by another model</td></tr>
+                </tbody>
+            </table></div>
+            <p>Set your own limits a little above what a normal case needs (the lamp: five calls, one handoff). Some defaults:</p>
+            <ul>
+                <li>OpenAI's Agents SDK: 10 turns (model calls) in a run;<a class="cite" href="#s34" data-f="F61">34</a> an agent called as a tool has its own limit<a class="cite" href="#s8" data-f="F216">8</a></li>
+                <li>Strands Agents: 20 handoffs in Python, no limit in TypeScript until you set one<a class="cite" href="#s21" data-f="F125 F127">21</a></li>
+                <li>Claude Code: <span data-wiki="subagents.html">subagents</span> three levels deep,<a class="cite" href="#s35" data-f="F134">35</a> up to 64 at once, depending on memory<a class="cite" href="#s35" data-f="F135">35</a></li>
+            </ul>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>Each of the forty letters has to be read for one line, and C-17 will have more questions for support. Delegate or hand over?</summary><p>Delegate. Support needs forty lines, the rest of the letters is irrelevant to its task, and it is clear what to extract.<a class="cite" href="#s1" data-f="F9">1</a> It keeps the conversation.<a class="cite" href="#s6" data-f="F49">6</a> No letter depends on another, so they can be read at the same time.<a class="cite" href="#s1" data-f="F4">1</a> If one model call per letter is enough, your code can make the calls: that is a workflow, no second agent.<a class="cite" href="#s4" data-f="F26">4</a></p></details>
+            <details class="question"><summary>A colleague plans a planner, a coder, a tester and a reviewer for one feature. Which of them stay?</summary><p>One agent plans, writes and tests, because it already has the context all three steps need.<a class="cite" href="#s1" data-f="F10">1</a> The reviewer can stay a second agent: checking needs little context,<a class="cite" href="#s1" data-f="F13">1</a> and at Cognition it worked best without the coder's.<a class="cite" href="#s22" data-f="F44">22</a></p></details>
+            <details class="question"><summary>Support has handed C-17 over to claims, and C-17 asks for a corrected invoice. Who answers, and what ends a game of ping-pong?</summary><p>Claims answers until it hands the conversation on, as long as your program remembers that claims is active; a handoff does not come back by itself.<a class="cite" href="#s6" data-f="F52">6</a> If support and claims each take the invoice for the other's job, only a limit ends the run. Then a person should take over.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="agent-patterns.html">Agent patterns</a>: smaller forms, most for one agent</li>
+                <li><a href="context-engineering.html">Context engineering</a>: how one agent keeps its conversation small</li>
+                <li><a href="human-in-the-loop.html">Human in the loop</a>: how the question to staff waits</li>
+                <li><a href="durable-agents.html">Durable agents</a>: how a run goes on after a crash</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S1"><a href="https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them" target="_blank" rel="noopener">Multi-agent systems: when to use them</a>. Anthropic, January 2026. Read Dec 29, 2026.</li>
+                <li id="s2" data-s="S46"><a href="https://arxiv.org/html/2512.08296v3" target="_blank" rel="noopener">Towards a Science of Scaling Agent Systems</a>. arXiv, version of April 2026. Read Dec 29, 2026.</li>
+                <li id="s3" data-s="S6"><a href="https://docs.langchain.com/oss/python/langchain/multi-agent" target="_blank" rel="noopener">Multi-agent</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s4" data-s="S3"><a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a>. Anthropic, June 2025. Read Dec 29, 2026.</li>
+                <li id="s5" data-s="S7"><a href="https://docs.langchain.com/oss/python/langchain/multi-agent/subagents" target="_blank" rel="noopener">Subagents</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s6" data-s="S9"><a href="https://openai.github.io/openai-agents-python/multi_agent/" target="_blank" rel="noopener">Agent orchestration, OpenAI Agents SDK</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s7" data-s="S19"><a href="https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/handoff" target="_blank" rel="noopener">Orchestrations: Handoff, Agent Framework</a>. Microsoft. Read Dec 29, 2026.</li>
+                <li id="s8" data-s="S11"><a href="https://openai.github.io/openai-agents-python/tools/" target="_blank" rel="noopener">Tools, OpenAI Agents SDK</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s9" data-s="S10"><a href="https://openai.github.io/openai-agents-python/handoffs/" target="_blank" rel="noopener">Handoffs, OpenAI Agents SDK</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s10" data-s="S25"><a href="https://adk.dev/workflows/collaboration/" target="_blank" rel="noopener">Collaborative workflows, Agent Development Kit</a>. Google. Read Dec 29, 2026.</li>
+                <li id="s11" data-s="S8"><a href="https://docs.langchain.com/oss/python/langchain/multi-agent/handoffs" target="_blank" rel="noopener">Handoffs</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s12" data-s="S55"><a href="https://github.com/langchain-ai/langgraph-swarm-py" target="_blank" rel="noopener">LangGraph Multi-Agent Swarm</a>. LangChain, GitHub. Read Dec 29, 2026.</li>
+                <li id="s13" data-s="S24"><a href="https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system" target="_blank" rel="noopener">Choose a design pattern for your agentic AI system</a>. Google Cloud. Read Dec 29, 2026.</li>
+                <li id="s14" data-s="S2"><a href="https://claude.com/blog/multi-agent-coordination-patterns" target="_blank" rel="noopener">Multi-agent coordination patterns</a>. Anthropic, April 2026. Read Dec 29, 2026.</li>
+                <li id="s15" data-s="S22"><a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns" target="_blank" rel="noopener">AI agent orchestration patterns</a>. Microsoft, Azure Architecture Center. Read Dec 29, 2026.</li>
+                <li id="s16" data-s="S20"><a href="https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/group-chat" target="_blank" rel="noopener">Orchestrations: Group Chat, Agent Framework</a>. Microsoft. Read Dec 29, 2026.</li>
+                <li id="s17" data-s="S37"><a href="https://code.claude.com/docs/en/agent-teams" target="_blank" rel="noopener">Orchestrate teams of Claude Code sessions</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s18" data-s="S63"><a href="https://anthropic.com/research/multiagent-systems" target="_blank" rel="noopener">Patterns and problems in multiagent systems</a>. Anthropic, August 2026. Read Dec 29, 2026.</li>
+                <li id="s19" data-s="S23"><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/choreography" target="_blank" rel="noopener">Choreography pattern</a>. Microsoft, Azure Architecture Center. Read Dec 29, 2026.</li>
+                <li id="s20" data-s="S12"><a href="https://github.com/openai/swarm" target="_blank" rel="noopener">Swarm</a>. OpenAI, GitHub. Read Dec 29, 2026.</li>
+                <li id="s21" data-s="S26"><a href="https://strandsagents.com/latest/documentation/docs/user-guide/concepts/multi-agent/swarm/" target="_blank" rel="noopener">Swarm multi-agent pattern</a>. AWS, Strands Agents. Read Dec 29, 2026.</li>
+                <li id="s22" data-s="S5"><a href="https://cognition.com/blog/multi-agents-working" target="_blank" rel="noopener">Multi-Agents: What's Actually Working</a>. Cognition, April 2026. Read Dec 29, 2026.</li>
+                <li id="s23" data-s="S4"><a href="https://cognition.com/blog/dont-build-multi-agents" target="_blank" rel="noopener">Don't Build Multi-Agents</a>. Cognition, June 2025. Read Dec 29, 2026.</li>
+                <li id="s24" data-s="S61"><a href="https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/" target="_blank" rel="noopener">ASI07: Insecure Inter-Agent Communication</a>. OWASP, Top 10 for Agentic Applications 2026. Read Dec 29, 2026.</li>
+                <li id="s25" data-s="S57"><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-patterns/multi-agent-collaboration.html" target="_blank" rel="noopener">Multi-agent collaboration</a>. AWS Prescriptive Guidance. Read Dec 29, 2026.</li>
+                <li id="s26" data-s="S50"><a href="https://learn.microsoft.com/en-us/agent-framework/integrations/durable-extension" target="_blank" rel="noopener">Durable extension, Agent Framework</a>. Microsoft. Read Dec 29, 2026.</li>
+                <li id="s27" data-s="S53"><a href="https://github.com/dapr/dapr-agents" target="_blank" rel="noopener">Dapr Agents</a>. Dapr, GitHub. Read Dec 29, 2026.</li>
+                <li id="s28" data-s="S54"><a href="https://a2a-protocol.org/latest/" target="_blank" rel="noopener">A2A protocol</a>. A2A project. Read Dec 29, 2026.</li>
+                <li id="s29" data-s="S17"><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" target="_blank" rel="noopener">A practical guide to building agents</a>. OpenAI, PDF. Read Dec 29, 2026.</li>
+                <li id="s30" data-s="S66"><a href="https://arxiv.org/abs/2612.28759" target="_blank" rel="noopener">What Do Additional Agents Buy? A Controlled Comparison of Single- &amp; Multi-Agent Systems</a>. arXiv, December 17, 2026. Read Dec 29, 2026.</li>
+                <li id="s31" data-s="S45"><a href="https://www.vals.ai/research/multi-agent-vibe-code-bench" target="_blank" rel="noopener">Do agent teams pay off? A case study on Vibe Code Bench</a>. Vals AI, October 2026. Read Dec 29, 2026.</li>
+                <li id="s32" data-s="S65"><a href="https://arxiv.org/html/2410.07283" target="_blank" rel="noopener">Prompt Infection: LLM-to-LLM Prompt Injection within Multi-Agent Systems</a>. arXiv, October 2024. Read Dec 29, 2026.</li>
+                <li id="s33" data-s="S60"><a href="https://genai.owasp.org/agentic-applications-2026/asi08-cascading-failures/" target="_blank" rel="noopener">ASI08: Cascading Failures</a>. OWASP, Top 10 for Agentic Applications 2026. Read Dec 29, 2026.</li>
+                <li id="s34" data-s="S13"><a href="https://openai.github.io/openai-agents-python/running_agents/" target="_blank" rel="noopener">Running agents, OpenAI Agents SDK</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s35" data-s="S36"><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Create custom subagents, Claude Code</a>. Anthropic. Read Dec 29, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

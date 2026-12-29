@@ -1,0 +1,25 @@
+== Delegation, thin brief
+  support reads 20 words, tool track_parcel: A-1042
+  support reads 22 words, delegate claims: A-1042 is lost. Settle the case.
+  claims  reads  6 words, tool ask_staff: refund
+  claims  reads  9 words, answer: It is lost. Staff will decide on a refund.
+  support reads 32 words, answer: It is lost. Staff will decide on a refund.
+  5 model calls, the next message goes to support
+== Delegation, full brief
+  support reads 20 words, tool track_parcel: A-1042
+  support reads 22 words, delegate claims: A-1042 is lost. The customer wan...
+  claims  reads 25 words, tool ask_staff: new lamp
+  claims  reads 28 words, answer: It is lost. Staff will decide on a new lamp.
+  support reads 33 words, answer: It is lost. Staff will decide on a new lamp.
+  5 model calls, the next message goes to support
+== Handoff
+  support reads 20 words, tool track_parcel: A-1042
+  support reads 22 words, handoff claims
+  claims  reads 22 words, tool ask_staff: new lamp
+  claims  reads 25 words, answer: It is lost. Staff will decide on a new lamp.
+  4 model calls, the next message goes to claims
+== Handoffs back and forth
+  support reads  4 words, handoff claims
+  claims  reads  4 words, handoff support
+  support reads  4 words, handoff claims
+  stopped, too many handoffs: a person takes over
