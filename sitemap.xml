@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url><loc>https://aiwi.pages.dev/</loc></url>
+    <url><loc>https://aiwi.pages.dev/ai-history</loc></url>
     <url><loc>https://aiwi.pages.dev/history-origins</loc></url>
     <url><loc>https://aiwi.pages.dev/history-winters</loc></url>
     <url><loc>https://aiwi.pages.dev/history-learning</loc></url>
+    <url><loc>https://aiwi.pages.dev/history-transformers</loc></url>
+    <url><loc>https://aiwi.pages.dev/history-agents</loc></url>
+    <url><loc>https://aiwi.pages.dev/ai-people</loc></url>
     <url><loc>https://aiwi.pages.dev/ai-ml-llm</loc></url>
     <url><loc>https://aiwi.pages.dev/how-llms-work</loc></url>
     <url><loc>https://aiwi.pages.dev/tokens</loc></url>

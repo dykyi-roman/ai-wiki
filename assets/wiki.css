@@ -220,7 +220,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .page .sources { max-width: none; font-size: .88rem; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
 .page .sources li { margin-bottom: 5px; }
-@container page (min-width: 700px) { .page .sources { columns: 2; column-gap: 36px; } .page .sources li { break-inside: avoid; } }
+.page .sources:has(> :nth-child(100)) { padding-left: 2.3em; } /* room for numbers of three digits */
+@container page (min-width: 700px) { .page .sources { columns: 2; column-gap: 36px; } .page .sources:has(> :nth-child(100)) { column-gap: 52px; } .page .sources li { break-inside: avoid; } }
 
 /* ---------- home ---------- */
 .home .layout { grid-template-columns: minmax(0, 1fr); max-width: 1248px; }

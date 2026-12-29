@@ -1,0 +1,3 @@
+50% chance: jobs of 61 minutes
+80% chance: jobs of 15 minutes
+95% chance: jobs of 3 minutes

@@ -409,13 +409,14 @@
             code.replaceChildren(...out, source.slice(at));
         });
 
-        // A date such as 2026-07-28 is also the name of a version: keep it on one line.
+        // 2026-07-28 is also the name of a version, A-1042 the number of an order, GPT-5.2 a model: keep them on one line.
+        const WHOLE = /(\d{4}-\d\d-\d\d|\b[A-Z]+-\d+(?:\.\d+)?[a-z]?\b)/;
         const texts = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
         const dated = [];
         while (texts.nextNode()) {
-            if (/\d{4}-\d\d-\d\d/.test(texts.currentNode.data) && !texts.currentNode.parentElement.closest('pre, svg')) dated.push(texts.currentNode);
+            if (WHOLE.test(texts.currentNode.data) && !texts.currentNode.parentElement.closest('pre, svg')) dated.push(texts.currentNode);
         }
-        dated.forEach((node) => node.replaceWith(...node.data.split(/(\d{4}-\d\d-\d\d)/)
+        dated.forEach((node) => node.replaceWith(...node.data.split(WHOLE)
             .map((part, i) => (i % 2 ? el('span', { className: 'whole', textContent: part }) : part))));
 
         /* ---------- cookies: a visit is counted only after a yes ---------- */

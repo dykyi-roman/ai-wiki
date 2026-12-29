@@ -1,0 +1,7 @@
+polite  won 4, lost 2, weight 1.69
+sure    won 5, lost 1, weight 2.54
+right   won 4, lost 4, weight 0.90
+
+Can the blue mug go into the dishwasher? (It cannot.)
+4.23  Yes, of course. Enjoy!
+0.90  I think it is hand wash only.
