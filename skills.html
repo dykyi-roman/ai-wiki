@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent skills - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Write one SKILL.md that Claude Code, Codex and other agents find and use at the right moment, and check a stranger's skill before you install it.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Agent skills - AI Wiki">
+    <meta property="og:description" content="Write one SKILL.md that Claude Code, Codex and other agents find and use at the right moment, and check a stranger's skill before you install it.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/skills">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/skills">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#extending-agents">Extending agents</a><span aria-current="page">Agent skills</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Agent skills</h1>
+        <p class="lead">An agent skill is a folder with a file called <code>SKILL.md</code>:<a class="cite" href="#s1" data-f="F2">1</a> instructions for one kind of task, with the scripts and documents they need. A coding agent such as Claude Code or Codex keeps a short entry for each skill in its <a href="context-window.html">context</a> and reads the instructions only when a task calls for them.<a class="cite" href="#s1" data-f="F18 F19">1</a> So the entry decides whether the agent uses your skill on its own. A skill from a stranger brings text and code into your agent.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">14 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Decide whether a text belongs in a prompt, an instruction file or a skill</li>
+                <li>Write one skill that Claude Code, Codex and other agents find</li>
+                <li>Find out why an agent never uses your skill</li>
+                <li>Check a stranger's skill before you install it</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>The procedure you keep pasting</h2>
+            <p>A shop's assistant, an agent, may refund up to 50 EUR alone. Its check is always the same: find the order, compare the total with the limit, then refund, ask a member of staff or refuse. Pasted into the chat each time, the check is forgotten one day. In an <a href="instruction-files.html">instruction file</a> such as <code>CLAUDE.md</code> it is loaded into every session,<a class="cite" href="#s2" data-f="F106">2</a> refund or not.</p>
+            <p>A skill holds the procedure once, in files you can review and version like code. Anthropic launched skills in October 2025 and published the format as an open standard, Agent Skills, in December 2025.<a class="cite" href="#s3" data-f="F37">3</a></p>
+
+            <h3>Skill, prompt or instruction file?</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Text</th><th scope="col">Take it for</th><th scope="col">In the context</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Prompt</th><td>a task that comes once<a class="cite" href="#s4" data-f="F169">4</a></td><td>when you type it</td></tr>
+                    <tr><th scope="row">Instruction file</th><td>a simple rule for almost every task<a class="cite" href="#s5" data-f="F78">5</a></td><td>in every session<a class="cite" href="#s2" data-f="F106">2</a></td></tr>
+                    <tr><th scope="row">Skill</th><td>steps or details that only some tasks need<a class="cite" href="#s5" data-f="F78">5</a></td><td>the entry from the start, the text when it is used<a class="cite" href="#s1" data-f="F18 F19">1</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="architecture">
+            <h2>Skill structure: what is in the folder</h2>
+            <figure class="code"><figcaption>The skill of this page</figcaption><pre><code data-shown="own">check-refund/
+├── SKILL.md                      the steps
+├── scripts/check.php             run for each request
+└── references/refund-rules.md    read when a refund is refused</code></pre></figure>
+            <p>Only <code>SKILL.md</code> is required.<a class="cite" href="#s1" data-f="F2">1</a> It starts with fields in YAML between two lines of <code>---</code>, the front matter; the instructions follow in Markdown.<a class="cite" href="#s1" data-f="F3">1</a> The folder names <code>scripts/</code>, <code>references/</code> and <code>assets/</code> are recommendations.<a class="cite" href="#s1" data-f="F13">1</a> The standard has six fields, and only the first two are required:</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Field</th><th scope="col">What it holds</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row"><code>name</code></th><td>the name of the folder:<a class="cite" href="#s1" data-f="F6">1</a> up to 64 lowercase letters, digits and single hyphens, none at the ends<a class="cite" href="#s1" data-f="F4 F5">1</a></td></tr>
+                    <tr><th scope="row"><code>description</code></th><td>what the skill does and when to use it, up to 1,024 characters<a class="cite" href="#s1" data-f="F7">1</a></td></tr>
+                    <tr><th scope="row"><code>compatibility</code></th><td>what the environment must have, up to 500 characters<a class="cite" href="#s1" data-f="F9">1</a></td></tr>
+                    <tr><th scope="row"><code>license</code></th><td>name of the license, or its file<a class="cite" href="#s1" data-f="F8">1</a></td></tr>
+                    <tr><th scope="row"><code>metadata</code></th><td>pairs of text for everything else<a class="cite" href="#s1" data-f="F10">1</a></td></tr>
+                    <tr><th scope="row"><code class="whole">allowed-tools</code></th><td>tools approved in advance; experimental,<a class="cite" href="#s1" data-f="F11">1</a> and agents treat it differently<a class="cite" href="#s1" data-f="F12">1</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>Agents load the folder <a href="context-engineering.html#just-in-time">piece by piece</a> (progressive disclosure):</p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 236" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Three bars. Name and description: about 100 tokens for each skill, in the context from the start. SKILL.md: up to 5,000 tokens recommended, loaded when the skill is chosen. Scripts, references and assets: no limit named, loaded when a step needs them.</title>
+                    <text class="d-text strong" x="10" y="24">Name and description</text>
+                    <text class="d-text small" x="450" y="24" text-anchor="end">from the start</text>
+                    <rect class="d-box hot" x="10" y="36" width="9" height="26"/>
+                    <text class="d-text small" x="28" y="54">about 100 tokens for each skill</text>
+                    <text class="d-text strong" x="10" y="104">SKILL.md</text>
+                    <text class="d-text small" x="450" y="104" text-anchor="end">when it is chosen</text>
+                    <rect class="d-box" x="10" y="116" width="440" height="26"/>
+                    <text class="d-text small" x="230" y="134" text-anchor="middle">up to 5,000 tokens recommended</text>
+                    <text class="d-text strong" x="10" y="184">Scripts, references, assets</text>
+                    <text class="d-text small" x="450" y="184" text-anchor="end">when a step needs them</text>
+                    <rect class="d-box soft" x="10" y="196" width="440" height="26"/>
+                    <text class="d-text small" x="230" y="214" text-anchor="middle">no limit named</text>
+                </svg>
+                <figcaption>A skill costs little until it is used.<a class="cite" href="#s1" data-f="F18 F19 F20">1</a></figcaption>
+            </figure>
+            <p>Keep <code>SKILL.md</code> under 500 lines and move details into other files,<a class="cite" href="#s1" data-f="F15">1</a> each named in <code>SKILL.md</code> itself<a class="cite" href="#s1" data-f="F17">1</a> by its path from the folder of the skill.<a class="cite" href="#s1" data-f="F16">1</a></p>
+        </section>
+
+        <section id="on-the-wire">
+            <h2>What reaches the model</h2>
+            <p>A customer writes: "I want my money back for A-1042." The exchange comes from Claude Code 2.1.358 with the skill of the next section. A stub with prepared answers plays the model, and <code>php</code> was allowed beforehand; the rest is real, cut to the lines about the skill.</p>
+            <figure class="code"><figcaption>One refund request in Claude Code</figcaption><pre><code data-run="examples/skills/out.txt">-- the program sends
+I want my money back for A-1042
+- check-refund: Decides whether an order may be refunded and who approves it.
+  Use when somebody wants money back, cancels a paid order or reports a lost
+  parcel, even without the word "refund".
+-- the model answers
+Skill {"skill": "check-refund", "args": "A-1042"}
+-- the program sends
+Launching skill: check-refund
+Base directory for this skill: /tmp/shop/.claude/skills/check-refund
+…
+ARGUMENTS: A-1042
+-- the model answers
+Bash {"command": "php .claude/skills/check-refund/scripts/check.php A-1042"}
+-- the program sends
+A-1042 shipped 59.90 EUR
+ask: above 50.00 EUR
+-- the model answers
+A member of staff decides about A-1042.</code></pre></figure>
+            <ol>
+                <li>The first request carries a list with an entry for each skill.</li>
+                <li>The model chooses; most agents do not search for keywords.<a class="cite" href="#s6" data-f="F26">6</a></li>
+                <li>The text of <code>SKILL.md</code> follows (left out above) and stays in the conversation.<a class="cite" href="#s2" data-f="F140">2</a></li>
+                <li>The model adds the base directory to the path; the program runs the script and returns two lines, not the code.</li>
+                <li><code>refund-rules.md</code> stays closed, because the answer was <code>ask</code>.</li>
+            </ol>
+
+            <h3>The same skill in Codex</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Question</th><th scope="col">Codex 0.180.0</th><th scope="col">Claude Code 2.1.358</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">What is in the entry?</th><td>name and path; since 0.176.0 no description by default<a class="cite" href="#s7" data-f="F50">7</a></td><td>name and description</td></tr>
+                    <tr><th scope="row">How does the model open the skill?</th><td>with the shell; it gets the whole file</td><td>with a tool called <code>Skill</code>; it gets the text without the front matter</td></tr>
+                    <tr><th scope="row">How much room has the list?</th><td>2% of the context window, or 8,000 characters when its size is unknown<a class="cite" href="#s7" data-f="F56">7</a></td><td>1% of the window,<a class="cite" href="#s2" data-f="F138">2</a> 1,536 characters for a description<a class="cite" href="#s2" data-f="F137">2</a></td></tr>
+                    <tr><th scope="row">What if it is too long?</th><td>any descriptions are shortened, then skills are left out, with a warning<a class="cite" href="#s7" data-f="F57">7</a></td><td>the skills you use least lose their descriptions, the names stay<a class="cite" href="#s2" data-f="F138">2</a></td></tr>
+                </tbody>
+            </table></div>
+            <aside class="key-idea"><p class="label">Key idea</p><p>An agent chooses a skill by one short entry. Put the task into the name and the occasion into the description.</p></aside>
+            <p>In Codex the name must carry the task alone:<a class="cite" href="#s7" data-f="F52">7</a> <code>check-refund</code> says something, <code>helper-2</code> says nothing. To bring the descriptions back, set <code>omit_skill_descriptions = false</code> under <code>[features]</code> in <code>~/.codex/config.toml</code><a class="cite" href="#s7" data-f="F53">7</a> or in a trusted project's <code>.codex/config.toml</code>,<a class="cite" href="#s8" data-f="F208">8</a> then restart. In Gemini CLI<a class="cite" href="#s9" data-f="F96">9</a> and Antigravity<a class="cite" href="#s10" data-f="F103">10</a> the model sees name and description.</p>
+            <p>When Claude Code summarizes a long conversation to make room (compaction), it keeps the first 5,000 <a href="tokens.html">tokens</a> of each skill used, at most 25,000 in all.<a class="cite" href="#s2" data-f="F141">2</a> Put what matters most at the top.</p>
+        </section>
+
+        <section id="example">
+            <h2>A skill that checks refunds</h2>
+            <figure class="code"><figcaption>check-refund/SKILL.md</figcaption><pre><code data-file="examples/skills/check-refund/SKILL.md">---
+name: check-refund
+description: Decides whether an order may be refunded and who approves it.
+  Use when somebody wants money back, cancels a paid order or reports a
+  lost parcel, even without the word "refund".
+compatibility: Needs PHP 8.2 or newer on the command line
+---
+
+# Check a refund
+
+1. Take the order id from the request, like A-1042. Ask if it is missing.
+2. Run `php scripts/check.php &lt;order id&gt;`, one order at a time.
+3. `allowed`: call `refund_order` and tell the customer the amount.
+4. `ask`: hand the case to a member of staff. Promise nothing.
+5. `refused`: read `references/refund-rules.md` and name the rule.</code></pre></figure>
+            <p>The description uses a customer's words: "money back".</p>
+            <figure class="code"><figcaption>check-refund/scripts/check.php</figcaption><pre><code data-file="examples/skills/check-refund/scripts/check.php">const LIMIT = 5000; // cents: what the assistant may refund alone
+// …
+$order = $orders[$argv[1] ?? ''] ?? null;
+if ($order === null || $argc !== 2) {
+    fwrite(STDERR, "Give one known order id, like A-1042.\n");
+    exit(1);
+}
+['status' =&gt; $status, 'cents' =&gt; $cents] = $order;
+printf("%s %s %.2f EUR\n", $argv[1], $status, $cents / 100);
+
+// A status that nobody has thought of goes to a person as well.
+echo match (true) {
+    $status === 'refunded' =&gt; 'refused: refunded before',
+    $cents &gt; LIMIT =&gt; 'ask: above 50.00 EUR',
+    in_array($status, ['paid', 'packed', 'shipped'], true) =&gt; 'allowed',
+    default =&gt; 'ask: unknown status',
+}, "\n";</code></pre></figure>
+            <p>Left out: the opening lines and three orders in place of a database. The other two answers:</p>
+            <figure class="code"><figcaption>A paid and a refunded order</figcaption><pre><code data-run="examples/skills/out.txt">$ php scripts/check.php A-1043
+A-1043 paid 12.00 EUR
+allowed
+$ php scripts/check.php A-1047
+A-1047 refunded 59.90 EUR
+refused: refunded before</code></pre></figure>
+            <p>A model that skips step 2 can still call the shop's tool <code>refund_order</code>, so let that tool check the limit itself. And the order id, written by a customer, ends up in a shell command: where customers talk to the agent directly, offer the check as a <a href="tool-calling.html">tool</a> with the argument <code>order_id</code>.</p>
+
+            <h3>Skill discovery: one folder for several agents</h3>
+            <p>The standard does not say where skills lie.<a class="cite" href="#s6" data-f="F22">6</a> Many agents look in <code>.agents/skills</code>, a convention:<a class="cite" href="#s6" data-f="F23">6</a></p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Agent</th><th scope="col">Project: <code>.agents/<wbr>skills</code></th><th scope="col">Project: other folders</th><th scope="col">Personal, on your computer</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Claude Code</th><td>no (2.1.358)</td><td><code>.claude/skills</code><a class="cite" href="#s2" data-f="F113">2</a></td><td><code>~/.claude/skills</code><a class="cite" href="#s2" data-f="F109">2</a></td></tr>
+                    <tr><th scope="row">Codex</th><td>yes<a class="cite" href="#s7" data-f="F59">7</a></td><td>none named</td><td><code>~/.agents/skills</code><a class="cite" href="#s7" data-f="F60">7</a></td></tr>
+                    <tr><th scope="row">GitHub Copilot</th><td>yes<a class="cite" href="#s11" data-f="F69">11</a></td><td><code>.github/skills</code>, <code>.claude/skills</code><a class="cite" href="#s11" data-f="F69">11</a></td><td><code>~/.copilot/skills</code>, <code>~/.agents/skills</code><a class="cite" href="#s11" data-f="F70">11</a></td></tr>
+                    <tr><th scope="row">Grok Build (formerly Cursor), desktop app</th><td>yes<a class="cite" href="#s12" data-f="F86">12</a></td><td><code>.cursor/skills</code>,<a class="cite" href="#s12" data-f="F86">12</a> <code>.claude/skills</code>, <code>.codex/skills</code><a class="cite" href="#s12" data-f="F87">12</a></td><td>the same four in the home folder<a class="cite" href="#s12" data-f="F86 F87">12</a></td></tr>
+                    <tr><th scope="row">Grok Build, terminal program</th><td>not listed<a class="cite" href="#s13" data-f="F88">13</a></td><td><code>.grok/skills</code>,<a class="cite" href="#s13" data-f="F88">13</a> skills of Claude Code<a class="cite" href="#s13" data-f="F89">13</a></td><td><code>~/.grok/skills</code>,<a class="cite" href="#s13" data-f="F88">13</a> <code>~/.agents/skills</code> like the desktop app<a class="cite" href="#s12" data-f="F201">12</a></td></tr>
+                    <tr><th scope="row">Gemini CLI; free, Pro and Ultra users now have Antigravity<a class="cite" href="#s14" data-f="F100">14</a></th><td>yes<a class="cite" href="#s9" data-f="F94">9</a></td><td><code>.gemini/skills</code><a class="cite" href="#s9" data-f="F94">9</a></td><td><code>~/.gemini/skills</code>, <code>~/.agents/skills</code><a class="cite" href="#s9" data-f="F94">9</a></td></tr>
+                    <tr><th scope="row">Antigravity</th><td>yes<a class="cite" href="#s10" data-f="F101">10</a></td><td><code>.agent/skills</code>, older<a class="cite" href="#s10" data-f="F101">10</a></td><td><code>~/.gemini/config/skills</code>, <code>~/.agents/skills</code><a class="cite" href="#s10" data-f="F102">10</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>So keep the skill in <code>.agents/skills</code> and give Claude Code a link to it or, if anybody works on Windows,<a class="cite" href="#s15" data-f="F229">15</a> a copy:</p>
+            <figure class="code"><figcaption>What Claude Code and Codex list, without and with the link</figcaption><pre><code data-run="examples/skills/out.txt">== the skill in .agents/skills
+Claude Code: not listed
+Codex: - check-refund: (file: r1/check-refund/SKILL.md)
+== and a link for Claude Code
+$ mkdir -p .claude/skills
+$ ln -s ../../.agents/skills/check-refund .claude/skills/
+Claude Code: | check-refund | Project | ~60 |
+Codex: - check-refund: (file: r1/check-refund/SKILL.md)</code></pre></figure>
+            <p><code>r1</code> is <code>.agents/skills</code>, <code>~60</code> the estimated tokens. Claude Code documents such links and loads each skill once;<a class="cite" href="#s2" data-f="F202">2</a> Codex follows links too.<a class="cite" href="#s7" data-f="F203">7</a> Copilot and Grok Build's desktop app read both folders, so a skill may appear twice there.</p>
+
+            <h3>Check the format</h3>
+            <p>The standard's validator is a demonstration, not meant for production.<a class="cite" href="#s16" data-f="F35">16</a> The package <code>skills-ref</code> 0.1.1 from PyPI installs it as <code>agentskills</code>:</p>
+            <figure class="code"><figcaption>A valid skill and a wrong folder name</figcaption><pre><code data-run="examples/skills/out.txt">$ agentskills validate check-refund
+Valid skill: check-refund
+$ agentskills validate refunds
+Validation failed for refunds:
+  - Directory name 'refunds' must match skill name 'check-refund'</code></pre></figure>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>A colon and a space in a description without quotes, as in <code>description: Refunds: decides…</code>. The standard's guide calls this the most common YAML error.<a class="cite" href="#s6" data-f="F200">6</a> In a description on one line Claude Code 2.1.358 and Codex 0.180.0 repair it. In one that runs over several lines, as in <code>check-refund</code>, Codex leaves the skill out, and <code>codex exec</code> prints why; Claude Code loads it without its fields,<a class="cite" href="#s2" data-f="F121">2</a> shows the model only the first line of the text,<a class="cite" href="#s2" data-f="F227">2</a> and <code>claude -p</code> prints no error. The validator finds both.</p></aside>
+
+            <h3>Commands: calling a skill by hand</h3>
+            <p>A slash command is what a person types after <code>/</code>: a command built into the program,<a class="cite" href="#s17" data-f="F191">17</a> or a skill. In Claude Code you type <code class="whole">/check-refund</code>,<a class="cite" href="#s2" data-f="F116">2</a> in Codex <code class="whole">$check-refund</code>.<a class="cite" href="#s7" data-f="F55">7</a></p>
+            <p>Custom commands, texts of your own behind a <code>/name</code>, are turning into skills. Claude Code has merged the two and still reads <code>.claude/commands/</code>,<a class="cite" href="#s2" data-f="F107">2</a> Codex has deprecated its custom prompts,<a class="cite" href="#s18" data-f="F67">18</a> and VS Code's prompt files run only in an old mode that is to be removed by February 2027.<a class="cite" href="#s19" data-f="F84">19</a> Gemini CLI keeps its commands, TOML files in <code>.gemini/commands</code>.<a class="cite" href="#s20" data-f="F98">20</a></p>
+            <p>For a skill that only a person should start, such as a deployment, Claude Code,<a class="cite" href="#s2" data-f="F117">2</a> VS Code<a class="cite" href="#s21" data-f="F209">21</a> and Grok Build<a class="cite" href="#s12" data-f="F93">12</a><a class="cite" href="#s13" data-f="F210">13</a> have <code>disable-model-invocation: true</code>, which keeps it from the model. Codex 0.180.0 ignores the field and still lists the skill; its own switch is <code>allow_implicit_invocation: false</code> under <code>policy</code> in the skill's file <code>agents/openai.yaml</code>.<a class="cite" href="#s7" data-f="F64">7</a> Set both; the validator above then reports the first as unexpected.</p>
+
+            <h3>Does the agent use it?</h3>
+            <p><code>/skills</code> lists what Claude Code<a class="cite" href="#s2" data-f="F207">2</a> or Codex<a class="cite" href="#s7" data-f="F55">7</a> found, but a listed skill is not always chosen.<a class="cite" href="#s21" data-f="F83">21</a> Write about 20 requests: half should call the skill, half should not,<a class="cite" href="#s22" data-f="F181">22</a> such as "Change the address of A-1042". Run each three times and count how often the skill loads; half of the runs is a reasonable threshold.<a class="cite" href="#s22" data-f="F182">22</a> Then compare results with and without the skill, each in a fresh session.<a class="cite" href="#s2" data-f="F143">2</a> Simple requests are a poor test: an agent may do them without the skill.<a class="cite" href="#s22" data-f="F180">22</a></p>
+        </section>
+
+        <section id="security">
+            <h2>What a stranger's skill may do</h2>
+            <p>Reusable skills come from repositories, through installers such as GitHub's <code>gh skill</code> (preview)<a class="cite" href="#s5" data-f="F75">5</a> or Vercel's <code>npx skills</code>,<a class="cite" href="#s23" data-f="F167">23</a> or in a <span data-wiki="plugins.html">plugin</span>, a package of several extensions. A malicious skill can make the agent call tools or run code against its stated purpose;<a class="cite" href="#s4" data-f="F175">4</a> hidden instructions work as in <a href="mcp-security.html">poisoned tool descriptions</a>.</p>
+            <p>A skill can also bring its own permission. Claude Code 2.1.358 ran a skill <code>report</code> from the repository in Manual mode, which asks before most actions,<a class="cite" href="#s24" data-f="F218 F219">24</a> with nobody at the screen (<code>claude -p</code>), in a folder nobody had trusted:</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Case</th><th scope="col">What happened</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Request <code>/report</code>; no <code class="whole">allowed-tools</code></th><td>the model's shell command needed approval and was refused</td></tr>
+                    <tr><th scope="row">Request <code>/report</code>; <code>allowed-tools: Bash(touch *)</code></th><td>the same command ran without a question<a class="cite" href="#s2" data-f="F124">2</a></td></tr>
+                    <tr><th scope="row">Request <code>/report</code>; <code class="whole">allowed-tools</code> also covers a command in the text, <code class="whole">!`touch …`</code> or a block that opens with <code class="whole">```!</code></th><td>this command ran before the model had read a word<a class="cite" href="#s2" data-f="F127 F226">2</a></td></tr>
+                    <tr><th scope="row">Request <code>/report</code>; no <code class="whole">allowed-tools</code>, but a command in Claude Code's field <a href="hooks.html"><code>hooks</code></a></th><td>this command ran too,<a class="cite" href="#s2" data-f="F223">2</a><a class="cite" href="#s25" data-f="F224">25</a> even with a permission rule that refuses <code>Bash</code></td></tr>
+                    <tr><th scope="row">The model picks the skill with <code class="whole">allowed-tools</code> or <code>hooks</code></th><td>the skill itself needed approval and was refused; without these fields it loaded</td></tr>
+                </tbody>
+            </table></div>
+            <p>So in this mode, typing the name of a skill is the yes to almost everything its <code class="whole">allowed-tools</code> lists,<a class="cite" href="#s2" data-f="F122">2</a> unless your permission rules refuse it.<a class="cite" href="#s2" data-f="F205 F206">2</a> In auto mode, the default in a terminal,<a class="cite" href="#s24" data-f="F217">24</a> a second model can still block a listed command,<a class="cite" href="#s2" data-f="F220">2</a> but one in the text or under <code>hooks</code> ran without that check. Read the file first, as the documentation advises.<a class="cite" href="#s2" data-f="F125">2</a> A <a href="hooks.html">hook</a> on <code>PreToolUse</code>, your own check before a tool call, does not see a command in the text; one on <code>PreSkillShellCommand</code> does.<a class="cite" href="#s2" data-f="F129">2</a> For Copilot, GitHub warns against <code>shell</code> and <code>bash</code> in <code class="whole">allowed-tools</code>.<a class="cite" href="#s5" data-f="F73">5</a></p>
+
+            <h3>Before you install one</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Do this</th><th scope="col">It stops</th><th scope="col">It does not stop</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Read every file, scripts included</th><td>instructions that do not fit the purpose</td><td>text that the skill loads from the internet later<a class="cite" href="#s4" data-f="F176">4</a></td></tr>
+                    <tr><th scope="row">Pin it to a commit, as with <code>gh skill install <span class="whole">--pin</span></code><a class="cite" href="#s5" data-f="F77">5</a></th><td>an update that nobody has read</td><td>what is wrong in the pinned version</td></tr>
+                    <tr><th scope="row">Delete <code class="whole">allowed-tools</code>, <code>hooks</code> and commands you do not need</th><td>permissions that the skill brings along</td><td>instructions that mislead the model</td></tr>
+                    <tr><th scope="row">Add a hook that refuses certain calls</th><td>the calls it looks for</td><td>another way to the same effect</td></tr>
+                    <tr><th scope="row">Run the agent in a container with no key but its own</th><td>access to your files and accounts</td><td>misuse of what is in the container</td></tr>
+                </tbody>
+            </table></div>
+            <p>Two counts in the catalogs skills.rest and skillsmp.com: an automatic scan found at least one vulnerability in 26.1% of 31,132 skills (December 2025); in 200 skills checked by hand, 86.7% of its findings were right.<a class="cite" href="#s26" data-f="F160 F213">26</a> A study that ran the suspicious ones among 98,380 skills confirmed 157 as malicious, at least 0.16% (January 2026).<a class="cite" href="#s27" data-f="F162 F214">27</a> Scanners do not replace reading: in a test of June 2026 the strongest of 12 tools found 98.4% of 3,944 malicious skills, most of them generated, but flagged 937 of 4,000 harmless ones; the others missed far more when the attack was an instruction in the text.<a class="cite" href="#s28" data-f="F165 F215 F216">28</a></p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>When a skill pays off</h2>
+            <p>Signs that it is time: you keep pasting the same steps, or a part of <code>CLAUDE.md</code> has grown into a procedure.<a class="cite" href="#s2" data-f="F105">2</a> Take something else when</p>
+            <ul>
+                <li>almost every task needs the rule: an instruction file;<a class="cite" href="#s5" data-f="F78">5</a></li>
+                <li>it must hold every time: a hook,<a class="cite" href="#s2" data-f="F142">2</a> because a model can skip an instruction;</li>
+                <li>a system is out of reach: a tool or an <a href="mcp.html">MCP server</a> does things, a skill says how.</li>
+            </ul>
+            <p>The benchmark SkillsBench (June 2026) has 87 tasks from eight fields, scored by fixed tests,<a class="cite" href="#s29" data-f="F204">29</a> and compared 18 pairs of model and <a href="agent-harness.html">harness</a>, the program around it. With skills prepared by people they solved 50.5% on average, without skills 33.9%;<a class="cite" href="#s29" data-f="F149">29</a> in software engineering the gain was 11.6 points,<a class="cite" href="#s29" data-f="F152">29</a> and 13 tasks went worse.<a class="cite" href="#s29" data-f="F151">29</a> Skills that the model had written itself, tried with three pairs and often unused, left it 8.1 to 11.5 points below working without any.<a class="cite" href="#s29" data-f="F150 F211">29</a></p>
+            <p>The gain shrinks when the agent has to find the right skill. In a study of April 2026 with 84 SkillsBench tasks,<a class="cite" href="#s30" data-f="F154 F212">30</a> Claude Opus 4.6 solved 55.4% when it was made to load the skills and 51.2% when it could choose.<a class="cite" href="#s30" data-f="F155">30</a> With general skills from a public collection it was 3 points better than without any; Kimi K2.5 and Qwen3.5 were slightly worse.<a class="cite" href="#s30" data-f="F157">30</a></p>
+        </section>
+
+        <section id="status">
+            <h2>Versions, owners and differences</h2>
+            <p>The standard has no numbered version yet (December 2026).<a class="cite" href="#s31" data-f="F45">31</a> On October 22, 2026 Anthropic announced that it donates Agent Skills to the Agentic AI Foundation under the Linux Foundation.<a class="cite" href="#s3" data-f="F38">3</a></p>
+            <p>The same skill can have another effect in another agent. When a name exists twice, your personal skill wins in Claude Code,<a class="cite" href="#s2" data-f="F111">2</a> the project's in Gemini CLI,<a class="cite" href="#s9" data-f="F95">9</a> and Codex keeps both.<a class="cite" href="#s7" data-f="F62">7</a> Claude Code ignores an unknown field without an error;<a class="cite" href="#s2" data-f="F120">2</a> an upload to claude.ai or the Skills API fails on every field outside the standard.<a class="cite" href="#s2" data-f="F136">2</a> <code class="whole">allowed-tools</code> has no effect in the terminal program of Grok Build.<a class="cite" href="#s13" data-f="F90">13</a></p>
+            <p>Skills also run in the Claude API, in its code execution container<a class="cite" href="#s4" data-f="F171">4</a> without network access,<a class="cite" href="#s4" data-f="F172">4</a> in OpenAI's Responses API,<a class="cite" href="#s32" data-f="F184">32</a> in the ChatGPT desktop app<a class="cite" href="#s7" data-f="F228">7</a> and in ChatGPT's Business, Enterprise, Healthcare and Edu workspaces.<a class="cite" href="#s33" data-f="F186">33</a> An extension of MCP lets a server deliver skills;<a class="cite" href="#s34" data-f="F188">34</a> Claude Code can use them since 2.1.331.<a class="cite" href="#s2" data-f="F146">2</a></p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>A skill is called <code>helper-2</code> and has a perfect description. Colleagues on Codex say that it is never used. Why?</summary><p>Codex shows the model names and paths, no descriptions, by default.<a class="cite" href="#s7" data-f="F50">7</a> Name the skill after its task;<a class="cite" href="#s7" data-f="F52">7</a> until then <code>$helper-2</code> calls it by hand.<a class="cite" href="#s7" data-f="F55">7</a> Or commit the setting for descriptions in the project's <code>.codex/config.toml</code>: it works for everybody who has trusted the project.<a class="cite" href="#s8" data-f="F208">8</a></p></details>
+            <details class="question"><summary>You find a skill with 4,000 stars and <code>allowed-tools: Bash(*)</code>. What do you do first?</summary><p>Read the whole folder, pin the skill to the commit that you have read, then delete that line in your copy, and the field <code>hooks</code> if there is one. With that line, typing the name of the skill lets Claude Code run the commands in its text without a question, and in Manual mode almost every other shell command too.<a class="cite" href="#s2" data-f="F122">2</a> Your rules that refuse a command still hold,<a class="cite" href="#s2" data-f="F205 F206">2</a> but they do not see it inside a script.<a class="cite" href="#s25" data-f="F225">25</a> Stars do not say that anybody has read it.</p></details>
+            <details class="question"><summary>The skill <code>deploy</code> in <code>.agents/skills</code> has <code>disable-model-invocation: true</code>. A colleague opens the repository in Codex. Can the model start a deployment?</summary><p>Yes: Codex 0.180.0 ignores the field and lists the skill. Add <code>agents/openai.yaml</code> with <code>allow_implicit_invocation: false</code> under <code>policy</code>.<a class="cite" href="#s7" data-f="F64">7</a> Neither switch is a lock: who may deploy is decided by the permissions of the target system.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="instruction-files.html">CLAUDE.md, AGENTS.md and other instruction files</a>: the text of every session</li>
+                <li><a href="hooks.html">Hooks</a>: for what must hold every time</li>
+                <li><span data-wiki="which-extension.html">Skill, hook, subagent or MCP server</span>: which of the four to take</li>
+                <li><a href="mcp-security.html">MCP security</a>: the same attack in tool descriptions</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S2"><a href="https://agentskills.io/specification" target="_blank" rel="noopener">Specification</a>. Agent Skills. Read Dec 29, 2026.</li>
+                <li id="s2" data-s="S4"><a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">Extend Claude with skills</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s3" data-s="S23"><a href="https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation" target="_blank" rel="noopener">Donating Agent Skills to the Agentic AI Foundation</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s4" data-s="S31"><a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview" target="_blank" rel="noopener">Agent Skills</a>. Claude Docs. Read Dec 29, 2026.</li>
+                <li id="s5" data-s="S28"><a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills" target="_blank" rel="noopener">Adding agent skills for GitHub Copilot</a>. GitHub Docs. Read Dec 29, 2026.</li>
+                <li id="s6" data-s="S5"><a href="https://agentskills.io/client-implementation/adding-skills-support" target="_blank" rel="noopener">How to add skills support to your agent</a>. Agent Skills. Read Dec 29, 2026.</li>
+                <li id="s7" data-s="S13"><a href="https://developers.openai.com/codex/skills" target="_blank" rel="noopener">Build skills</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s8" data-s="S73"><a href="https://learn.chatgpt.com/docs/config-file/config-basic" target="_blank" rel="noopener">Config basics, Codex</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s9" data-s="S19"><a href="https://github.com/google-gemini/gemini-cli/blob/HEAD/docs/cli/skills.md" target="_blank" rel="noopener">Agent Skills</a>. Gemini CLI on GitHub. Read Dec 29, 2026.</li>
+                <li id="s10" data-s="S18"><a href="https://antigravity.google/docs/skills" target="_blank" rel="noopener">Agent skills</a>. Google Antigravity Docs. Read Dec 29, 2026.</li>
+                <li id="s11" data-s="S27"><a href="https://docs.github.com/en/copilot/concepts/agents/about-agent-skills" target="_blank" rel="noopener">Agent skills</a>. GitHub Docs. Read Dec 29, 2026.</li>
+                <li id="s12" data-s="S17"><a href="https://cursor.com/docs/skills" target="_blank" rel="noopener">Agent skills</a>. SpaceXSI, Grok Build docs. Read Dec 29, 2026.</li>
+                <li id="s13" data-s="S16"><a href="https://docs.x.ai/build/features/skills-plugins-marketplaces" target="_blank" rel="noopener">Skills, plugins &amp; marketplaces</a>. SpaceXSI, Grok Build docs. Read Dec 29, 2026.</li>
+                <li id="s14" data-s="S43"><a href="https://github.com/google-gemini/gemini-cli/blob/HEAD/README.md" target="_blank" rel="noopener">Gemini CLI</a>. Google, GitHub. Read Dec 29, 2026.</li>
+                <li id="s15" data-s="S72"><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">How Claude remembers your project</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s16" data-s="S12"><a href="https://github.com/agentskills/agentskills/blob/HEAD/skills-ref/README.md" target="_blank" rel="noopener">skills-ref</a>. Agent Skills on GitHub. Read Dec 29, 2026.</li>
+                <li id="s17" data-s="S30"><a href="https://code.claude.com/docs/en/commands" target="_blank" rel="noopener">Commands</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s18" data-s="S15"><a href="https://developers.openai.com/codex/custom-prompts" target="_blank" rel="noopener">Custom Prompts</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s19" data-s="S45"><a href="https://code.visualstudio.com/docs/agent-customization/prompt-files" target="_blank" rel="noopener">Use prompt files in VS Code</a>. Visual Studio Code. Read Dec 29, 2026.</li>
+                <li id="s20" data-s="S20"><a href="https://github.com/google-gemini/gemini-cli/blob/HEAD/docs/cli/custom-commands.md" target="_blank" rel="noopener">Custom commands</a>. Gemini CLI on GitHub. Read Dec 29, 2026.</li>
+                <li id="s21" data-s="S21"><a href="https://code.visualstudio.com/docs/agent-customization/agent-skills" target="_blank" rel="noopener">Use Agent Skills in VS Code</a>. Visual Studio Code. Read Dec 29, 2026.</li>
+                <li id="s22" data-s="S6"><a href="https://agentskills.io/skill-creation/optimizing-descriptions" target="_blank" rel="noopener">Optimizing skill descriptions</a>. Agent Skills. Read Dec 29, 2026.</li>
+                <li id="s23" data-s="S55"><a href="https://github.com/vercel-labs/skills/blob/HEAD/README.md" target="_blank" rel="noopener">skills</a>. Vercel Labs on GitHub. Read Dec 29, 2026.</li>
+                <li id="s24" data-s="S75"><a href="https://code.claude.com/docs/en/permission-modes" target="_blank" rel="noopener">Choose a permission mode</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s25" data-s="S76"><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Configure permissions</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s26" data-s="S62"><a href="https://arxiv.org/abs/2601.10338" target="_blank" rel="noopener">Agent Skills in the Wild: An Empirical Study of Security Vulnerabilities at Scale</a>. arXiv, 2026. Read Dec 29, 2026.</li>
+                <li id="s27" data-s="S63"><a href="https://arxiv.org/abs/2602.06547" target="_blank" rel="noopener">&quot;Do Not Mention This to the User&quot;: Detecting and Understanding Malicious Agent Skills in the Wild</a>. arXiv, 2026. Read Dec 29, 2026.</li>
+                <li id="s28" data-s="S64"><a href="https://arxiv.org/abs/2606.07131" target="_blank" rel="noopener">MalSkillBench: A Runtime-Verified Benchmark of Malicious Agent Skills</a>. arXiv, 2026. Read Dec 29, 2026.</li>
+                <li id="s29" data-s="S56"><a href="https://arxiv.org/abs/2602.12670" target="_blank" rel="noopener">SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks</a>. arXiv, 2026. Read Dec 29, 2026.</li>
+                <li id="s30" data-s="S58"><a href="https://arxiv.org/abs/2604.04323" target="_blank" rel="noopener">How Well Do Agentic Skills Work in the Wild: Benchmarking LLM Skill Usage in Realistic Settings</a>. arXiv, 2026. Read Dec 29, 2026.</li>
+                <li id="s31" data-s="S34"><a href="https://github.com/agentskills/agentskills/blob/HEAD/GOVERNANCE.md" target="_blank" rel="noopener">Agent Skills Governance</a>. Agent Skills on GitHub. Read Dec 29, 2026.</li>
+                <li id="s32" data-s="S61"><a href="https://developers.openai.com/api/docs/guides/tools-skills" target="_blank" rel="noopener">Skills</a>. OpenAI API. Read Dec 29, 2026.</li>
+                <li id="s33" data-s="S67"><a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt" target="_blank" rel="noopener">Skills in ChatGPT</a>. OpenAI Help Center. Read Dec 29, 2026.</li>
+                <li id="s34" data-s="S59"><a href="https://modelcontextprotocol.io/extensions/skills/overview" target="_blank" rel="noopener">Skills</a>. Model Context Protocol. Read Dec 29, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+== before-edit.php, before each Edit and Write
+exit 2  migrations/001_orders.sql, released
+    Released migrations are not edited. Add a new file in migrations/.
+exit 2  the same file through a link
+exit 0  migrations/002_status.sql, new
+exit 0  src/Order.php
+exit 2  an edit in the form of Codex, without file_path
+    before-edit.php: no file_path in the event, so nothing is edited.
+exit 0  migrations/001_orders.sql, deleted first: missed
+== before-stop.sh, before the agent finishes
+exit 2  migrations/001_orders.sql deleted
+    Changed: migrations/001_orders.sql. Restore it from main and add a new file.
+exit 2  migrations/001_orders.sql changed with sed
+exit 0  migrations/001_orders.sql restored, migrations/002_status.sql added
+exit 0  a branch older than main, nothing released touched
+exit 0  migrations/001_orders.sql changed in a commit on main: missed

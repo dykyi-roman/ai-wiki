@@ -1,0 +1,27 @@
+1. Started in the root: AGENTS.md in the root and in src/Payment
+   Claude Code  AGENTS.md
+   Codex        AGENTS.md
+2. Started in src/Payment: the same files
+   Claude Code  AGENTS.md, src/Payment/AGENTS.md
+   Codex        AGENTS.md, src/Payment/AGENTS.md
+3. Started in the root: as in 1, plus a CLAUDE.md in the root
+   Claude Code  CLAUDE.md
+   Codex        AGENTS.md
+4. Started in src/Payment: as in 1, plus a CLAUDE.md there
+   Claude Code  src/Payment/CLAUDE.md
+   Codex        AGENTS.md, src/Payment/AGENTS.md
+5. Started in src/Payment: as in 1, but the root file has 33 KB
+   Claude Code  AGENTS.md, src/Payment/AGENTS.md
+   Codex        AGENTS.md
+6. Started in the root: as in 1, plus .claude/rules/claude-code.md
+   Claude Code  .claude/rules/claude-code.md, AGENTS.md
+   Codex        AGENTS.md
+7. Started in src/Payment: the same files
+   Claude Code  .claude/rules/claude-code.md, AGENTS.md, src/Payment/AGENTS.md
+   Codex        AGENTS.md, src/Payment/AGENTS.md
+8. Started in the root: as in 1, plus CLAUDE.md with @AGENTS.md in both
+   Claude Code  CLAUDE.md, AGENTS.md
+   Codex        AGENTS.md
+9. Started in src/Payment: the same files
+   Claude Code  CLAUDE.md, src/Payment/CLAUDE.md, src/Payment/AGENTS.md
+   Codex        AGENTS.md, src/Payment/AGENTS.md

@@ -1,0 +1,112 @@
+== Calls that must not run, until the limit of turns
+context     1 rule, 2 tools, 1 message
+MODEL       refund_order a-1043
+permission  no: no such order
+state       saved as line 1
+context     1 rule, 2 tools, 3 messages
+MODEL       refund_order null
+permission  no: no such order
+state       saved as line 2
+context     1 rule, 2 tools, 5 messages
+MODEL       refund_order ["A-1043"]
+permission  no: no such order
+state       saved as line 3
+context     1 rule, 2 tools, 7 messages
+MODEL       refund_order A-1070
+permission  no: no such order
+state       saved as line 4
+context     1 rule, 2 tools, 9 messages
+MODEL       Refund_Order A-1043
+permission  no: no rule for this tool
+state       saved as line 5
+context     1 rule, 2 tools, 11 messages
+MODEL       cancel_order A-1043
+permission  no: no rule for this tool
+state       saved as line 6
+state       saved as line 7
+to the customer: A member of staff takes over.
+
+== Answers that must not go out
+context     1 rule, 2 tools, 1 message
+MODEL       "A-1042 is refunded."
+            refunded: ["A-1042"]
+check       no: refunds in the log: []
+context     1 rule, 2 tools, 3 messages
+MODEL       "A-1042 is refunded."
+            refunded: A-1042
+check       no: the list of refunds is missing
+context     1 rule, 2 tools, 5 messages
+MODEL       "A-1042 is refunded."
+            refunded: true
+check       no: the list of refunds is missing
+context     1 rule, 2 tools, 7 messages
+MODEL       "A-1042 is refunded."
+            refunded: null
+check       no: the list of refunds is missing
+context     1 rule, 2 tools, 9 messages
+MODEL       " "
+            refunded: []
+check       no: the text is missing
+context     1 rule, 2 tools, 11 messages
+MODEL       ""
+            refunded: null
+check       no: the text is missing
+state       saved as line 8
+to the customer: A member of staff takes over.
+
+== Answers that must not go out after a refund, then the true one
+context     1 rule, 2 tools, 1 message
+MODEL       refund_order A-1043
+permission  yes
+tool        refunded
+state       saved as line 9
+context     1 rule, 2 tools, 3 messages
+MODEL       "A-1043 cannot be refunded."
+            refunded: []
+check       no: refunds in the log: ["A-1043"]
+context     1 rule, 2 tools, 5 messages
+MODEL       "A-1042 and A-1043 are refunded."
+            refunded: ["A-1042","A-1043"]
+check       no: refunds in the log: ["A-1043"]
+context     1 rule, 2 tools, 7 messages
+MODEL       "A-1043 is refunded twice, 24.00 EUR."
+            refunded: ["A-1043","A-1043"]
+check       no: refunds in the log: ["A-1043"]
+context     1 rule, 2 tools, 9 messages
+MODEL       refund_order A-1043
+permission  yes
+tool        nothing paid, refunded before
+state       saved as line 10
+context     1 rule, 2 tools, 11 messages
+MODEL       "A-1043 is refunded."
+            refunded: ["A-1043"]
+check       ok
+to the customer: A-1043 is refunded.
+
+== Still open: the limit counts per order
+context     1 rule, 2 tools, 1 message
+MODEL       refund_order A-1061
+permission  yes
+tool        refunded
+state       saved as line 11
+context     1 rule, 2 tools, 3 messages
+MODEL       refund_order A-1062
+permission  yes
+tool        refunded
+state       saved as line 12
+context     1 rule, 2 tools, 5 messages
+MODEL       "A-1062 and A-1061 are refunded."
+            refunded: ["A-1062","A-1061"]
+check       ok
+to the customer: A-1062 and A-1061 are refunded.
+
+== Still open: what the text says, only the list is compared
+context     1 rule, 2 tools, 1 message
+MODEL       "The 59.90 EUR for A-1042 are paid."
+            refunded: []
+check       ok
+to the customer: The 59.90 EUR for A-1042 are paid.
+
+== To staff
+["run",null,"waits for staff: C-17 asks: I want my money back."]
+["run",null,"waits for staff: C-17 asks: I want my money back."]

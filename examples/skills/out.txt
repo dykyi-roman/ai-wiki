@@ -1,0 +1,76 @@
+$ php scripts/check.php A-1042
+A-1042 shipped 59.90 EUR
+ask: above 50.00 EUR
+$ php scripts/check.php A-1043
+A-1043 paid 12.00 EUR
+allowed
+$ php scripts/check.php A-1047
+A-1047 refunded 59.90 EUR
+refused: refunded before
+$ php scripts/check.php a-1042
+Give one known order id, like A-1042.
+(exit code 1)
+$ agentskills validate check-refund
+Valid skill: check-refund
+$ agentskills validate refunds
+Validation failed for refunds:
+  - Directory name 'refunds' must match skill name 'check-refund'
+(exit code 1)
+$ agentskills validate check-refund  # with Refunds: decides
+Validation failed for check-refund:
+  - Invalid YAML in frontmatter: mapping values are not allowed here
+  in "<unicode string>", line 3, column 21:
+    description: Refunds: decides whether an order may b ... 
+                        ^ (line: 3)
+(exit code 1)
+== the skill in .agents/skills
+Claude Code: not listed
+Codex: - check-refund: (file: r1/check-refund/SKILL.md)
+== and a link for Claude Code
+$ mkdir -p .claude/skills
+$ ln -s ../../.agents/skills/check-refund .claude/skills/
+Claude Code: | check-refund | Project | ~60 |
+Codex: - check-refund: (file: r1/check-refund/SKILL.md)
+== one request in Claude Code, answers of the model prepared
+-- the program sends
+I want my money back for A-1042
+- check-refund: Decides whether an order may be refunded and who approves it.
+  Use when somebody wants money back, cancels a paid order or reports a lost
+  parcel, even without the word "refund".
+-- the model answers
+Skill {"skill": "check-refund", "args": "A-1042"}
+-- the program sends
+Launching skill: check-refund
+Base directory for this skill: /tmp/shop/.claude/skills/check-refund
+
+# Check a refund
+
+1. Take the order id from the request, like A-1042. Ask if it is missing.
+2. Run `php scripts/check.php <order id>`, one order at a time.
+3. `allowed`: call `refund_order` and tell the customer the amount.
+4. `ask`: hand the case to a member of staff. Promise nothing.
+5. `refused`: read `references/refund-rules.md` and name the rule.
+
+
+ARGUMENTS: A-1042
+-- the model answers
+Bash {"command": "php .claude/skills/check-refund/scripts/check.php A-1042"}
+-- the program sends
+A-1042 shipped 59.90 EUR
+ask: above 50.00 EUR
+-- the model answers
+A member of staff decides about A-1042.
+== disable-model-invocation: true
+Claude Code: not listed
+Codex: - check-refund: (file: r1/check-refund/SKILL.md)
+== a colon in the text, "description: Refunds: decides ..."
+Claude Code: | check-refund | Project | < 20 |
+Codex: not listed
+-- the program sends
+Hello
+- check-refund: Check a refund
+-- the model answers
+ok
+YAML frontmatter in /tmp/shop/.claude/skills/check-refund/SKILL.md: YAML Parse error: Unexpected token
+YAML frontmatter in /tmp/shop/.claude/skills/check-refund/SKILL.md failed to parse and was ignored: YAML Parse error: Unexpected token
+failed to load skill /tmp/shop/.agents/skills/check-refund/SKILL.md: invalid YAML: mapping values are not allowed in this context at line 2 column 21

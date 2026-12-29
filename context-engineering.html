@@ -125,7 +125,7 @@
 
             <h3 id="just-in-time">Context selection: up front or just in time</h3>
             <p>Up front, your program loads a piece before the step starts. Just in time, the request holds a reference, such as a file path, and the model opens it with a tool.<a class="cite" href="#s2" data-f="F12">2</a> That is slower, and poor tools waste context.<a class="cite" href="#s2" data-f="F13">2</a></p>
-            <p>Load up front what nearly every step needs or your code can look up for certain, like the order in the message; leave long, rarely needed texts to a tool. Claude Code mixes both: it loads <code>CLAUDE.md</code>, a file of standing instructions (<span data-wiki="instruction-files.html">instruction files</span>), at the start and searches for other files.<a class="cite" href="#s2" data-f="F14">2</a></p>
+            <p>Load up front what nearly every step needs or your code can look up for certain, like the order in the message; leave long, rarely needed texts to a tool. Claude Code mixes both: it loads <code>CLAUDE.md</code>, a file of standing instructions (<a href="instruction-files.html">instruction files</a>), at the start and searches for other files.<a class="cite" href="#s2" data-f="F14">2</a></p>
             <p>From many documents, a search picks passages: context retrieval, or <span data-wiki="rag.html">RAG</span> (retrieval-augmented generation), on texts cut into short <span data-wiki="chunking.html">chunks</span>. A document that fits can <span data-wiki="long-context-or-rag.html">go in whole</span>; an <a href="llm-wiki.html">LLM Wiki</a> turns documents into linked pages.</p>
 
             <h3 id="tools">Tools fill the window too</h3>
@@ -269,7 +269,7 @@ Start shared by both requests: 2431</code></pre></figure>
                 <li><strong>A subagent</strong>: a search reads much; the price is extra tokens.<a class="cite" href="#s1" data-f="F85">1</a></li>
             </ul>
             <h3 id="check">Look, change, compare</h3>
-            <p>The <span data-wiki="agent-harness.html">agent harness</span>, the program around a model, can show what fills the window, in Claude Code with <code>/context</code>.<a class="cite" href="#s28" data-f="F86">28</a> <code>/status</code> in Codex CLI shows only how full it is.<a class="cite" href="#s29" data-f="F87">29</a> In your own program, log <code>usage</code>, the token counts of each response; <a href="tokens.html#in-practice">Tokens</a> has the field names and calls that count a request beforehand.</p>
+            <p>The <a href="agent-harness.html">agent harness</a>, the program around a model, can show what fills the window, in Claude Code with <code>/context</code>.<a class="cite" href="#s28" data-f="F86">28</a> <code>/status</code> in Codex CLI shows only how full it is.<a class="cite" href="#s29" data-f="F87">29</a> In your own program, log <code>usage</code>, the token counts of each response; <a href="tokens.html#in-practice">Tokens</a> has the field names and calls that count a request beforehand.</p>
             <p>Then replay typical conversations before and after the change: compare right answers, outdated values, time and tokens, the summary's included.<a class="cite" href="#s19" data-f="F93">19</a></p>
         </section>
 

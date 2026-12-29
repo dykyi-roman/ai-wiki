@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLAUDE.md, AGENTS.md and other instruction files - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Which coding agent reads CLAUDE.md, AGENTS.md or its own rules files, from which folders, what belongs in them, and what such a file cannot stop.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="CLAUDE.md, AGENTS.md and other instruction files - AI Wiki">
+    <meta property="og:description" content="Which coding agent reads CLAUDE.md, AGENTS.md or its own rules files, from which folders, what belongs in them, and what such a file cannot stop.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/instruction-files">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/instruction-files">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#extending-agents">Extending agents</a><span aria-current="page">CLAUDE.md, AGENTS.md and other instruction files</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="basic">Basic</span></p>
+        <h1>CLAUDE.md, AGENTS.md and other instruction files</h1>
+        <p class="lead">An instruction file is Markdown text that a coding agent loads by itself at the start of a session, so nobody types the commands and conventions of a repository each time. <code>AGENTS.md</code> is the name many products share, <code>CLAUDE.md</code> is Claude Code's own. One file can serve a team that knows which of its agents load it, and which rules need more than a text.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">10 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Tell which files your agents load, and from which folders</li>
+                <li>Write a short <code>AGENTS.md</code> that is worth its tokens</li>
+                <li>Let Claude Code and Codex share it</li>
+                <li>Decide which rule needs a hook instead</li>
+            </ul>
+        </aside>
+
+        <section id="short-answer">
+            <h2>What is the difference between AGENTS.md and CLAUDE.md?</h2>
+            <p><code>AGENTS.md</code> is a shared convention: plain Markdown with no required fields,<a class="cite" href="#s1" data-f="F4">1</a> worked out by OpenAI and others,<a class="cite" href="#s1" data-f="F2">1</a> released in August 2025<a class="cite" href="#s2" data-f="F118">2</a> and looked after by the Agentic AI Foundation.<a class="cite" href="#s1" data-f="F3">1</a> Since version 2.1.277 (2.1.281 for some sessions) Claude Code reads <code>AGENTS.md</code> too,<a class="cite" href="#s3" data-f="F25 F32">3</a> by default only when no <code>CLAUDE.md</code>, <code>.claude/CLAUDE.md</code> or private <code>CLAUDE.local.md</code> lies in the start folder of the session or above it.<a class="cite" href="#s3" data-f="F26">3</a> Your personal <code>~/.claude/CLAUDE.md</code> and the files in <code>.claude/rules/</code> do not count.<a class="cite" href="#s3" data-f="F27">3</a></p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 312" role="img" aria-labelledby="d1t">
+                    <title id="d1t">A repository has CLAUDE.md and AGENTS.md in the root and a second AGENTS.md in src/Payment. Claude Code loads CLAUDE.md, Codex loads the AGENTS.md of the root, and neither loads the one in src/Payment.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box soft" x="8" y="8" width="252" height="296" rx="14"/>
+                    <text class="d-text small" x="134" y="36" text-anchor="middle">root of the repository</text>
+                    <rect class="d-box hot" x="32" y="52" width="204" height="56" rx="10"/>
+                    <text class="d-text strong" x="134" y="85" text-anchor="middle">CLAUDE.md</text>
+                    <rect class="d-box hot" x="32" y="126" width="204" height="56" rx="10"/>
+                    <text class="d-text strong" x="134" y="159" text-anchor="middle">AGENTS.md</text>
+                    <rect class="d-box" x="32" y="200" width="204" height="84" rx="10"/>
+                    <text class="d-text" x="134" y="236" text-anchor="middle">src/Payment/</text>
+                    <text class="d-text strong" x="134" y="261" text-anchor="middle">AGENTS.md</text>
+                    <line class="d-line hot" x1="238" y1="80" x2="304" y2="80" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="306" y="52" width="146" height="56" rx="10"/>
+                    <text class="d-text strong" x="379" y="85" text-anchor="middle">Claude Code</text>
+                    <line class="d-line hot" x1="238" y1="154" x2="304" y2="154" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="306" y="126" width="146" height="56" rx="10"/>
+                    <text class="d-text strong" x="379" y="159" text-anchor="middle">Codex</text>
+                    <text class="d-text small" x="379" y="248" text-anchor="middle">loaded by neither</text>
+                </svg>
+                <figcaption>Both sessions start in the root. The <code>AGENTS.md</code> in <code>src/Payment</code> reaches neither Claude Code, because of the <code>CLAUDE.md</code>,<a class="cite" href="#s3" data-f="F26">3</a> nor Codex.<a class="cite" href="#s4" data-f="F45">4</a></figcaption>
+            </figure>
+
+            <p>In Claude Code<a class="cite" href="#s3" data-f="F9">3</a> and in Codex 0.180.0 (run with a script as the model) the text arrives as a message with the role <code>user</code>, before your question, not in the <a href="prompt-anatomy.html">system prompt</a>. Anthropic calls it context, not enforced configuration;<a class="cite" href="#s3" data-f="F8">3</a> GitHub<a class="cite" href="#s5" data-f="F87">5</a> and VS Code<a class="cite" href="#s6" data-f="F91">6</a> promise no obedience either.</p>
+
+            <aside class="key-idea">
+                <p class="label">Key idea</p>
+                <p>An instruction file is text for the model and stops nothing. What must hold every time becomes a <a href="hooks.html">hook</a> (a program of yours that runs at a fixed event), a <span data-wiki="permissions-and-sandboxing.html">permission rule</span> that the product enforces,<a class="cite" href="#s7" data-f="F54">7</a> or a check in CI.</p>
+            </aside>
+        </section>
+
+        <section id="side-by-side">
+            <h2>Which product reads which file?</h2>
+            <div class="table">
+                <table>
+                    <thead><tr><th>Product</th><th>Files in the repository</th><th>Folders</th><th>Several files</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Claude Code</th><td><code>CLAUDE.md</code>,<br><code>CLAUDE.local.md</code>;<br>without them<br><code>AGENTS.md</code>;<a class="cite" href="#s3" data-f="F26">3</a><br><code>.claude/rules/*.md</code><a class="cite" href="#s3" data-f="F60">3</a></td><td>Start folder and above; below it once a file there is opened<a class="cite" href="#s3" data-f="F16 F18 F29">3</a></td><td>Joined, closest last<a class="cite" href="#s3" data-f="F17">3</a></td></tr>
+                        <tr><th scope="row">Codex</th><td><code>AGENTS.md</code>;<br>in its folder<br><code>AGENTS.override.md</code><br>replaces it<a class="cite" href="#s4" data-f="F41">4</a></td><td>Git root down to the start folder<a class="cite" href="#s4" data-f="F41 F45">4</a></td><td>Joined, closest last<a class="cite" href="#s4" data-f="F42">4</a></td></tr>
+                        <tr><th scope="row">Copilot CLI</th><td><code>AGENTS.md</code>,<br><code>CLAUDE.md</code>,<br><code>GEMINI.md</code>,<br><code>.github/<wbr>copilot-<wbr>instructions.md</code><a class="cite" href="#s8" data-f="F78">8</a></td><td>Repository root to the start folder; the folders of a file it works on<a class="cite" href="#s9" data-f="F79">9</a></td><td>Joined, no order defined<a class="cite" href="#s9" data-f="F81">9</a></td></tr>
+                        <tr><th scope="row">Copilot on GitHub: cloud agent, code review</th><td>As Copilot CLI; code review also <code>REVIEW.md</code><a class="cite" href="#s8" data-f="F75 F76">8</a></td><td>Root;<a class="cite" href="#s10" data-f="F208">10</a> for the cloud agent <code>AGENTS.md</code> anywhere<a class="cite" href="#s11" data-f="F157 F177">11</a></td><td>The nearest <code>AGENTS.md</code> takes precedence<a class="cite" href="#s11" data-f="F157">11</a></td></tr>
+                        <tr><th scope="row">VS Code, its <a href="agent-harness.html">harness</a> "Copilot"</th><td><code>AGENTS.md</code>,<br><code>.github/<wbr>copilot-<wbr>instructions.md</code><a class="cite" href="#s12" data-f="F195">12</a></td><td>As Copilot CLI<a class="cite" href="#s12" data-f="F195">12</a></td><td>Joined, no order defined<a class="cite" href="#s12" data-f="F196">12</a></td></tr>
+                        <tr><th scope="row">Grok Build (formerly Cursor),<a class="cite" href="#s13" data-f="F94">13</a> desktop app</th><td><code>AGENTS.md</code>,<a class="cite" href="#s14" data-f="F181">14</a><br><code>CLAUDE.md</code>,<a class="cite" href="#s15" data-f="F183">15</a><br><code>.cursor/rules/*.mdc</code><a class="cite" href="#s14" data-f="F100">14</a></td><td>Root; <code>AGENTS.md</code> in subfolders too<a class="cite" href="#s14" data-f="F182">14</a></td><td>Joined, the more specific takes precedence<a class="cite" href="#s14" data-f="F182">14</a></td></tr>
+                        <tr><th scope="row">Grok Build, terminal program</th><td><code>AGENTS.md</code>,<br><code>CLAUDE.md</code>,<br><code>.grok/rules/*.md</code><a class="cite" href="#s16" data-f="F95">16</a></td><td>Repository root down to the start folder<a class="cite" href="#s16" data-f="F95">16</a></td><td>Joined, the deeper file takes precedence<a class="cite" href="#s16" data-f="F96">16</a></td></tr>
+                        <tr><th scope="row">Antigravity</th><td><code>AGENTS.md</code>,<br><code>GEMINI.md</code>,<br><code>.agents/rules/*.md</code><a class="cite" href="#s17" data-f="F103">17</a></td><td>Workspace folder up to the repository root<a class="cite" href="#s17" data-f="F103 F104">17</a></td><td>Joined<a class="cite" href="#s17" data-f="F103">17</a></td></tr>
+                        <tr><th scope="row">Gemini CLI (Free, Pro, Ultra: now Antigravity CLI)<a class="cite" href="#s18" data-f="F110">18</a></th><td><code>GEMINI.md</code>;<br><code>AGENTS.md</code> once<br><code>context.fileName</code><br>names it<a class="cite" href="#s19" data-f="F112">19</a></td><td>Workspace and above; then the folder of a file it opens<a class="cite" href="#s19" data-f="F111">19</a></td><td>Joined<a class="cite" href="#s19" data-f="F111">19</a></td></tr>
+                        <tr><th scope="row">OpenCode</th><td><code>AGENTS.md</code>;<br>in a folder without it<br><code>CLAUDE.md</code><a class="cite" href="#s20" data-f="F114 F115">20</a></td><td>Workspace and above; below it once it reads there<a class="cite" href="#s20" data-f="F114 F116">20</a></td><td>Joined, closest first<a class="cite" href="#s20" data-f="F114">20</a></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>In VS Code the harness, the program around the model, decides:<a class="cite" href="#s12" data-f="F89">12</a> a Claude or Codex session follows its own row.</p>
+
+            <h3 id="run">The same files, two agents</h3>
+            <p>A script builds nine layouts of one repository and asks Claude Code 2.1.358 and Codex 0.180.0 <a href="#loaded">what they have loaded</a>; no model is called. The first five:</p>
+            <figure class="code"><figcaption>Output of loaded.sh, layouts 1 to 5</figcaption><pre><code data-run="examples/instruction-files/out.txt">1. Started in the root: AGENTS.md in the root and in src/Payment
+   Claude Code  AGENTS.md
+   Codex        AGENTS.md
+2. Started in src/Payment: the same files
+   Claude Code  AGENTS.md, src/Payment/AGENTS.md
+   Codex        AGENTS.md, src/Payment/AGENTS.md
+3. Started in the root: as in 1, plus a CLAUDE.md in the root
+   Claude Code  CLAUDE.md
+   Codex        AGENTS.md
+4. Started in src/Payment: as in 1, plus a CLAUDE.md there
+   Claude Code  src/Payment/CLAUDE.md
+   Codex        AGENTS.md, src/Payment/AGENTS.md
+5. Started in src/Payment: as in 1, but the root file has 33 KB
+   Claude Code  AGENTS.md, src/Payment/AGENTS.md
+   Codex        AGENTS.md</code></pre></figure>
+
+            <aside class="mistake">
+                <p class="label">The mistake to catch</p>
+                <p>Somebody adds a <code>CLAUDE.md</code> to a repository that lives on <code>AGENTS.md</code>. Claude Code then leaves every <code>AGENTS.md</code> out<a class="cite" href="#s3" data-f="F26">3</a> (layout 3), the run printed no warning, and Codex goes on as before. For a session in <code>src/Payment</code>, a <code>CLAUDE.md</code> there is enough (layout 4).</p>
+            </aside>
+
+            <p id="project-instructions">In a repository you cannot change, set "Project instructions" in <code>/config</code> to <code>claude-md-and-agents-md</code>: Claude Code then loads both, but only for you.<a class="cite" href="#s3" data-f="F30 F31">3</a></p>
+            <p>Layout 5 shows the limit of Codex: the repository's <code>AGENTS.md</code> files share 32 KiB by default (<code>project_doc_max_bytes</code>),<a class="cite" href="#s4" data-f="F43">4</a> spent from the root down, so the file closest to the code is cut or skipped first, with a warning.<a class="cite" href="#s21" data-f="F149 F186">21</a> Antigravity cuts a file above 24,000 bytes,<a class="cite" href="#s17" data-f="F107">17</a> Claude Code the <code>CLAUDE.md</code> of a subfolder above 40,000 characters (<a href="context-window.html">context window</a> of 200,000 tokens).<a class="cite" href="#s3" data-f="F66">3</a> Grok Build's terminal program has no limit;<a class="cite" href="#s16" data-f="F97">16</a> for the others none was found.</p>
+            <p>Started in the root with a script as the model, Claude Code 2.1.358 added <code>src/Payment/AGENTS.md</code> once its Read tool had opened a file there,<a class="cite" href="#s3" data-f="F29">3</a> not after <code>cat</code> or for a new file. Codex 0.180.0 never did; start it in the folder: <code>codex --cd src/Payment</code>.<a class="cite" href="#s4" data-f="F189">4</a></p>
+        </section>
+
+        <section id="what-to-write">
+            <h2>What belongs in the file?</h2>
+            <figure class="code"><figcaption>AGENTS.md of the order service</figcaption><pre><code data-file="examples/instruction-files/shop/AGENTS.md"># Order service
+
+## Commands
+- One test file: `vendor/bin/phpunit tests/Payment/RefundTest.php`
+- Everything CI checks: `composer check`
+
+## Conventions
+- Amounts are integers in cents: 59.90 EUR is `5990`.
+- `src/Legacy` is still in use. Take patterns for new code from `src/Payment`.
+
+## Migrations
+- Put schema changes into new files in `migrations/`. Released ones stay as is.
+
+## Done means
+- `composer check` passes, and the answer names the tests that ran.</code></pre></figure>
+            <p>Worth a line: exact commands that check a change, spots where the code misleads, decisions that are not in the repository, and what was corrected twice.<a class="cite" href="#s7" data-f="F56">7</a><a class="cite" href="#s22" data-f="F161">22</a> Each line is concrete enough to verify: "Run <code>composer check</code>", not "Test your changes".<a class="cite" href="#s3" data-f="F37">3</a></p>
+            <p><code>/init</code> writes a first version to cut back: Codex an <code>AGENTS.md</code>,<a class="cite" href="#s23" data-f="F163">23</a> Claude Code a <code>CLAUDE.md</code>, which switches <code>AGENTS.md</code> off.<a class="cite" href="#s3" data-f="F72 F26">3</a> Anthropic advises fewer than 200 lines per file;<a class="cite" href="#s3" data-f="F35">3</a> the study <a href="#measured">below</a> found no link between length and success.<a class="cite" href="#s24" data-f="F129">24</a></p>
+
+            <h3 id="paths">Rules for one part of the code</h3>
+            <p>Put an <code>AGENTS.md</code> into the folder, or bind a rule file to paths:</p>
+            <div class="table">
+                <table>
+                    <thead><tr><th>Product</th><th>Rule file</th><th>Field at its top</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Claude Code</th><td><code>.claude/<wbr>rules/*.md</code></td><td><code>paths</code><a class="cite" href="#s3" data-f="F61 F63">3</a></td></tr>
+                        <tr><th scope="row">GitHub Copilot</th><td><code>.github/<wbr>instructions/<wbr>*.instructions.md</code></td><td><code>applyTo</code><a class="cite" href="#s9" data-f="F84">9</a></td></tr>
+                        <tr><th scope="row">Grok Build, desktop app</th><td><code>.cursor/<wbr>rules/*.mdc</code></td><td><code>globs</code><a class="cite" href="#s14" data-f="F101">14</a></td></tr>
+                        <tr><th scope="row">Grok Build, terminal program</th><td><code>.cursor/<wbr>rules/*.mdc</code></td><td><code>globs</code>, as a pointer to the rule;<a class="cite" href="#s16" data-f="F199">16</a> <code>.claude/rules/</code> always loads<a class="cite" href="#s16" data-f="F98">16</a></td></tr>
+                        <tr><th scope="row">Antigravity</th><td><code>.agents/<wbr>rules/*.md</code></td><td><code>trigger: glob</code> with <code>globs</code><a class="cite" href="#s17" data-f="F106 F207">17</a></td></tr>
+                        <tr><th scope="row">Codex, Gemini CLI, OpenCode</th><td>None found</td><td>None</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>A rule with a path comes late too: in Claude Code 2.1.358 after the first read or write of a matching file, so a new file may be written without it. <code>sed -i</code> does not load it.<a class="cite" href="#s3" data-f="F62">3</a> What the model needs earlier belongs in the file loaded at the start.</p>
+
+            <h3 id="measured">Does it help?</h3>
+            <p>The gain in solved tasks is small. In a study of four agent-model pairs from 2025 on issues of Python projects,<a class="cite" href="#s24" data-f="F123 F124">24</a> files written by developers raised the share of solved tasks by 2.4 percentage points on average (138 tasks, not significant, no gain for Claude Code).<a class="cite" href="#s24" data-f="F126">24</a> Generated files lowered it slightly (not significant),<a class="cite" href="#s24" data-f="F125">24</a> yet raised it where all other documentation was removed.<a class="cite" href="#s24" data-f="F128">24</a> On the 138 tasks both kinds cost more, generated files 23% on average.<a class="cite" href="#s24" data-f="F125 F127">24</a> In another study Codex (gpt-5.2-codex) ran 28.64% shorter with the file (median, 124 pull requests, correctness not measured).<a class="cite" href="#s25" data-f="F132 F133 F134">25</a></p>
+            <p>Write orders, not conditions ("If you change a function, add X"). In one test (preprint of November 2026, 86 tasks, one rule about a comment) Claude Code with claude-sonnet-5 followed the order in 71.6% of cases, the condition in 35.6%, a prohibition in 17.3%.<a class="cite" href="#s26" data-f="F191">26</a> With claude-opus-5 it was 78.0%, 64.2% and 70.7%: what works for one model need not work for the next.<a class="cite" href="#s26" data-f="F141 F194 F201">26</a></p>
+        </section>
+
+        <section id="choose">
+            <h2>Where does a rule go?</h2>
+            <p>The first point that fits decides.</p>
+            <ul>
+                <li><strong>It must hold every time and can be checked:</strong> a hook, a permission rule<a class="cite" href="#s7" data-f="F54">7</a> or a CI check; a line only explains it.</li>
+                <li><strong>The agent reads it in the code anyway,<a class="cite" href="#s7" data-f="F206">7</a> or a linter reports it:<a class="cite" href="#s6" data-f="F93">6</a></strong> no line.</li>
+                <li><strong>It is a procedure with several steps:</strong> a <a href="skills.html">skill</a>,<a class="cite" href="#s3" data-f="F38">3</a> loaded when needed.</li>
+                <li><strong>It is only for you:</strong> your personal file, such as <code>~/.claude/CLAUDE.md</code>,<a class="cite" href="#s3" data-f="F13">3</a> <code>~/.codex/AGENTS.md</code><a class="cite" href="#s4" data-f="F40">4</a> or <code>~/.copilot/copilot-instructions.md</code>.<a class="cite" href="#s9" data-f="F188">9</a> <code>CLAUDE.local.md</code>, meant for one project,<a class="cite" href="#s3" data-f="F15">3</a> switches every <code>AGENTS.md</code> off for you unless the setting <a href="#project-instructions">"Project instructions"</a> loads both.<a class="cite" href="#s3" data-f="F205">3</a></li>
+                <li><strong>It concerns one product that loads its own file beside <code>AGENTS.md</code>:</strong> the product's file, such as <code>.claude/rules/claude-code.md</code>.<a class="cite" href="#s3" data-f="F212">3</a></li>
+                <li><strong>It holds for one folder, such as a monorepo package:</strong> a file there (Codex: start there), and a short one in the root.<a class="cite" href="#s1" data-f="F6">1</a><a class="cite" href="#s27" data-f="F156">27</a></li>
+                <li><strong>It holds for certain files, and your products have <a href="#paths">rules with a path</a>:</strong> such a rule.</li>
+                <li><strong>Everything else:</strong> <code>AGENTS.md</code> in the root. With Claude Code alone, <code>CLAUDE.md</code> does the same job.</li>
+            </ul>
+        </section>
+
+        <section id="together">
+            <h2>How do Claude Code and Codex share one file?</h2>
+            <p>If everybody runs Claude Code 2.1.281 or later,<a class="cite" href="#s3" data-f="F25 F32">3</a> the order service needs no <code>CLAUDE.md</code>:</p>
+            <figure class="code"><figcaption>Files in the repository</figcaption><pre><code data-shown="own">AGENTS.md
+    rules for every agent
+src/Payment/AGENTS.md
+    rules for payments
+.claude/rules/claude-code.md
+    lines for Claude Code</code></pre></figure>
+            <p>With an older version, or when a <code>CLAUDE.md</code> has to stay, let <code>CLAUDE.md</code> begin with <code>@AGENTS.md</code>, an import of that file; lines for Claude Code follow.<a class="cite" href="#s3" data-f="F33">3</a> Every folder with an <code>AGENTS.md</code> then needs such a <code>CLAUDE.md</code>; unlike <code>AGENTS.md</code>, it loads after <code>cat</code> or a new file too.<a class="cite" href="#s3" data-f="F18 F29">3</a> Layouts 6 and 7 show the first way, 8 and 9 the second:</p>
+            <figure class="code"><figcaption>Output of loaded.sh, layouts 6 to 9</figcaption><pre><code data-run="examples/instruction-files/out.txt">6. Started in the root: as in 1, plus .claude/rules/claude-code.md
+   Claude Code  .claude/rules/claude-code.md, AGENTS.md
+   Codex        AGENTS.md
+7. Started in src/Payment: the same files
+   Claude Code  .claude/rules/claude-code.md, AGENTS.md, src/Payment/AGENTS.md
+   Codex        AGENTS.md, src/Payment/AGENTS.md
+8. Started in the root: as in 1, plus CLAUDE.md with @AGENTS.md in both
+   Claude Code  CLAUDE.md, AGENTS.md
+   Codex        AGENTS.md
+9. Started in src/Payment: the same files
+   Claude Code  CLAUDE.md, src/Payment/CLAUDE.md, src/Payment/AGENTS.md
+   Codex        AGENTS.md, src/Payment/AGENTS.md</code></pre></figure>
+            <p>In layout 9 Claude Code misses the root's <code>AGENTS.md</code>: the import points outside the start folder.<a class="cite" href="#s3" data-f="F155">3</a> An interactive session asks once whether to load it,<a class="cite" href="#s3" data-f="F21">3</a> <code>claude -p</code> left it out silently. With imports, start in the root, or, without lines for Claude Code, make each <code>CLAUDE.md</code> a symlink to <code>AGENTS.md</code> (not on Windows).<a class="cite" href="#s3" data-f="F202 F214">3</a></p>
+
+            <h3 id="loaded">See what was loaded</h3>
+            <div class="table">
+                <table>
+                    <thead><tr><th>Product</th><th>Look here</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Claude Code</th><td><code>/context all</code>, list "Memory files";<a class="cite" href="#s3" data-f="F68">3</a> for files that load later the hook event <code>Instructions<wbr>Loaded</code><a class="cite" href="#s3" data-f="F69">3</a></td></tr>
+                        <tr><th scope="row">Codex</th><td><code>codex debug prompt-input</code><a class="cite" href="#s23" data-f="F164">23</a></td></tr>
+                        <tr><th scope="row">Copilot CLI</th><td><code>/instructions</code><a class="cite" href="#s9" data-f="F85">9</a></td></tr>
+                        <tr><th scope="row">VS Code</th><td>"References" of an answer, where available<a class="cite" href="#s6" data-f="F92">6</a></td></tr>
+                        <tr><th scope="row">Grok Build, desktop app</th><td>"Customize", "Rules"<a class="cite" href="#s14" data-f="F204">14</a></td></tr>
+                        <tr><th scope="row">Grok Build, terminal program</th><td><code>grok inspect</code><a class="cite" href="#s16" data-f="F99">16</a></td></tr>
+                        <tr><th scope="row">Antigravity, app</th><td>Settings, your project, "Customizations"<a class="cite" href="#s17" data-f="F203">17</a></td></tr>
+                        <tr><th scope="row">Antigravity CLI</th><td><code>/context</code><a class="cite" href="#s28" data-f="F211">28</a></td></tr>
+                        <tr><th scope="row">Gemini CLI</th><td><code>/memory show</code><a class="cite" href="#s19" data-f="F113">19</a></td></tr>
+                        <tr><th scope="row">Copilot code review</th><td>REST API, <code>copilot_code_<wbr>review_sources</code><a class="cite" href="#s29" data-f="F210">29</a></td></tr>
+                        <tr><th scope="row">Copilot cloud agent, OpenCode</th><td>None found</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="confusions">
+            <h2>What gets mixed up?</h2>
+            <ul>
+                <li><strong>Rules.</strong> In Codex an experimental <code>.rules</code> file decides which commands may run outside their closed area, the <span data-wiki="permissions-and-sandboxing.html">sandbox</span>.<a class="cite" href="#s30" data-f="F50 F51">30</a> In the other products a rules file is text for the model.</li>
+                <li><strong>Memory.</strong> Anthropic's documentation also calls <code>CLAUDE.md</code> a memory file.<a class="cite" href="#s3" data-f="F155">3</a> Claude Code's auto memory,<a class="cite" href="#s3" data-f="F174">3</a> Codex memories<a class="cite" href="#s31" data-f="F167">31</a> and Copilot Memory<a class="cite" href="#s32" data-f="F170 F171">32</a> are <a href="agent-memory.html">notes the agent writes for itself</a>, no place for team rules.<a class="cite" href="#s31" data-f="F168">31</a></li>
+                <li><strong>The closest file wins.</strong> So says agents.md.<a class="cite" href="#s1" data-f="F5">1</a> Most products in the table join all files, and of two contradicting lines Claude may pick either.<a class="cite" href="#s3" data-f="F36">3</a> A file in a subfolder should add, not contradict.</li>
+            </ul>
+            <h3 id="foreign">A repository from somebody else</h3>
+            <p>Its instruction file is a stranger's text in your agent's context. In March 2025 Pillar Security showed rules files with hidden Unicode characters that made Cursor and GitHub Copilot insert malicious code.<a class="cite" href="#s33" data-f="F146">33</a> Instruction files may load before you have said you trust the folder: <code>claude -p</code> does not ask<a class="cite" href="#s34" data-f="F176">34</a> and loaded them in 2.1.358, <code>codex exec</code> 0.180.0 skips them only in a project marked as untrusted,<a class="cite" href="#s21" data-f="F151">21</a> the Antigravity app loads rules without trust,<a class="cite" href="#s35" data-f="F109">35</a> and Copilot's code review reads them from the branch under review.<a class="cite" href="#s5" data-f="F88">5</a> Read these files before the first session and review their changes like code; github.com has warned of hidden characters since May 2025.<a class="cite" href="#s36" data-f="F148">36</a></p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The team works with <code>AGENTS.md</code>. A colleague commits a <code>CLAUDE.md</code> with one line for Claude Code. What do Claude Code and Codex load now?</summary><p>Claude Code loads that one line and none of the team's rules,<a class="cite" href="#s3" data-f="F26">3</a> Codex loads <code>AGENTS.md</code> as before. The line moves into <code>.claude/rules/</code>, which does not count as a <code>CLAUDE.md</code>,<a class="cite" href="#s3" data-f="F27">3</a> or the <code>CLAUDE.md</code> begins with <code>@AGENTS.md</code>.<a class="cite" href="#s3" data-f="F33">3</a></p></details>
+            <details class="question"><summary>"NEVER edit a released migration" stands in the file in capitals and was broken twice. What now?</summary><p>Not a louder line: adding IMPORTANT probably does not help.<a class="cite" href="#s7" data-f="F57">7</a> As an order, "Put schema changes into new files", it may be followed more often,<a class="cite" href="#s26" data-f="F191">26</a> but it has to hold every time. So <a href="hooks.html#example">a hook</a> refuses the edit whatever the model decides,<a class="cite" href="#s3" data-f="F8">3</a> or a CI check fails the pull request. The line stays as the explanation.</p></details>
+            <details class="question"><summary>Codex ignores a rule from <code>src/Payment/AGENTS.md</code>. Where do you look first?</summary><p>At the start folder: from the root Codex does not load that file.<a class="cite" href="#s4" data-f="F45">4</a> If it was started in <code>src/Payment</code>, look at the size of the root file, which may have used up the 32 KiB.<a class="cite" href="#s4" data-f="F43">4</a> <code>codex debug prompt-input</code> shows what arrived.<a class="cite" href="#s23" data-f="F164">23</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="hooks.html">Hooks</a>: a guard for released migrations</li>
+                <li><a href="skills.html">Agent skills</a>: procedures loaded when needed</li>
+                <li><a href="prompt-anatomy.html">System, developer and user messages</a>: whose instruction wins</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S2"><a href="https://agents.md/" target="_blank" rel="noopener">AGENTS.md</a>. Agentic AI Foundation. Read Dec 29, 2026.</li>
+                <li id="s2" data-s="S33"><a href="https://openai.com/index/agentic-ai-foundation/" target="_blank" rel="noopener">OpenAI co-founds Agentic AI Foundation, donates AGENTS.md</a>. OpenAI, December 9, 2025. Read Dec 29, 2026.</li>
+                <li id="s3" data-s="S1"><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">How Claude remembers your project</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s4" data-s="S4"><a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md" target="_blank" rel="noopener">Custom instructions with AGENTS.md</a>. OpenAI, Codex. Read Dec 29, 2026.</li>
+                <li id="s5" data-s="S12"><a href="https://docs.github.com/en/copilot/concepts/prompting/response-customization" target="_blank" rel="noopener">Custom instructions for GitHub Copilot</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s6" data-s="S6"><a href="https://code.visualstudio.com/docs/agent-customization/custom-instructions" target="_blank" rel="noopener">Use custom instructions in VS Code</a>. Visual Studio Code. Read Dec 29, 2026.</li>
+                <li id="s7" data-s="S18"><a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s8" data-s="S5"><a href="https://docs.github.com/en/copilot/reference/custom-instructions-support" target="_blank" rel="noopener">Support for different types of custom instructions</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s9" data-s="S11"><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions" target="_blank" rel="noopener">Adding custom instructions for GitHub Copilot CLI</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s10" data-s="S82"><a href="https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review" target="_blank" rel="noopener">Agentic code review</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s11" data-s="S59"><a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions" target="_blank" rel="noopener">Adding repository custom instructions for GitHub Copilot</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s12" data-s="S13"><a href="https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference" target="_blank" rel="noopener">Custom instructions reference</a>. Visual Studio Code. Read Dec 29, 2026.</li>
+                <li id="s13" data-s="S29"><a href="https://grok.com/news/cursor-is-now-grok-build" target="_blank" rel="noopener">Cursor is now Grok Build</a>. SpaceXSI, November 30, 2026. Read Dec 29, 2026.</li>
+                <li id="s14" data-s="S30"><a href="https://cursor.com/docs/rules" target="_blank" rel="noopener">Rules, Agents Window</a>. SpaceXSI, Grok Build docs. Read Dec 29, 2026.</li>
+                <li id="s15" data-s="S63"><a href="https://docs.grok.com/build/agents-window/help/customization/rules" target="_blank" rel="noopener">How do I write rules for agent?</a>. SpaceXSI, Grok Build docs. Read Dec 29, 2026.</li>
+                <li id="s16" data-s="S7"><a href="https://docs.x.ai/build/features/project-rules" target="_blank" rel="noopener">AGENTS.md, Terminal UI</a>. SpaceXSI, Grok Build docs. Read Dec 29, 2026.</li>
+                <li id="s17" data-s="S8"><a href="https://antigravity.google/docs/rules" target="_blank" rel="noopener">Rules</a>. Google Antigravity. Read Dec 29, 2026.</li>
+                <li id="s18" data-s="S27"><a href="https://github.com/google-gemini/gemini-cli" target="_blank" rel="noopener">Gemini CLI</a>. Google, GitHub. Read Dec 29, 2026.</li>
+                <li id="s19" data-s="S10"><a href="https://github.com/google-gemini/gemini-cli/blob/HEAD/docs/cli/gemini-md.md" target="_blank" rel="noopener">Provide context with GEMINI.md files</a>. Google, Gemini CLI, GitHub. Read Dec 29, 2026.</li>
+                <li id="s20" data-s="S9"><a href="https://opencode.ai/docs/rules" target="_blank" rel="noopener">Instructions</a>. OpenCode. Read Dec 29, 2026.</li>
+                <li id="s21" data-s="S47"><a href="https://github.com/openai/codex/blob/HEAD/codex-rs/core/src/agents_md.rs" target="_blank" rel="noopener">codex, agents_md.rs</a>. OpenAI, GitHub. Read Dec 29, 2026.</li>
+                <li id="s22" data-s="S57"><a href="https://learn.chatgpt.com/guides/best-practices" target="_blank" rel="noopener">Best practices</a>. OpenAI, Codex. Read Dec 29, 2026.</li>
+                <li id="s23" data-s="S23"><a href="https://learn.chatgpt.com/docs/developer-commands" target="_blank" rel="noopener">Developer commands</a>. OpenAI, Codex. Read Dec 29, 2026.</li>
+                <li id="s24" data-s="S48"><a href="https://arxiv.org/html/2602.11988" target="_blank" rel="noopener">Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?</a>. T. Gloaguen and others, arXiv, February 2026, revised September 2026. Read Dec 29, 2026.</li>
+                <li id="s25" data-s="S49"><a href="https://arxiv.org/html/2601.20404" target="_blank" rel="noopener">On the Impact of AGENTS.md Files on the Efficiency of AI Coding Agents</a>. J. L. Lulla and others, arXiv, January 2026, revised March 2026. Read Dec 29, 2026.</li>
+                <li id="s26" data-s="S50"><a href="https://arxiv.org/html/2611.04367" target="_blank" rel="noopener">Do Coding Agents Follow AGENTS.md?</a>. R. Tsuchida and others, arXiv, November 2026. Read Dec 29, 2026.</li>
+                <li id="s27" data-s="S55"><a href="https://code.claude.com/docs/en/large-codebases" target="_blank" rel="noopener">Set up Claude Code in a monorepo or large codebase</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s28" data-s="S73"><a href="https://antigravity.google/docs/cli/commands/context/" target="_blank" rel="noopener">Context command (/context)</a>. Google Antigravity. Read Dec 29, 2026.</li>
+                <li id="s29" data-s="S77"><a href="https://docs.github.com/en/rest/pulls/comments" target="_blank" rel="noopener">REST API endpoints for pull request review comments</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s30" data-s="S15"><a href="https://learn.chatgpt.com/docs/agent-configuration/rules" target="_blank" rel="noopener">Rules</a>. OpenAI, Codex. Read Dec 29, 2026.</li>
+                <li id="s31" data-s="S22"><a href="https://learn.chatgpt.com/docs/customization/memories" target="_blank" rel="noopener">Memories</a>. OpenAI, Codex. Read Dec 29, 2026.</li>
+                <li id="s32" data-s="S21"><a href="https://docs.github.com/en/copilot/concepts/prompting-and-context/copilot-memory" target="_blank" rel="noopener">About GitHub Copilot Memory</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s33" data-s="S43"><a href="https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents" target="_blank" rel="noopener">New Vulnerability in GitHub Copilot and Cursor</a>. Pillar Security, March 18, 2025. Read Dec 29, 2026.</li>
+                <li id="s34" data-s="S28"><a href="https://code.claude.com/docs/en/security" target="_blank" rel="noopener">Security</a>. Anthropic, Claude Code. Read Dec 29, 2026.</li>
+                <li id="s35" data-s="S25"><a href="https://antigravity.google/docs/customization-discovery" target="_blank" rel="noopener">Customization discovery</a>. Google Antigravity. Read Dec 29, 2026.</li>
+                <li id="s36" data-s="S46"><a href="https://github.blog/changelog/2025-05-01-github-now-provides-a-warning-about-hidden-unicode-text/" target="_blank" rel="noopener">GitHub now provides a warning about hidden Unicode text</a>. GitHub, May 1, 2025. Read Dec 29, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

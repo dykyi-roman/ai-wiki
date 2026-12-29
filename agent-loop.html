@@ -264,7 +264,7 @@ ask a person</code></pre></figure>
         <section id="in-practice">
             <h2>Check the work inside the loop</h2>
             <p>Without a check it can run, Claude Code stops when the work looks done.<a class="cite" href="#s34" data-f="F99">34</a> So give the loop a rule that a program tests. After <code>refund_order</code>, read the order again. If it is not <code>refunded</code>, the loop goes on, and the model gets the reason as its next message; Anthropic calls this the best feedback.<a class="cite" href="#s35" data-f="F97">35</a></p>
-            <p>In Claude Code a <code>Stop</code> <span data-wiki="hooks.html">hook</span>, a script that runs when Claude tries to finish, can test the rule and send Claude back to work.<a class="cite" href="#s34" data-f="F100">34</a></p>
+            <p>In Claude Code a <code>Stop</code> <a href="hooks.html">hook</a>, a script that runs when Claude tries to finish, can test the rule and send Claude back to work.<a class="cite" href="#s34" data-f="F100">34</a></p>
             <p>Before a refund, the loop has to wait for a person's yes (<a href="human-in-the-loop.html">human in the loop</a>).</p>
         </section>
 
@@ -292,7 +292,7 @@ ask a person</code></pre></figure>
             <ul>
                 <li><a href="what-is-an-agent.html">What is an AI agent</a>: whether a task needs this loop</li>
                 <li><a href="planning.html">Planning</a>: splitting a big task into steps</li>
-                <li><span data-wiki="agent-harness.html">The agent harness</span>: what else surrounds the model</li>
+                <li><a href="agent-harness.html">The agent harness</a>: what else surrounds the model</li>
             </ul>
         </section>
 

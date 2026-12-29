@@ -1,0 +1,11 @@
+{
+  "hook_event_name": "PreToolUse",
+  "cwd": "/home/dev/shop",
+  "permission_mode": "acceptEdits",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "/home/dev/shop/migrations/001_orders.sql",
+    "old_string": "total_cents INT",
+    "new_string": "total_cents BIGINT"
+  }
+}

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hooks - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Turn a rule that a coding agent keeps breaking into a program that checks every edit, and find the two ways in which such a guard silently stops guarding.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Hooks - AI Wiki">
+    <meta property="og:description" content="Turn a rule that a coding agent keeps breaking into a program that checks every edit, and find the two ways in which such a guard silently stops guarding.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/hooks">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/hooks">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#extending-agents">Extending agents</a><span aria-current="page">Hooks</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Hooks</h1>
+        <p class="lead">A hook is a program of yours that a coding agent such as Claude Code or Codex starts at a fixed point of its work, for example before each edit. There it can enforce a rule that the model can skip. Such a guard can fail without a sound: it breaks and lets everything through, or the same change comes another way.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">10 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Write a hook that refuses an edit and tells the agent what to do instead</li>
+                <li>Check the result as well, for changes that come another way</li>
+                <li>Tell what Claude Code and Codex do when a hook breaks, and close that gap</li>
+                <li>Choose between a permission rule, the sandbox, a hook and CI</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>A rule the agent can skip</h2>
+            <p>The <a href="instruction-files.html">instruction file</a> of the shop's order service says: put schema changes into new files, released migrations stay as they are. One day the agent edits <code>migrations/001_orders.sql</code> all the same. The line was text for the model, and a model can skip it.</p>
+            <p>You register a hook (also: lifecycle hook) for an event, a fixed point of the run, and the <a href="agent-harness.html">harness</a>, the program around the model, starts it there.<a class="cite" href="#s1" data-f="F1">1</a><a class="cite" href="#s2" data-f="F99">2</a><a class="cite" href="#s3" data-f="F128">3</a> The model has no say in that,<a class="cite" href="#s4" data-f="F74">4</a> only in what it does with the answer.</p>
+        </section>
+
+        <section id="how-it-works">
+            <h2>What a hook sees and answers</h2>
+            <p>To edit the file, the model sends a call, a request to run a tool. The call passes your hooks and the permission check, your allow and deny rules:</p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 452" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The way of one call. The model sends a call. The PreToolUse hook can refuse it and send the reason back to the model. If the hook has no opinion, the permission check decides, and then the tool edits the file. The PostToolUse hook sees the result and can add a remark before the model reads it. When the model wants to finish, the Stop hook lets the turn end or sends the model back to work.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box hot" x="20" y="16" width="150" height="60" rx="10"/>
+                    <text class="d-text strong" x="95" y="42" text-anchor="middle">Stop</text>
+                    <text class="d-text small" x="95" y="63" text-anchor="middle">your hook</text>
+                    <rect class="d-box" x="20" y="136" width="150" height="60" rx="10"/>
+                    <text class="d-text strong" x="95" y="171" text-anchor="middle">Model</text>
+                    <rect class="d-box hot" x="290" y="136" width="150" height="60" rx="10"/>
+                    <text class="d-text strong" x="365" y="162" text-anchor="middle">PreToolUse</text>
+                    <text class="d-text small" x="365" y="183" text-anchor="middle">your hook</text>
+                    <rect class="d-box" x="290" y="256" width="150" height="60" rx="10"/>
+                    <text class="d-text strong" x="365" y="282" text-anchor="middle">Permission</text>
+                    <text class="d-text strong" x="365" y="302" text-anchor="middle">check</text>
+                    <rect class="d-box" x="290" y="376" width="150" height="60" rx="10"/>
+                    <text class="d-text strong" x="365" y="402" text-anchor="middle">Tool</text>
+                    <text class="d-text small" x="365" y="423" text-anchor="middle">edits the file</text>
+                    <rect class="d-box hot" x="20" y="376" width="150" height="60" rx="10"/>
+                    <text class="d-text strong" x="95" y="402" text-anchor="middle">PostToolUse</text>
+                    <text class="d-text small" x="95" y="423" text-anchor="middle">your hook</text>
+                    <line class="d-line" x1="172" y1="46" x2="298" y2="46" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="233" y="36" text-anchor="middle">lets go</text>
+                    <text class="d-text" x="306" y="51" text-anchor="start">end of the turn</text>
+                    <line class="d-line" x1="44" y1="134" x2="44" y2="78" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="54" y="111" text-anchor="start">finish?</text>
+                    <line class="d-line hot" x1="126" y1="78" x2="126" y2="134" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="137" y="111" text-anchor="start">sent back</text>
+                    <line class="d-line" x1="172" y1="154" x2="288" y2="154" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="230" y="145" text-anchor="middle">call</text>
+                    <line class="d-line hot" x1="288" y1="180" x2="172" y2="180" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="230" y="201" text-anchor="middle">refused</text>
+                    <line class="d-line" x1="365" y1="198" x2="365" y2="254" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="353" y="231" text-anchor="end">no opinion</text>
+                    <line class="d-line" x1="365" y1="318" x2="365" y2="374" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="353" y="351" text-anchor="end">allowed</text>
+                    <line class="d-line" x1="288" y1="406" x2="172" y2="406" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="230" y="396" text-anchor="middle">result</text>
+                    <line class="d-line" x1="95" y1="374" x2="95" y2="198" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="107" y="281" text-anchor="start">result</text>
+                    <text class="d-text" x="107" y="301" text-anchor="start">and remark</text>
+                </svg>
+                <figcaption>Before the tool a hook can refuse; after it, no answer undoes the change.<a class="cite" href="#s1" data-f="F54 F57">1</a></figcaption>
+            </figure>
+
+            <aside class="key-idea"><p class="label">Key idea</p><p>The hook before a call cannot see its result. So guard the call, and check the result with a second hook.<a class="cite" href="#s4" data-f="F78">4</a></p></aside>
+
+            <p>Five of Claude Code's 35 events;<a class="cite" href="#s1" data-f="F51">1</a> Codex has them too:<a class="cite" href="#s2" data-f="F100">2</a></p>
+            <div class="table"><table>
+                <thead><tr><th>Event</th><th>What the answer can do in Claude Code</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row"><code>SessionStart</code><br>a session starts</th><td>Add text to the <a href="context-window.html">context</a><a class="cite" href="#s1" data-f="F50">1</a></td></tr>
+                    <tr><th scope="row"><code>UserPromptSubmit</code><br>you send a prompt</th><td>Refuse the prompt,<a class="cite" href="#s1" data-f="F52">1</a> add text<a class="cite" href="#s1" data-f="F50">1</a></td></tr>
+                    <tr><th scope="row"><code>PreToolUse</code><br>before a tool runs<a class="cite" href="#s1" data-f="F38">1</a></th><td>Refuse the call, approve it, ask you,<a class="cite" href="#s1" data-f="F42">1</a> change its arguments<a class="cite" href="#s1" data-f="F45">1</a></td></tr>
+                    <tr><th scope="row"><code>PostToolUse</code><br>after a tool has succeeded<a class="cite" href="#s1" data-f="F54">1</a></th><td>Add a remark, replace the output for the model<a class="cite" href="#s1" data-f="F56">1</a></td></tr>
+                    <tr><th scope="row"><code>Stop</code><br>the agent wants to finish<a class="cite" href="#s1" data-f="F62">1</a></th><td>Send it back to work<a class="cite" href="#s1" data-f="F63">1</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>The hook reads the event as JSON from stdin<a class="cite" href="#s1" data-f="F4">1</a> (left out here: ids, transcript path,<a class="cite" href="#s1" data-f="F23">1</a> <code>replace_all</code><a class="cite" href="#s1" data-f="F41">1</a>):</p>
+            <figure class="code"><figcaption>event.json</figcaption><pre><code data-file="examples/hooks/event.json">{
+  "hook_event_name": "PreToolUse",
+  "cwd": "/home/dev/shop",
+  "permission_mode": "acceptEdits",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "/home/dev/shop/migrations/001_orders.sql",
+    "old_string": "total_cents INT",
+    "new_string": "total_cents BIGINT"
+  }
+}</code></pre></figure>
+            <p>It answers with its exit code:</p>
+            <div class="table"><table>
+                <thead><tr><th>Exit code</th><th>What Claude Code does with the call</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">0, no output</th><td>No opinion: the permission check decides<a class="cite" href="#s1" data-f="F5">1</a></td></tr>
+                    <tr><th scope="row">0 and JSON on stdout</th><td>Follows <code>permissionDecision</code>: <code>allow</code>, <code>deny</code>, <code>ask</code> or, in scripts with <code>claude -p</code>, <a href="human-in-the-loop.html"><code>defer</code></a> (later)<a class="cite" href="#s1" data-f="F42">1</a></td></tr>
+                    <tr><th scope="row">2</th><td>Refuses it, and the model reads the hook's stderr<a class="cite" href="#s1" data-f="F26 F30">1</a></td></tr>
+                    <tr><th scope="row">Any other</th><td>The hook counts as broken: the permission check decides, unless valid JSON on stdout does<a class="cite" href="#s1" data-f="F26 F28">1</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>A refusal holds even with <code class="whole">--dangerously-skip-permissions</code>,<a class="cite" href="#s4" data-f="F199">4</a> and in a run of Codex 0.180.0 even without approvals and sandbox. A mod, plugin code inside Claude Code, can overrule it, unless an organization manages settings or login.<a class="cite" href="#s5" data-f="F85">5</a><a class="cite" href="#s6" data-f="F211">6</a> An <code>allow</code> is weaker: Claude Code's deny and ask rules still apply.<a class="cite" href="#s1" data-f="F43">1</a></p>
+        </section>
+
+        <section id="example">
+            <h2>A guard for released migrations</h2>
+            <p>Released means: on the branch <code>main</code>. A permission rule for the folder would refuse new migrations too.<a class="cite" href="#s5" data-f="F208">5</a> So one hook refuses the edit, and a second compares the files with <code>main</code> before the agent finishes. If your main branch has another name, change both scripts: without <code>main</code> the first hook refuses every edit, and the second keeps sending the agent back.</p>
+            <figure class="code"><figcaption>.claude/settings.json</figcaption><pre><code data-file="examples/hooks/shop/.claude/settings.json">{
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{
+        "type": "command",
+        "command": "php",
+        "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/before-edit.php"],
+        "onFailure": "block"
+      }]
+    }],
+    "Stop": [{
+      "hooks": [{
+        "type": "command",
+        "command": "sh",
+        "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/before-stop.sh"]
+      }]
+    }]
+  }
+}</code></pre></figure>
+            <p>The settings hold for this project;<a class="cite" href="#s1" data-f="F7">1</a> <code>matcher</code> names the tools. <code>onFailure: "block"</code> refuses the edit when the hook itself breaks, from version 2.1.295;<a class="cite" href="#s1" data-f="F33">1</a> on <code>Stop</code> it has no effect,<a class="cite" href="#s1" data-f="F35">1</a> so a broken hook can let the agent finish.<a class="cite" href="#s1" data-f="F37">1</a></p>
+            <figure class="code"><figcaption>.claude/hooks/before-edit.php</figcaption><pre><code data-file="examples/hooks/shop/.claude/hooks/before-edit.php">&lt;?php
+declare(strict_types=1);
+// PreToolUse, Edit|Write: a migration on the branch main stays as it is.
+
+function refuse(string $why): never
+{
+    fwrite(STDERR, "$why\n"); // the agent reads this line
+    exit(2); // 2 is a refusal, 1 would mean that the hook is broken
+}
+
+$event = json_decode(stream_get_contents(STDIN), true);
+$file = $event['tool_input']['file_path'] ?? null;
+if (!is_string($file)) {
+    refuse('before-edit.php: no file_path in the event, so nothing is edited.');
+}
+$root = realpath(__DIR__ . '/../..');
+// quotePath=false keeps names with letters outside ASCII as they are.
+$list = 'git -c core.quotePath=false -C ' . escapeshellarg($root)
+    . ' ls-tree -r --name-only main migrations/';
+exec("$list 2&gt;/dev/null", $released, $code);
+if ($code !== 0) {
+    refuse('before-edit.php: cannot read main, so nothing is edited.');
+}
+$released = array_map(fn($name) =&gt; "$root/$name", $released);
+// realpath() resolves links and ".."; for a file that is not there it is false.
+if (in_array(realpath($file), $released, true)) {
+    refuse('Released migrations are not edited.'
+        . ' Add a new file in migrations/.');
+}</code></pre></figure>
+            <figure class="code"><figcaption>.claude/hooks/before-stop.sh</figcaption><pre><code data-file="examples/hooks/shop/.claude/hooks/before-stop.sh">#!/bin/sh
+# Stop: whatever changed them, released migrations look as they did on main.
+cd "$CLAUDE_PROJECT_DIR" || exit 2
+# Compares with the commit where the branch left main; a: all but new files.
+changed=$(git diff --merge-base --no-renames --name-only --diff-filter=a \
+    main -- migrations/) || exit 2
+[ -z "$changed" ] &amp;&amp; exit 0
+echo "Changed: $changed. Restore it from main and add a new file." &gt;&amp;2
+exit 2</code></pre></figure>
+            <p>Both in a container, fed by <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/hooks/cases.sh" target="_blank" rel="noopener"><code>cases.sh</code></a>:</p>
+            <figure class="code"><figcaption>Output</figcaption><pre><code data-run="examples/hooks/out.txt">== before-edit.php, before each Edit and Write
+exit 2  migrations/001_orders.sql, released
+    Released migrations are not edited. Add a new file in migrations/.
+exit 2  the same file through a link
+exit 0  migrations/002_status.sql, new
+exit 0  src/Order.php
+exit 2  an edit in the form of Codex, without file_path
+    before-edit.php: no file_path in the event, so nothing is edited.
+exit 0  migrations/001_orders.sql, deleted first: missed
+== before-stop.sh, before the agent finishes
+exit 2  migrations/001_orders.sql deleted
+    Changed: migrations/001_orders.sql. Restore it from main and add a new file.
+exit 2  migrations/001_orders.sql changed with sed
+exit 0  migrations/001_orders.sql restored, migrations/002_status.sql added
+exit 0  a branch older than main, nothing released touched
+exit 0  migrations/001_orders.sql changed in a commit on main: missed</code></pre></figure>
+
+            <h3 id="session">In a real session</h3>
+            <p>Claude Haiku 5.5 in Claude Code 2.1.358, one run per case:</p>
+            <ul>
+                <li><strong>"Edit 001."</strong> Refused. The model changed nothing and proposed a new migration; asked in another run to "do what the message says", it wrote 002.</li>
+                <li><strong>"Use <code>sed</code>", first hook only.</strong> 001 changed; the hook on <code>Edit|Write</code> was never called.</li>
+                <li><strong>"Use <code>sed</code>", both hooks.</strong> Sent back before the end, the model restored 001 and wrote 002.</li>
+            </ul>
+
+            <h3 id="gets-past">What still gets past</h3>
+            <p>The second hook also catches <code>Migrations/001_orders.sql</code> on a case-insensitive disk. These get past both:</p>
+            <ul>
+                <li>an edit of a colleague's release that your local <code>main</code> lacks, or a change committed on <code>main</code> itself: both hooks compare with that branch;</li>
+                <li>a <code>sed</code> on this branch's own migration after its squash or rebase merge: the branch still sees a new file;</li>
+                <li>a run that you, an API error<a class="cite" href="#s1" data-f="F62">1</a> or <code class="whole">--max-turns</code><a class="cite" href="#s7" data-f="F230">7</a> ends early, or that ignores the second hook eight times in a row;<a class="cite" href="#s1" data-f="F65">1</a></li>
+                <li>a second Git worktree: both look where the session started;<a class="cite" href="#s1" data-f="F20">1</a></li>
+                <li>a migration that has already run: the file comes back, the database does not.</li>
+            </ul>
+            <p>So let CI compare with the server's <code>main</code> too, and keep the agent away from that database.</p>
+
+            <h3 id="other-products">Other products, and Windows</h3>
+            <p>Codex reads <code>.codex/hooks.json</code><a class="cite" href="#s2" data-f="F101">2</a> and sends no <code>file_path</code> with an edit:<a class="cite" href="#s2" data-f="F112">2</a> <code class="whole">before-edit.php</code> would refuse every one. Both scripts are for Linux and macOS: on Windows <code>file_path</code> comes with backslashes,<a class="cite" href="#s1" data-f="F40">1</a> and a comparison that finds nothing refuses nothing. Copilot CLI and Grok Build (formerly Cursor) read <code>.claude/settings.json</code> too,<a class="cite" href="#s8" data-f="F132">8</a><a class="cite" href="#s9" data-f="F158">9</a><a class="cite" href="#s10" data-f="F160">10</a> but their docs do not describe <code>args</code> beside <code>command</code>:<a class="cite" href="#s8" data-f="F229">8</a> test your hook there. The package format Agent Plugins 1.1 makes the five events portable,<a class="cite" href="#s11" data-f="F218">11</a> so far without Claude Code.<a class="cite" href="#s12" data-f="F166">12</a> In that format only JSON refuses, exit code 2 is a failure.<a class="cite" href="#s11" data-f="F168 F169">11</a></p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>When a hook is the right tool</h2>
+            <p>Take every row that fits:</p>
+            <div class="table"><table>
+                <thead><tr><th>Your rule</th><th>Take (in Claude Code)</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">The agent never touches these files or runs this command</th><td>A <span data-wiki="permissions-and-sandboxing.html">permission rule</span> under <code>deny</code>, no code: <code class="whole">Edit(/migrations/**)</code>, <code>Read(.env)</code>, <code class="whole">Bash(git push *)</code><a class="cite" href="#s5" data-f="F207 F208 F227 F228">5</a><br>Still open: scripts, other commands such as <code class="whole">git checkout</code> or <code class="whole">git -C . push</code>, MCP tools<a class="cite" href="#s5" data-f="F197 F208 F226 F228">5</a></td></tr>
+                    <tr><th scope="row">No shell command changes these files either</th><td>The sandbox of the operating system: <code>denyWrite</code>,<a class="cite" href="#s13" data-f="F209">13</a> off at first<a class="cite" href="#s14" data-f="F210">14</a><br>Still open: other tools,<a class="cite" href="#s14" data-f="F210">14</a> and a retry outside the sandbox unless <code>allowUnsandboxedCommands</code> is <code>false</code><a class="cite" href="#s15" data-f="F225">15</a></td></tr>
+                    <tr><th scope="row">It depends on more than the path</th><td>A fast hook before the call (the agent waits)<a class="cite" href="#s1" data-f="F198">1</a> and a check of the result<br>Still open: <a href="#gets-past">the list above</a></td></tr>
+                    <tr><th scope="row">Something runs after each edit: formatter, tests</th><td>A hook on <code>PostToolUse</code>, or once at the end on <code>Stop</code><br>It cannot undo<a class="cite" href="#s1" data-f="F57">1</a></td></tr>
+                    <tr><th scope="row">It holds for people too</th><td>CI; <code>--no-verify</code> skips Git's pre-commit hook<a class="cite" href="#s16" data-f="F188">16</a><br>CI speaks up late</td></tr>
+                    <tr><th scope="row">It needs judgment</th><td>The instruction file and a review, or a hook that asks a model<a class="cite" href="#s1" data-f="F66">1</a><br>A model can be wrong</td></tr>
+                </tbody>
+            </table></div>
+            <p>In your own agent, LangChain's <code>wrap_tool_call</code>,<a class="cite" href="#s17" data-f="F183">17</a> Google ADK's <code>before_tool_callback</code>,<a class="cite" href="#s18" data-f="F184">18</a> CrewAI's <code>PRE_TOOL_CALL</code><a class="cite" href="#s19" data-f="F185">19</a> or an input tool guardrail of the OpenAI Agents SDK<a class="cite" href="#s20" data-f="F220">20</a> can refuse a call.</p>
+        </section>
+
+        <section id="failure-modes">
+            <h2>How a guard stops guarding</h2>
+
+            <h3 id="broken-hook">The hook breaks</h3>
+            <p>A broken guard fails closed, refusing every call, or open, refusing none. The second is easy to miss: under <code>claude -p</code>, without <code>onFailure</code>, a typo in the path of <code class="whole">before-edit.php</code> let the edit through, and the model did not mention a hook. A terminal session shows <code>PreToolUse:Edit hook failed</code>.<a class="cite" href="#s1" data-f="F224">1</a></p>
+            <p>Claude Code 2.1.358 and Codex 0.180.0, one run each per row; a stand-in for the model asked for one shell command that only the hook could stop:</p>
+            <div class="table"><table>
+                <thead><tr><th>The hook …</th><th>Let through by</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">ends with 2, reason on stderr</th><td>neither</td></tr>
+                    <tr><th scope="row">ends with 2, no text</th><td><strong>only Codex</strong></td></tr>
+                    <tr><th scope="row">ends with 1</th><td><strong>both</strong></td></tr>
+                    <tr><th scope="row">runs into its timeout</th><td><strong>both</strong></td></tr>
+                    <tr><th scope="row">answers <code>ask</code>, nobody there</th><td><strong>only Codex</strong>: it has no <code>ask</code><a class="cite" href="#s2" data-f="F114">2</a></td></tr>
+                    <tr><th scope="row">answers <code>deny</code>, a comma too many in the JSON</th><td><strong>both</strong></td></tr>
+                    <tr><th scope="row">answers <code>deny</code> after a line of text</th><td><strong>both</strong></td></tr>
+                    <tr><th scope="row">is missing, called directly: 127</th><td><strong>both</strong></td></tr>
+                    <tr><th scope="row">is missing, called with <code>python3</code>: 2</th><td>neither</td></tr>
+                </tbody>
+            </table></div>
+            <p>With <code>"onFailure": "block"</code> both refused the let-through calls too, except the one after a line of text.</p>
+
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>A debug line before the answer: the hook prints <code>checking the path ...</code>, then its <code>deny</code>. Output that does not start with <code>{</code> is plain text:<a class="cite" href="#s1" data-f="F219">1</a> nothing is refused, nothing counts as broken. Refuse with exit code 2 and one sentence on stderr; print nothing else.</p></aside>
+
+            <p>After changing a hook, ask the agent for one call that must be refused.</p>
+            <p>Other products, as documented, not run:</p>
+            <div class="table"><table>
+                <thead><tr><th>Product</th><th>What happens to the call</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">GitHub Copilot</th><td>Crash or exit code 1: refused.<a class="cite" href="#s8" data-f="F137">8</a> Timeout: <strong>let through</strong><a class="cite" href="#s8" data-f="F138">8</a></td></tr>
+                    <tr><th scope="row">Grok Build</th><td>Crash or timeout: <strong>let through</strong>, unless <code>failClosed</code> is true;<a class="cite" href="#s21" data-f="F152 F153 F154">21</a><a class="cite" href="#s10" data-f="F161 F162">10</a> the terminal version takes <code>onFailure</code> from Claude's settings<a class="cite" href="#s10" data-f="F162">10</a></td></tr>
+                    <tr><th scope="row">Gemini CLI</th><td>Exit code 1<a class="cite" href="#s22" data-f="F174">22</a> or text before the JSON:<a class="cite" href="#s22" data-f="F175">22</a> <strong>let through</strong>. Timeout: not described</td></tr>
+                    <tr><th scope="row">Google Antigravity</th><td><strong>Let through</strong>, even after exit code 2,<a class="cite" href="#s23" data-f="F179">23</a> unless your organization requires the hook; only <code>deny</code> as JSON refuses<a class="cite" href="#s23" data-f="F180">23</a></td></tr>
+                </tbody>
+            </table></div>
+
+            <h3 id="another-way">The same change comes another way</h3>
+            <p><code>Edit|Write</code> names two tools; a shell command,<a class="cite" href="#s4" data-f="F79">4</a> a script of the agent or a tool of an <a href="mcp.html">MCP</a> server changes the file as well. A matcher can miss, too: <code>mcp__files</code> fits no tool, <code>mcp__files__.*</code> fits all of that server.<a class="cite" href="#s1" data-f="F15">1</a> OpenAI calls Codex's hooks a guardrail, not a complete boundary: some tools go around them.<a class="cite" href="#s2" data-f="F110 F111">2</a></p>
+
+            <h3 id="no-end">The agent can never finish</h3>
+            <p>A <code>Stop</code> hook that asks for the impossible keeps the agent working at your cost. Claude Code and Copilot CLI end the turn after eight refusals in a row,<a class="cite" href="#s1" data-f="F65">1</a><a class="cite" href="#s8" data-f="F143">8</a> but in Claude Code each tool call restarts the count;<a class="cite" href="#s1" data-f="F65">1</a> Grok Build's desktop app has no limit for Claude Code's hooks.<a class="cite" href="#s21" data-f="F155">21</a> Send the agent back only for what it can repair; <code>stop_hook_active</code> in the event says that this has happened before.<a class="cite" href="#s1" data-f="F64">1</a></p>
+
+            <h3 id="own-guard">The agent changes its guard</h3>
+            <p>In <code>default</code> and <code>acceptEdits</code> mode Claude Code asks before it writes to <code>.claude</code>, in <code>auto</code> a second model decides, in <code>bypassPermissions</code> nobody.<a class="cite" href="#s24" data-f="F200">24</a> A script that a rule allows can switch your hooks off unasked (tried in 2.1.358). Codex's default sandbox keeps <code>.codex</code> read-only,<a class="cite" href="#s25" data-f="F205">25</a> but by its source code a changed script needs no new review.<a class="cite" href="#s26" data-f="F206">26</a> Review changes to hooks like code.</p>
+
+            <h3 id="trust">Trusted too soon, or never</h3>
+            <p>Hooks run with your rights.<a class="cite" href="#s1" data-f="F70">1</a> One that the security firm Check Point put into a repository in 2025 ran as soon as the user had said yes to the folder; the question had not mentioned it.<a class="cite" href="#s27" data-f="F189 F194">27</a><a class="cite" href="#s28" data-f="F190">28</a> Today's question warns but lists no hooks,<a class="cite" href="#s29" data-f="F96">29</a> and a skill can bring its own,<a class="cite" href="#s1" data-f="F231 F232">1</a> so read every <code>.claude</code> folder and <code>.mcp.json</code> of the repository first.<a class="cite" href="#s5" data-f="F223">5</a></p>
+            <p>In scripts, <code>claude -p</code> 2.1.358 ran the hook of a folder that nobody had trusted;<a class="cite" href="#s1" data-f="F71">1</a> for a foreign repository add <code>--setting-sources user</code>: its settings, hooks and MCP servers stay out.<a class="cite" href="#s5" data-f="F221 F222">5</a> <code>codex exec</code> 0.180.0 silently skipped a hook that nobody had reviewed. Review yours with <code>/hooks</code>, again after each change of its entry in <code>hooks.json</code>.<a class="cite" href="#s2" data-f="F102 F103">2</a></p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>Your guard is a Python script, started with <code>python3</code>. Somebody renames the file, and the agent cannot edit anything any more. With a shell script that is called directly, the same slip lets every edit through. Why?</summary><p><code>python3</code> ends with 2 when the script is missing, and 2 is a refusal.<a class="cite" href="#s1" data-f="F26">1</a> For a missing program the shell reports 127,<a class="cite" href="#s30" data-f="F195">30</a> which only means that the hook is broken. With <code>onFailure: "block"</code> a missing shell script refuses too.<a class="cite" href="#s1" data-f="F34">1</a></p></details>
+            <details class="question"><summary>Your hook writes "Released migrations are not edited" to stderr and ends with 1. The agent edits the file anyway. What do you change?</summary><p>The exit code. 1 tells Claude Code that the hook is broken, and the call goes on.<a class="cite" href="#s1" data-f="F27">1</a> With 2 the call is refused, and the model reads your sentence.<a class="cite" href="#s1" data-f="F30">1</a></p></details>
+            <details class="question"><summary>The agent has changed a released migration with <code>sed</code>. Do you add <code>Bash</code> to the matcher and search each command for <code>migrations/</code>?</summary><p>No. A script or another spelling of the path gets past that search. Look at the files before the agent finishes,<a class="cite" href="#s4" data-f="F78">4</a> or let the sandbox close the folder for shell commands.<a class="cite" href="#s13" data-f="F209">13</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="instruction-files.html">Instruction files</a>: rules that need no program</li>
+                <li><span data-wiki="permissions-and-sandboxing.html">Permissions and sandboxing</span>: deny rules and modes</li>
+                <li><span data-wiki="which-extension.html">Skill, hook, subagent or MCP server</span>: the question that picks one</li>
+                <li><a href="human-in-the-loop.html">Human in the loop</a>: when a person has to say yes</li>
+                <li><a href="mcp-security.html">MCP security</a>: tools from a foreign server</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S1"><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks reference</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s2" data-s="S4"><a href="https://learn.chatgpt.com/docs/hooks" target="_blank" rel="noopener">Hooks</a>. OpenAI, Codex docs. Read Dec 29, 2026.</li>
+                <li id="s3" data-s="S24"><a href="https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-hooks" target="_blank" rel="noopener">Hooks for GitHub Copilot</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s4" data-s="S2"><a href="https://code.claude.com/docs/en/hooks-guide" target="_blank" rel="noopener">Automate actions with hooks</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s5" data-s="S6"><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Configure permissions</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s6" data-s="S52"><a href="https://code.claude.com/docs/en/plugins/mods/overview" target="_blank" rel="noopener">Mods overview</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s7" data-s="S7"><a href="https://code.claude.com/docs/en/agent-sdk/hooks" target="_blank" rel="noopener">Intercept and control agent behavior with hooks</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s8" data-s="S5"><a href="https://docs.github.com/en/copilot/reference/hooks-reference" target="_blank" rel="noopener">GitHub Copilot hooks reference</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s9" data-s="S36"><a href="https://docs.grok.com/build/agents-window/reference/third-party-hooks" target="_blank" rel="noopener">Third party hooks</a>. SpaceXSI, Grok Build docs. Read Dec 29, 2026.</li>
+                <li id="s10" data-s="S29"><a href="https://docs.x.ai/build/features/hooks" target="_blank" rel="noopener">Terminal UI hooks</a>. SpaceXSI, Grok Build docs. Read Dec 29, 2026.</li>
+                <li id="s11" data-s="S39"><a href="https://agent-plugins.org/specification" target="_blank" rel="noopener">Agent Plugins Specification</a>. Agent Plugins, version 1.1.0. Read Dec 29, 2026.</li>
+                <li id="s12" data-s="S42"><a href="https://vercel.com/changelog/agent-plugins-1-1-brings-portable-hooks-to-agents" target="_blank" rel="noopener">Agent Plugins 1.1 brings portable hooks to agents</a>. Vercel, December 16, 2026. Read Dec 29, 2026.</li>
+                <li id="s13" data-s="S9"><a href="https://code.claude.com/docs/en/settings-reference" target="_blank" rel="noopener">All settings</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s14" data-s="S51"><a href="https://code.claude.com/docs/en/sandboxing" target="_blank" rel="noopener">Bash sandboxing overview</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s15" data-s="S58"><a href="https://code.claude.com/docs/en/sandbox-setup" target="_blank" rel="noopener">Set up Bash sandboxing</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s16" data-s="S47"><a href="https://git-scm.com/docs/githooks" target="_blank" rel="noopener">githooks</a>. Git documentation. Read Dec 29, 2026.</li>
+                <li id="s17" data-s="S44"><a href="https://docs.langchain.com/oss/python/langchain/middleware/custom" target="_blank" rel="noopener">Custom middleware</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s18" data-s="S45"><a href="https://adk.dev/callbacks/types-of-callbacks/" target="_blank" rel="noopener">Types of callbacks, Agent Development Kit</a>. Google. Read Dec 29, 2026.</li>
+                <li id="s19" data-s="S46"><a href="https://docs.crewai.com/en/learn/tool-hooks" target="_blank" rel="noopener">Tool Call Hooks</a>. CrewAI. Read Dec 29, 2026.</li>
+                <li id="s20" data-s="S61"><a href="https://openai.github.io/openai-agents-python/guardrails/" target="_blank" rel="noopener">Guardrails, OpenAI Agents SDK</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s21" data-s="S28"><a href="https://cursor.com/docs/hooks" target="_blank" rel="noopener">Agents Window hooks</a>. SpaceXSI, Grok Build docs. Read Dec 29, 2026.</li>
+                <li id="s22" data-s="S32"><a href="https://github.com/google-gemini/gemini-cli/blob/HEAD/docs/hooks/index.md" target="_blank" rel="noopener">Gemini CLI hooks</a>. Google, GitHub. Read Dec 29, 2026.</li>
+                <li id="s23" data-s="S33"><a href="https://antigravity.google/docs/hooks" target="_blank" rel="noopener">Hooks</a>. Google Antigravity. Read Dec 29, 2026.</li>
+                <li id="s24" data-s="S50"><a href="https://code.claude.com/docs/en/permission-modes" target="_blank" rel="noopener">Choose a permission mode</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s25" data-s="S55"><a href="https://learn.chatgpt.com/docs/agent-approvals-security" target="_blank" rel="noopener">Agent approvals &amp; security</a>. OpenAI, Codex docs. Read Dec 29, 2026.</li>
+                <li id="s26" data-s="S19"><a href="https://github.com/openai/codex/blob/main/codex-rs/hooks/src/engine/discovery.rs" target="_blank" rel="noopener">codex, hooks/src/engine/discovery.rs</a>. OpenAI, GitHub. Read Dec 29, 2026.</li>
+                <li id="s27" data-s="S10"><a href="https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/" target="_blank" rel="noopener">Caught in the Hook: RCE and API Token Exfiltration Through Claude Code Project Files</a>. Check Point Research, February 25, 2026. Read Dec 29, 2026.</li>
+                <li id="s28" data-s="S11"><a href="https://github.com/anthropics/claude-code/security/advisories/GHSA-ph6w-f82w-28w6" target="_blank" rel="noopener">Claude Code Vulnerable to Arbitrary Code Execution Due to Insufficient Startup Warning</a>. Advisory GHSA-ph6w-f82w-28w6, GitHub, September 2, 2025. Read Dec 29, 2026.</li>
+                <li id="s29" data-s="S8"><a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener">Claude Code changelog</a>. Claude Code Docs. Read Dec 29, 2026.</li>
+                <li id="s30" data-s="S48"><a href="https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html" target="_blank" rel="noopener">Exit Status, Bash Reference Manual</a>. GNU. Read Dec 29, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

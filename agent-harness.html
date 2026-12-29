@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The agent harness - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="What surrounds the model in an agent: context, loop, permission check, tools, state and check. Which part to change when an agent fails, and how to set it.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="The agent harness - AI Wiki">
+    <meta property="og:description" content="What surrounds the model in an agent: context, loop, permission check, tools, state and check. Which part to change when an agent fails, and how to set it.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/agent-harness">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/agent-harness">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#extending-agents">Extending agents</a><span aria-current="page">The agent harness</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-29">Dec 29, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>The agent harness</h1>
+        <p class="lead">The agent harness is the program around the model:<a class="cite" href="#s1" data-f="F5">1</a> it builds the context (what the model reads), runs the <a href="agent-loop.html">agent loop</a>, checks permissions, runs tools, keeps state and checks the answer. The model only returns text or asks for a tool.<a class="cite" href="#s1" data-f="F7">1</a><a class="cite" href="#s2" data-f="F31">2</a> So when an agent goes wrong, find the part of the harness to change before you swap the model or add a sentence to the prompt.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">9 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Find the part of the harness behind a failure</li>
+                <li>Find the settings file that decides in Claude Code and Codex</li>
+                <li>Choose between hiding a tool, refusing some of its uses, asking a person first and allowing it without a question</li>
+                <li>Decide between a finished harness and a loop of your own</li>
+            </ul>
+        </aside>
+
+        <section id="how-it-works">
+            <h2>One refund through the harness</h2>
+            <p>Customer C-17 wants a refund for the lost parcel A-1042, 59.90 EUR; above 50 EUR staff decide. The model's two <a href="tool-calling.html">tools</a>, functions that the harness runs, are <code>get_order</code> and <code>refund_order</code>.</p>
+
+            <figure class="diagram">
+                <svg viewBox="0 0 720 268" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The request of the customer goes into the context, and the context goes to the model. The model returns a call or an answer. A call goes to the permission check: after a yes the tool runs and its result goes into the state; after a no, or when staff have to decide, that goes into the state. An answer goes to a check that compares it with the log in the state. It reaches the customer when it fits; if not, the answer and the reason go into the state. The state feeds the context of the next turn: that is the loop.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box hot" x="20" y="30" width="140" height="64" rx="10"/>
+                    <text class="d-text strong" x="90" y="67" text-anchor="middle">Context</text>
+                    <rect class="d-box" x="210" y="30" width="130" height="64" rx="10"/>
+                    <text class="d-text strong" x="275" y="67" text-anchor="middle">Model</text>
+                    <rect class="d-box hot" x="400" y="30" width="160" height="64" rx="10"/>
+                    <text class="d-text strong" x="480" y="57" text-anchor="middle">Permission</text>
+                    <text class="d-text strong" x="480" y="79" text-anchor="middle">check</text>
+                    <rect class="d-box hot" x="620" y="30" width="80" height="64" rx="10"/>
+                    <text class="d-text strong" x="660" y="67" text-anchor="middle">Tool</text>
+                    <rect class="d-box soft" x="20" y="160" width="140" height="64" rx="10"/>
+                    <text class="d-text strong" x="90" y="197" text-anchor="middle">Customer</text>
+                    <rect class="d-box hot" x="210" y="160" width="130" height="64" rx="10"/>
+                    <text class="d-text strong" x="275" y="197" text-anchor="middle">Check</text>
+                    <rect class="d-box hot" x="400" y="160" width="300" height="64" rx="10"/>
+                    <text class="d-text strong" x="550" y="187" text-anchor="middle">State</text>
+                    <text class="d-text small" x="550" y="209" text-anchor="middle">conversation and log</text>
+                    <line class="d-line" x1="50" y1="158" x2="50" y2="96" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="58" y="132" text-anchor="start">request</text>
+                    <line class="d-line hot" x1="162" y1="62" x2="208" y2="62" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="342" y1="62" x2="398" y2="62" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="370" y="52" text-anchor="middle">a call</text>
+                    <line class="d-line hot" x1="562" y1="62" x2="618" y2="62" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="590" y="52" text-anchor="middle">yes</text>
+                    <line class="d-line hot" x1="480" y1="96" x2="480" y2="158" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="472" y="132" text-anchor="end">no, or ask staff</text>
+                    <line class="d-line hot" x1="660" y1="96" x2="660" y2="158" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="652" y="132" text-anchor="end">result</text>
+                    <line class="d-line" x1="275" y1="96" x2="275" y2="158" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="267" y="132" text-anchor="end">an answer</text>
+                    <line class="d-line dash" x1="398" y1="205" x2="342" y2="205" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="370" y="197" text-anchor="middle">log</text>
+                    <line class="d-line" x1="208" y1="205" x2="162" y2="205" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="185" y="197" text-anchor="middle">fits</text>
+                    <line class="d-line hot" x1="342" y1="178" x2="398" y2="178" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="370" y="170" text-anchor="middle">no</text>
+                    <path class="d-line hot" d="M550 226 V244 H8 V62 H18" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="275" y="261" text-anchor="middle">loop: next turn</text>
+                </svg>
+                <figcaption>Color marks the harness: its code checks each call and answer.</figcaption>
+            </figure>
+
+            <p>The parts in PHP, with a stub as the model: four prepared replies, the third claiming a refund that never happened. <code>MAX_TURNS</code> is 6, <code>ALONE</code> 5000 cents.</p>
+
+            <figure class="code"><figcaption><a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/agent-harness/harness.php" target="_blank" rel="noopener">harness.php</a>: the loop and both checks</figcaption><pre><code data-file="examples/agent-harness/harness.php">// The loop. Every reply of the model passes through the other parts.
+function run(callable $model, string $customer, string $message): string
+{
+    $talk = [$message];
+    $log = [];
+    for ($turn = 1; $turn &lt;= MAX_TURNS; $turn++) {
+        $reply = $model(context($talk));
+        if (isset($reply['tool'])) {
+            $may = permission($reply, $customer);
+            $result = $may === 'yes' ? tool($reply) : $may;
+            $log[] = save($reply, $result);
+        } elseif (($result = check($reply, $log)) === 'ok') {
+            return $reply['text'];
+        }
+        array_push($talk, $reply, $result);
+    }
+    save(['tool' =&gt; 'run'], "waits for staff: $customer asks: $message");
+    return 'A member of staff takes over.';
+}
+
+// Permission check: code decides before a tool runs. No rule, no run.
+// say() prints a line of the trace and returns its text.
+function permission(array $call, string $customer): string
+{
+    $order = order($call['order_id'] ?? null);
+    return say('permission', match (true) {
+        ($order['customer'] ?? null) !== $customer =&gt; 'no: no such order',
+        $call['tool'] === 'get_order' =&gt; 'yes',
+        $call['tool'] === 'refund_order' =&gt; $order['cents'] &lt;= ALONE
+            ? 'yes' : 'waits for staff: above 50.00 EUR',
+        default =&gt; 'no: no rule for this tool',
+    });
+}
+
+// Check: the answer has to name each refund in the log and no other.
+function check(array $answer, array $log): string
+{
+    $text = $answer['text'] ?? null;
+    $claimed = $answer['refunded'] ?? null;
+    $refunds = array_filter($log, fn($line) =&gt; $line[2] === 'refunded');
+    $paid = array_column($refunds, 1); // the order numbers
+    return say('check', match (true) {
+        !is_string($text) || trim($text) === '' =&gt; 'no: the text is missing',
+        !is_array($claimed) =&gt; 'no: the list of refunds is missing',
+        count($claimed) !== count($paid) || array_diff($paid, $claimed)
+            =&gt; 'no: refunds in the log: ' . json_encode($paid),
+        default =&gt; 'ok',
+    });
+}</code></pre></figure>
+
+            <figure class="code"><figcaption>Output of refund.php</figcaption><pre><code data-run="examples/agent-harness/out.txt">context     1 rule, 2 tools, 1 message
+MODEL       get_order A-1042
+permission  yes
+tool        shipped, 59.90 EUR, parcel lost
+state       saved as line 1
+context     1 rule, 2 tools, 3 messages
+MODEL       refund_order A-1042
+permission  waits for staff: above 50.00 EUR
+state       saved as line 2
+context     1 rule, 2 tools, 5 messages
+MODEL       "Good news: your 59.90 EUR are on the way."
+            refunded: ["A-1042"]
+check       no: refunds in the log: []
+context     1 rule, 2 tools, 7 messages
+MODEL       "Your parcel is lost. Staff decide about the 59.90 EUR."
+            refunded: []
+check       ok
+
+to the customer: Your parcel is lost. Staff decide about the 59.90 EUR.
+to staff: ["refund_order","A-1042","waits for staff: above 50.00 EUR"]</code></pre></figure>
+
+            <p>The 50 EUR rule stands twice: as text in the context, which the stub ignores, and as code in the permission check, which hands the call to <a href="human-in-the-loop.html">staff</a>. The check of the answer trusts the log, not the model, and sends the third reply back. A real model fills the list <code>refunded</code> through <span data-wiki="structured-outputs.html">structured output</span>, JSON in a fixed format.</p>
+            <p>Still open (<a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/agent-harness/attacks.php" target="_blank" rel="noopener">attacks.php</a>): what the text says, as only the list is compared, and two refunds of 45.00 EUR, as the limit counts per order. After a crash the run starts over without the old log; <a href="durable-agents.html#once">a key per payment</a> stops a second refund.</p>
+
+            <h3 id="the-word">What counts as the harness</h3>
+            <p>The library maker LangChain counts everything but the model: code, configuration, logic;<a class="cite" href="#s1" data-f="F5">1</a> it lists frameworks (building blocks) and runtimes (durable runs) separately.<a class="cite" href="#s3" data-f="F72">3</a> For OpenAI the harness is the loop and execution logic under its Codex products.<a class="cite" href="#s2" data-f="F30">2</a> Scaffold is another word for harness.<a class="cite" href="#s4" data-f="F1">4</a> An evaluation harness tests models and agents,<a class="cite" href="#s4" data-f="F3">4</a> a test harness a program.<a class="cite" href="#s5" data-f="F109">5</a></p>
+            <p>The harness adds a lot to your question. Asked "What is 2&nbsp;+&nbsp;2?" (14 characters) in an empty Git repository without <a href="instruction-files.html">instruction files</a> or extensions, Claude Code 2.1.358 (<code class="whole">claude -p</code>, claude-opus-5-6) sent 50,735 characters (not <a href="tokens.html">tokens</a>) with 12 tools, Codex 0.180.0 (<code class="whole">codex exec</code>, gpt-5.5) 36,240 with 7.</p>
+        </section>
+
+        <section id="in-practice">
+            <h2>Which part to change when an agent fails</h2>
+            <div class="table"><table>
+                <thead><tr><th>What you see</th><th>Part</th><th>What to change</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">It forgets what was agreed</th><td>Context</td><td><a href="context-engineering.html">What stays in the request</a>; between chats, <a href="agent-memory.html">memory</a></td></tr>
+                    <tr><th scope="row">It lacks a project fact or rule</th><td>Context</td><td>An <a href="instruction-files.html">instruction file</a>, added to the context, or a <a href="skills.html">skill</a>, loaded when needed</td></tr>
+                    <tr><th scope="row">It repeats calls, never stops or costs too much</th><td>Loop</td><td><a href="agent-loop.html#limits">Limits on turns and money</a>, <a href="agent-loop.html#mistakes">a refusal of repeated calls</a></td></tr>
+                    <tr><th scope="row">It does what it must not (refunds 59.90 EUR, edits a released migration), or a call it needs is refused</th><td>Permission check</td><td><span data-wiki="permissions-and-sandboxing.html">Permission rules, the sandbox</span> or a <a href="hooks.html">hook</a> (your program at a fixed event); a prompt only shapes what the model tries<a class="cite" href="#s6" data-f="F81">6</a></td></tr>
+                    <tr><th scope="row">It takes a wrong tool or none, or passes wrong values</th><td>Tools</td><td><a href="tool-calling.html#selection">Descriptions</a> or a <a href="#toolsets">smaller toolset</a></td></tr>
+                    <tr><th scope="row">It starts over after a crash, or pays twice</th><td>State</td><td><a href="durable-agents.html">Saved steps, a key per payment</a>; <code class="whole">claude --resume</code> reopens a saved conversation<a class="cite" href="#s7" data-f="F147">7</a></td></tr>
+                    <tr><th scope="row">Its answer is untrue ("tests pass"), unfinished or breaks a rule</th><td>Check</td><td>The program or a <a href="hooks.html">Stop hook</a><a class="cite" href="#s8" data-f="F148">8</a> <a href="agent-loop.html#in-practice">runs the tests</a> or compares the claim with the log</td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="configuration">
+            <h2>Agent configuration: which file wins</h2>
+            <div class="table"><table>
+                <thead><tr><th>Order</th><th>Claude Code<a class="cite" href="#s9" data-f="F78 F129">9</a></th><th>Codex<a class="cite" href="#s10" data-f="F90">10</a></th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">1</th><td>Managed settings of the organization</td><td>Flags, <code>--config</code></td></tr>
+                    <tr><th scope="row">2</th><td>Command line</td><td><code>.codex/<wbr>config.toml</code>, closest folder first, trusted projects only</td></tr>
+                    <tr><th scope="row">3</th><td><code>.claude/<wbr>settings.local.json</code></td><td>File chosen with <code>--profile</code></td></tr>
+                    <tr><th scope="row">4</th><td><code>.claude/<wbr>settings.json</code></td><td><code>~/.codex/<wbr>config.toml</code></td></tr>
+                    <tr><th scope="row">5</th><td><code>~/.claude/<wbr>settings.json</code></td><td>Cloud defaults, then <code>/etc/codex/<wbr>config.toml</code></td></tr>
+                </tbody>
+            </table></div>
+            <p>The topmost row that sets a key wins, but Claude Code adds up lists such as <code>permissions.allow</code>,<a class="cite" href="#s9" data-f="F79">9</a> and there a deny in any file beats every allow.<a class="cite" href="#s6" data-f="F131">6</a> Codex keeps an organization's limits apart, in <code>requirements.toml</code>.<a class="cite" href="#s10" data-f="F91">10</a> If a setting has no effect, look higher up and at environment variables such as <code>ANTHROPIC_MODEL</code>.<a class="cite" href="#s9" data-f="F145">9</a></p>
+        </section>
+
+        <section id="toolsets">
+            <h2>Custom toolsets: hide, refuse, ask or allow</h2>
+            <p>A toolset is what the model can call. Four settings of Claude Code look alike:</p>
+            <div class="table"><table>
+                <thead><tr><th>Setting</th><th>What happens</th><th>When</th><th>Example</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Not offered</th><td>The model does not see the tool<a class="cite" href="#s6" data-f="F82">6</a><a class="cite" href="#s11" data-f="F88">11</a></td><td>The agent never needs it</td><td><code>--tools "Read"</code> keeps only this built-in tool; for <a href="mcp.html">MCP</a> tools <code class="whole">--disallowedTools "mcp__*"</code><a class="cite" href="#s12" data-f="F84">12</a></td></tr>
+                    <tr><th scope="row">Refused by pattern</th><td>The model sees the tool, a matching call is refused<a class="cite" href="#s6" data-f="F82">6</a></td><td>The agent needs the tool, not this use</td><td>Deny rule <code>Bash(rm *)</code>; it misses <code>/bin/rm</code> and <code>sh -c</code><a class="cite" href="#s6" data-f="F83">6</a></td></tr>
+                    <tr><th scope="row">Asked first</th><td>A person decides<a class="cite" href="#s6" data-f="F130">6</a></td><td>Your answer depends on the call</td><td>Ask rule <code>Bash(git push *)</code></td></tr>
+                    <tr><th scope="row">Allowed</th><td>The call runs without a question; other tools stay available<a class="cite" href="#s12" data-f="F85">12</a></td><td>You would say yes anyway</td><td><code>--allowedTools "Bash(npm test)"</code></td></tr>
+                </tbody>
+            </table></div>
+            <p>Codex drops its shell with <code>features.shell_tool = false</code><a class="cite" href="#s13" data-f="F92">13</a> and narrows each MCP server with <code>enabled_tools</code> and <code>disabled_tools</code>;<a class="cite" href="#s14" data-f="F93">14</a> with <code class="whole">--toolsets</code> GitHub's MCP server offers only the groups you name.<a class="cite" href="#s15" data-f="F95">15</a></p>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Reading <code>--allowedTools "Read"</code> as "can only read". The flag takes no tool away, <code>--tools</code> does.<a class="cite" href="#s12" data-f="F85">12</a> In the Claude Agent SDK, <code>Bash</code> runs despite <code>allowed_tools=["Read"]</code> when the mode is <code>bypassPermissions</code>.<a class="cite" href="#s11" data-f="F87">11</a></p></aside>
+        </section>
+
+        <section id="workflows">
+            <h2>Workflows: three things with one name</h2>
+            <p>In Claude Code a <strong>dynamic workflow</strong> is a script that Claude writes for one task; it holds the plan and leads many <span data-wiki="subagents.html">subagents</span>, helpers with their own context.<a class="cite" href="#s16" data-f="F100 F101">16</a> Google's Antigravity does much the same with <code>/run-workflow</code>.<a class="cite" href="#s17" data-f="F106">17</a> GitHub's <strong>agentic workflows</strong> are Markdown files, compiled into GitHub Actions jobs with a coding agent, read-only unless you allow more.<a class="cite" href="#s18" data-f="F104 F105 F144">18</a> Steps fixed in your own code are <a href="workflows-and-agents.html">workflows</a> too; each can call a harness.</p>
+        </section>
+
+        <section id="finished-or-own">
+            <h2>A finished harness or a loop of your own</h2>
+            <p>For files, a shell or long conversations take a finished harness and learn its defaults: <code class="whole">claude -p</code> has no limit on turns unless you set <code class="whole">--max-turns</code>,<a class="cite" href="#s12" data-f="F86">12</a> and Codex's sandbox fences in its own shell, not the tools of MCP servers.<a class="cite" href="#s2" data-f="F33">2</a><a class="cite" href="#s19" data-f="F149">19</a> For a simpler agent the ready loop of a <span data-wiki="agent-frameworks.html">library</span>, such as LangChain's <code>create_agent</code>,<a class="cite" href="#s20" data-f="F99">20</a><a class="cite" href="#s21" data-f="F120">21</a> is enough, approvals included.<a class="cite" href="#s3" data-f="F133">3</a> Write and maintain your own loop only if neither fits.<a class="cite" href="#s22" data-f="F135">22</a></p>
+            <div class="table"><table>
+                <thead><tr><th>Finished harness</th><th>What it is, December 2026</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Claude Agent SDK</th><td>Claude Code's loop and tools as a library (Python, TypeScript)<a class="cite" href="#s23" data-f="F44 F45">23</a></td></tr>
+                    <tr><th scope="row">Claude Managed Agents</th><td>Loop hosted by Anthropic,<a class="cite" href="#s23" data-f="F47">23</a> beta<a class="cite" href="#s24" data-f="F122">24</a></td></tr>
+                    <tr><th scope="row">Codex SDK, app server</th><td>Library (TypeScript, Python)<a class="cite" href="#s25" data-f="F146 F114">25</a> or a server for your own client<a class="cite" href="#s25" data-f="F113">25</a><a class="cite" href="#s26" data-f="F37">26</a></td></tr>
+                    <tr><th scope="row">Microsoft Agent Framework</th><td>Library (Python, .NET); file and shell tools unreleased<a class="cite" href="#s20" data-f="F98 F136">20</a><a class="cite" href="#s27" data-f="F137">27</a></td></tr>
+                    <tr><th scope="row">Deep Agents, LangChain</th><td>Library (Python, TypeScript)<a class="cite" href="#s22" data-f="F134">22</a> or hosted, beta<a class="cite" href="#s21" data-f="F118">21</a><a class="cite" href="#s28" data-f="F138">28</a></td></tr>
+                    <tr><th scope="row">Antigravity SDK, Google</th><td>Library (Python), alpha<a class="cite" href="#s29" data-f="F110">29</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="mistakes">
+            <h2>Common mistakes</h2>
+            <dl>
+                <dt>Blaming the model first</dt>
+                <dd>In spring 2026 some users reported for weeks that Claude got worse. Anthropic found three changes that hit Claude Code, the Claude Agent SDK and Cowork, not the API, all resolved by April 20: less reasoning by default, a bug that after an idle hour cleared earlier thinking on every turn, and a prompt line asking for less text.<a class="cite" href="#s30" data-f="F139 F65 F66 F67 F68">30</a> At first its own tests did not show the decline.<a class="cite" href="#s30" data-f="F69">30</a> Send your cases to the API first, without the harness.</dd>
+                <dt>Choosing a harness by a leaderboard</dt>
+                <dd>A leaderboard ranks pairs of model and harness: enough to choose a whole system, not to move your model into another harness, says an audit of two such lists (December 2026).<a class="cite" href="#s31" data-f="F50 F51">31</a> In a preliminary study (June 2026) with 50 command-line tasks three open harnesses differed by a factor of up to 40 in tokens per solved task.<a class="cite" href="#s32" data-f="F61">32</a> In solved tasks they lay at most 8 percentage points apart, the models Qwen 3.6 Plus and MiniMax M2.5 at most 10: noise at this size.<a class="cite" href="#s33" data-f="F62 F63 F141">33</a> On 100 GitHub issues a full harness beat a minimal one by 8.5 to 13 points; GLM-5.1, GPT-5.4 and Kimi K2.6, chosen for scoring alike, lay 2.5 to 5 apart (May 2026).<a class="cite" href="#s34" data-f="F56 F140">34</a> Compare harnesses on your own tasks, tokens included.</dd>
+                <dt>Never cleaning up the harness</dt>
+                <dd>A part that makes up for a weakness of the model can go stale:<a class="cite" href="#s35" data-f="F18">35</a> restarts with an empty context were essential for Claude Sonnet 4.5<a class="cite" href="#s35" data-f="F20">35</a> and dead weight for Opus 4.5.<a class="cite" href="#s36" data-f="F24">36</a> Remove such parts one at a time: a radical cut hid which ones mattered.<a class="cite" href="#s35" data-f="F19">35</a> Permission checks stay: they carry your rules.</dd>
+            </dl>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The agent writes "all tests pass". The log of its run has no test command. Which part has to change?</summary><p>The check: let the harness run the tests before the answer goes out, or compare the claim with the log, as the example does with refunds. A sentence in the prompt shapes what the model tries, but does not enforce it.<a class="cite" href="#s6" data-f="F81">6</a></p></details>
+            <details class="question"><summary>Team A's agent, model X in harness P, solves 71 of 100 benchmark tasks; team B's, model Y in harness Q, 67. Is model X better?</summary><p>That does not follow: the systems differ in model and harness at once. To tell the two apart, run both models in both harnesses under the same conditions.<a class="cite" href="#s31" data-f="F51">31</a> And 4 points can be chance: in a study with 50 tasks every score had a margin of 14 points either way.<a class="cite" href="#s33" data-f="F142">33</a> The resources of the test containers alone moved results by 1.5 to 6 points.<a class="cite" href="#s37" data-f="F143 F27">37</a></p></details>
+            <details class="question"><summary>You start Claude Code with <code class="whole">--allowedTools "Read"</code>. Can it still run a shell command?</summary><p>Yes. Commands that only read, such as <code>ls</code>, run in the start folder without a question;<a class="cite" href="#s6" data-f="F132">6</a> for the others the permission mode decides. The flag names tools that run without a question and takes none away.<a class="cite" href="#s12" data-f="F85">12</a> For an agent that can only read, offer nothing else: <code>--tools "Read"</code> for the built-in tools and <code>--disallowedTools "mcp__*"</code> for those of MCP servers.<a class="cite" href="#s12" data-f="F84">12</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="what-is-an-agent.html#in-practice">What is an AI agent</a>: whether your task needs one</li>
+                <li><span data-wiki="permissions-and-sandboxing.html">Permissions and sandboxing</span>: what may run</li>
+                <li><span data-wiki="plugins.html">Plugins</span>: several extensions in one package</li>
+                <li><span data-wiki="which-extension.html">Skill, hook, subagent or MCP server</span>: which one fits</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S3"><a href="https://www.langchain.com/blog/the-anatomy-of-an-agent-harness" target="_blank" rel="noopener">The Anatomy of an Agent Harness</a>. LangChain, March 2026. Read Dec 29, 2026.</li>
+                <li id="s2" data-s="S8"><a href="https://openai.com/index/unrolling-the-codex-agent-loop/" target="_blank" rel="noopener">Unrolling the Codex agent loop</a>. OpenAI, January 2026. Read Dec 29, 2026.</li>
+                <li id="s3" data-s="S23"><a href="https://docs.langchain.com/oss/python/concepts/products" target="_blank" rel="noopener">Runtimes, frameworks, and harnesses</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s4" data-s="S1"><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Demystifying evals for AI agents</a>. Anthropic, January 2026. Read Dec 29, 2026.</li>
+                <li id="s5" data-s="S56"><a href="https://doc.rust-lang.org/rustc/tests/index.html" target="_blank" rel="noopener">Tests, The rustc book</a>. The Rust Project. Read Dec 29, 2026.</li>
+                <li id="s6" data-s="S29"><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Configure permissions, Claude Code</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s7" data-s="S10"><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener">How Claude Code works</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s8" data-s="S59"><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks reference, Claude Code</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s9" data-s="S27"><a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">Settings files and precedence, Claude Code</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s10" data-s="S33"><a href="https://learn.chatgpt.com/docs/config-file/config-basic" target="_blank" rel="noopener">Config basics, Codex</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s11" data-s="S32"><a href="https://code.claude.com/docs/en/agent-sdk/permissions" target="_blank" rel="noopener">Configure permissions, Claude Agent SDK</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s12" data-s="S28"><a href="https://code.claude.com/docs/en/cli-reference" target="_blank" rel="noopener">CLI reference, Claude Code</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s13" data-s="S35"><a href="https://developers.openai.com/codex/config-reference" target="_blank" rel="noopener">Configuration Reference, Codex</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s14" data-s="S36"><a href="https://developers.openai.com/codex/mcp" target="_blank" rel="noopener">Model Context Protocol, Codex</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s15" data-s="S37"><a href="https://github.com/github/github-mcp-server" target="_blank" rel="noopener">github/github-mcp-server</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s16" data-s="S31"><a href="https://code.claude.com/docs/en/workflows" target="_blank" rel="noopener">Orchestrate subagents at scale with dynamic workflows, Claude Code</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s17" data-s="S41"><a href="https://antigravity.google/docs/slash-commands" target="_blank" rel="noopener">Slash commands overview, Antigravity</a>. Google. Read Dec 29, 2026.</li>
+                <li id="s18" data-s="S43"><a href="https://docs.github.com/en/copilot/concepts/agents/about-github-agentic-workflows" target="_blank" rel="noopener">GitHub Agentic Workflows</a>. GitHub. Read Dec 29, 2026.</li>
+                <li id="s19" data-s="S60"><a href="https://learn.chatgpt.com/docs/agent-approvals-security" target="_blank" rel="noopener">Agent approvals &amp; security, Codex</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s20" data-s="S40"><a href="https://devblogs.microsoft.com/agent-framework/the-microsoft-agent-framework-harness-is-now-released/" target="_blank" rel="noopener">The Microsoft Agent Framework Harness is now released</a>. Microsoft, July 2026. Read Dec 29, 2026.</li>
+                <li id="s21" data-s="S48"><a href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noopener">Deep Agents overview</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s22" data-s="S51"><a href="https://github.com/langchain-ai/deepagents" target="_blank" rel="noopener">langchain-ai/deepagents</a>. LangChain, GitHub. Read Dec 29, 2026.</li>
+                <li id="s23" data-s="S11"><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener">Agent SDK overview</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s24" data-s="S49"><a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Claude Managed Agents overview</a>. Anthropic. Read Dec 29, 2026.</li>
+                <li id="s25" data-s="S46"><a href="https://learn.chatgpt.com/docs/codex-sdk" target="_blank" rel="noopener">Codex SDK</a>. OpenAI. Read Dec 29, 2026.</li>
+                <li id="s26" data-s="S9"><a href="https://openai.com/index/unlocking-the-codex-harness/" target="_blank" rel="noopener">Unlocking the Codex harness: how we built the App Server</a>. OpenAI, February 2026. Read Dec 29, 2026.</li>
+                <li id="s27" data-s="S57"><a href="https://learn.microsoft.com/en-us/agent-framework/agents/harness" target="_blank" rel="noopener">Agent Harness, Agent Framework</a>. Microsoft, November 2026. Read Dec 29, 2026.</li>
+                <li id="s28" data-s="S58"><a href="https://docs.langchain.com/langsmith/python/managed-agents-overview" target="_blank" rel="noopener">Managed Agents, LangSmith</a>. LangChain. Read Dec 29, 2026.</li>
+                <li id="s29" data-s="S45"><a href="https://antigravity.google/docs/sdk/overview" target="_blank" rel="noopener">Antigravity SDK overview</a>. Google. Read Dec 29, 2026.</li>
+                <li id="s30" data-s="S26"><a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener">An update on recent Claude Code quality reports</a>. Anthropic, April 2026. Read Dec 29, 2026.</li>
+                <li id="s31" data-s="S17"><a href="https://arxiv.org/html/2612.00693" target="_blank" rel="noopener">Can Coding-Agent Leaderboards Tell Whether a Harness Advantage Is Model-Specific? An Audit of Terminal-Bench and SWE-bench</a>. arXiv, December 2026. Read Dec 29, 2026.</li>
+                <li id="s32" data-s="S20"><a href="https://arxiv.org/abs/2607.22585" target="_blank" rel="noopener">The Scaffold Effect in Coding Agents: Harness Choice as a Hidden Variable in Coding-Agent Evaluation</a>. arXiv, June 2026. Read Dec 29, 2026.</li>
+                <li id="s33" data-s="S21"><a href="https://arxiv.org/html/2607.22585" target="_blank" rel="noopener">The Scaffold Effect in Coding Agents, full text</a>. arXiv, June 2026. Read Dec 29, 2026.</li>
+                <li id="s34" data-s="S18"><a href="https://arxiv.org/html/2605.23950" target="_blank" rel="noopener">Stop Comparing LLM Agents Without Disclosing the Harness</a>. arXiv, May 2026. Read Dec 29, 2026.</li>
+                <li id="s35" data-s="S5"><a href="https://www.anthropic.com/engineering/harness-design-long-running-apps" target="_blank" rel="noopener">Harness design for long-running apps</a>. Anthropic, March 2026. Read Dec 29, 2026.</li>
+                <li id="s36" data-s="S6"><a href="https://www.anthropic.com/engineering/managed-agents" target="_blank" rel="noopener">Scaling Managed Agents with stable interfaces</a>. Anthropic, April 2026. Read Dec 29, 2026.</li>
+                <li id="s37" data-s="S7"><a href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener">Quantifying infrastructure noise in agentic coding evals</a>. Anthropic, February 2026. Read Dec 29, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>
