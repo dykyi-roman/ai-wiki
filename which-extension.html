@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill, hook, subagent or MCP server - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Four ways to extend a coding agent and the question that picks one: what each can refuse, how it fails, which wishes need two of them and which none.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Skill, hook, subagent or MCP server - AI Wiki">
+    <meta property="og:description" content="Four ways to extend a coding agent and the question that picks one: what each can refuse, how it fails, which wishes need two of them and which none.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/which-extension">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/which-extension">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#extending-agents">Extending agents</a><span aria-current="page">Skill, hook, subagent or MCP server</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-30">Dec 30, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Skill, hook, subagent or MCP server</h1>
+        <p class="lead">What is your coding agent missing? A way of working: a <a href="skills.html">skill</a>. A guard: a <a href="hooks.html">hook</a>. A clean desk: a <a href="subagents.html">subagent</a>. A connection: an <a href="mcp.html">MCP server</a>. Some wishes take two of them, others none.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">9 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Tell from a wish whether it takes one of the four, two of them or none</li>
+                <li>Say which of them can refuse a call, and how each one fails</li>
+                <li>Follow one task through all four</li>
+            </ul>
+        </aside>
+
+        <section id="short-answer">
+            <h2>What each of the four adds</h2>
+            <p>A coding agent such as Claude Code or Codex already edits files and runs commands: the model sends a call, a request to run a tool, and the <a href="agent-harness.html">harness</a>, the program around the model, carries it out. What the four add for a small online shop:</p>
+            <ul>
+                <li><strong>Skill:</strong> a folder of instructions that the agent opens when a task calls for it. It says how the shop checks a refund.</li>
+                <li><strong>Hook:</strong> a program that the harness starts at an event, such as the moment before a call. It refuses edits of released migrations.</li>
+                <li><strong>Subagent:</strong> a helper that the main agent, the one you talk to, starts for one task. It works from a brief, in a <a href="context-window.html">context</a> of its own, and sends back a report. It compares a new migration with the old ones.</li>
+                <li><strong>MCP server:</strong> a program that offers the agent tools for another system, over the Model Context Protocol. It looks up order <code>A-1042</code>.</li>
+            </ul>
+
+            <figure class="diagram">
+                <svg viewBox="0 0 720 250" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The main agent holds the conversation. A skill brings a way of working into it. The calls of the main agent pass a hook, the guard, on their way to files and commands and to an MCP server, the connection to the order service. A subagent, the clean desk, gets a brief from the main agent and sends back a report.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box hot" x="8" y="20" width="172" height="70" rx="10"/>
+                    <text class="d-text strong" x="94" y="50" text-anchor="middle">Skill</text>
+                    <text class="d-text small" x="94" y="74" text-anchor="middle">a way of working</text>
+                    <rect class="d-box" x="228" y="20" width="172" height="70" rx="10"/>
+                    <text class="d-text strong" x="314" y="50" text-anchor="middle">Main agent</text>
+                    <text class="d-text small" x="314" y="74" text-anchor="middle">the conversation</text>
+                    <rect class="d-box hot" x="452" y="20" width="120" height="70" rx="10"/>
+                    <text class="d-text strong" x="512" y="50" text-anchor="middle">Hook</text>
+                    <text class="d-text small" x="512" y="74" text-anchor="middle">a guard</text>
+                    <rect class="d-box" x="608" y="20" width="104" height="70" rx="10"/>
+                    <text class="d-text" x="660" y="50" text-anchor="middle">Files,</text>
+                    <text class="d-text" x="660" y="72" text-anchor="middle">commands</text>
+                    <rect class="d-box hot" x="228" y="160" width="172" height="70" rx="10"/>
+                    <text class="d-text strong" x="314" y="190" text-anchor="middle">Subagent</text>
+                    <text class="d-text small" x="314" y="214" text-anchor="middle">a clean desk</text>
+                    <rect class="d-box hot" x="442" y="160" width="140" height="70" rx="10"/>
+                    <text class="d-text strong" x="512" y="190" text-anchor="middle">MCP server</text>
+                    <text class="d-text small" x="512" y="214" text-anchor="middle">a connection</text>
+                    <rect class="d-box" x="618" y="160" width="94" height="70" rx="10"/>
+                    <text class="d-text" x="665" y="190" text-anchor="middle">Order</text>
+                    <text class="d-text" x="665" y="212" text-anchor="middle">service</text>
+
+                    <line class="d-line" x1="181" y1="55" x2="226" y2="55" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="401" y1="55" x2="450" y2="55" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="425" y="45" text-anchor="middle">call</text>
+                    <line class="d-line" x1="573" y1="55" x2="606" y2="55" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="512" y1="91" x2="512" y2="158" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="583" y1="195" x2="616" y2="195" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="290" y1="91" x2="290" y2="158" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="280" y="130" text-anchor="end">brief</text>
+                    <line class="d-line" x1="338" y1="159" x2="338" y2="92" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="348" y="130">report</text>
+                </svg>
+                <figcaption>Skill and subagent decide what stands in the conversation; hook and MCP server work on the calls.</figcaption>
+            </figure>
+        </section>
+
+        <section id="side-by-side">
+            <h2>Who starts them, what they can refuse, how they fail</h2>
+            <div class="table"><table>
+                <thead><tr><th>Extension</th><th>Who starts it?</th><th>Where does it work?</th><th>What do you write?</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Skill</th><td>The model, when a task fits, or you by name<a class="cite" href="#s1" data-f="F105">1</a></td><td>In the conversation, where you see each step<a class="cite" href="#s2" data-f="F17">2</a></td><td>A folder with <code>SKILL.md</code>, scripts if needed<a class="cite" href="#s3" data-f="F112">3</a></td></tr>
+                    <tr><th scope="row">Hook</th><td>The harness, at an event<a class="cite" href="#s4" data-f="F43">4</a></td><td>Outside the model, with your rights<a class="cite" href="#s5" data-f="F72">5</a></td><td>A script<a class="cite" href="#s6" data-f="F93">6</a> and its entry in the settings</td></tr>
+                    <tr><th scope="row">Subagent</th><td>The main agent;<a class="cite" href="#s7" data-f="F63">7</a><a class="cite" href="#s8" data-f="F160">8</a> in Codex on your machine only if you, <code>AGENTS.md</code> or a skill asks for one<a class="cite" href="#s9" data-f="F99">9</a></td><td>In a context of its own<a class="cite" href="#s7" data-f="F158">7</a><a class="cite" href="#s10" data-f="F161">10</a></td><td>Nothing,<a class="cite" href="#s11" data-f="F35">11</a> or a file with name, description, instructions<a class="cite" href="#s9" data-f="F157">9</a></td></tr>
+                    <tr><th scope="row">MCP server</th><td>The harness connects it;<a class="cite" href="#s12" data-f="F81">12</a><a class="cite" href="#s13" data-f="F98">13</a> the model calls its tools</td><td>In its own process, on your computer or elsewhere<a class="cite" href="#s14" data-f="F155">14</a></td><td>A program, or the entry for a ready one</td></tr>
+                </tbody>
+            </table></div>
+            <div class="table"><table>
+                <thead><tr><th>Extension</th><th>Can it refuse a call?</th><th>How does it fail?</th><th>What is in the context before use?</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Skill</th><td>No;<a class="cite" href="#s15" data-f="F8">15</a> in Claude Code it can ban tools while active<a class="cite" href="#s16" data-f="F59">16</a></td><td>The model does not pick it<a class="cite" href="#s17" data-f="F88">17</a> or skips a step<a class="cite" href="#s4" data-f="F42">4</a></td><td>Name and description;<a class="cite" href="#s15" data-f="F10">15</a><a class="cite" href="#s1" data-f="F105">1</a> in Codex CLI by default name and place<a class="cite" href="#s17" data-f="F87">17</a></td></tr>
+                    <tr><th scope="row">Hook</th><td>Yes, before the tool runs<a class="cite" href="#s15" data-f="F8">15</a><a class="cite" href="#s18" data-f="F162">18</a></td><td>It breaks or, in Codex, still waits for your review,<a class="cite" href="#s6" data-f="F94">6</a> and the call mostly goes through<a class="cite" href="#s5" data-f="F75 F76">5</a><a class="cite" href="#s6" data-f="F95 F96">6</a><a class="cite" href="#s19" data-f="F108">19</a><a class="cite" href="#s20" data-f="F110">20</a></td><td>Nothing<a class="cite" href="#s15" data-f="F9">15</a></td></tr>
+                    <tr><th scope="row">Subagent</th><td>No; in Claude Code its file limits its own tools<a class="cite" href="#s7" data-f="F65">7</a></td><td>Its report has a gap<a class="cite" href="#s7" data-f="F66 F67">7</a></td><td>In Claude Code name, description, tools;<a class="cite" href="#s2" data-f="F18">2</a> in Codex it depends on the model</td></tr>
+                    <tr><th scope="row">MCP server</th><td>Only calls to itself, such as a refund above 50 EUR</td><td>It does not start, and its tools are missing<a class="cite" href="#s12" data-f="F79">12</a><a class="cite" href="#s13" data-f="F98">13</a></td><td>In Claude Code names of its tools, its instructions;<a class="cite" href="#s15" data-f="F11">15</a> in Codex it depends on the model<a class="cite" href="#s21" data-f="F91">21</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>In a test with nobody to ask and edits allowed, a script played the model and edited a released migration, whatever it had been told. The hook refused that, in Claude Code 2.1.358 and Codex 0.180.0. With any of the others alone, even the skill that forbids such edits, the file was changed.</p>
+            <p>Unused, each added little to the first request: in Claude Code at most 163 characters, with short descriptions; in Codex (<code>gpt-5.5</code>) at most 103, but 1,963 with the first MCP server, nearly all for three tools that Codex itself adds.</p>
+            <p>A hook that called its script directly, under a misspelled name, refused nothing, and neither harness told the model. So let a hook block when it fails, if your product can,<a class="cite" href="#s5" data-f="F75">5</a><a class="cite" href="#s20" data-f="F110">20</a> and after each change of the settings test one call that it must refuse. A change with <code>sed</code> <a href="hooks.html#gets-past">gets past</a> a hook on edits.</p>
+        </section>
+
+        <section id="choose">
+            <h2>Cut the wish into parts; the first point that fits decides</h2>
+            <p>"Review each new migration before the push" has two parts: a subagent reviews (point 4), and a hook on the push sees to it that this happens (point 2). Take each part through the list:</p>
+            <ol>
+                <li><strong>Needed once, or the agent does it anyway:</strong> say it in the request, paste what the agent cannot reach, add nothing.<a class="cite" href="#s22" data-f="F44">22</a><a class="cite" href="#s11" data-f="F143">11</a> "Which of these 200 files use the old price format?" A subagent for that needs no setup.<a class="cite" href="#s11" data-f="F35">11</a></li>
+                <li><strong>It must hold or happen every time, and a program can check or do it:</strong> take each that fits.
+                    <ul>
+                        <li>A <a href="permissions-and-sandboxing.html#when-to-use">permission rule</a>, if a command or a path describes it, such as asking before each push,<a class="cite" href="#s23" data-f="F137">23</a> or not asking before <code>npm test</code>.<a class="cite" href="#s24" data-f="F134">24</a> The sandbox, limits set by the operating system, closes more ways to the same effect.</li>
+                        <li>A <a href="hooks.html#when-to-use">hook</a>, if it takes a condition, such as "released", or if something has to run at an event of the session,<a class="cite" href="#s15" data-f="F5">15</a><a class="cite" href="#s4" data-f="F173">4</a> such as the formatter after each edit.<a class="cite" href="#s23" data-f="F136">23</a></li>
+                        <li>A scheduled task, if the clock starts it, such as a check each night.<a class="cite" href="#s23" data-f="F167">23</a><a class="cite" href="#s25" data-f="F168">25</a></li>
+                        <li>CI, if it holds for people too: a check after the push, a review of each new pull request.</li>
+                        <li>A <a href="permissions-and-sandboxing.html#when-to-use">limit in another system</a>, if the effect lies there: a login that only reads, branch protection, a spending limit, a tool that refuses refunds above 50 EUR.</li>
+                    </ul></li>
+                <li><strong>The agent cannot reach a system or its data:</strong> the system's command line tool, if there is a good one and the agent has a shell,<a class="cite" href="#s23" data-f="F23">23</a><a class="cite" href="#s26" data-f="F51">26</a> such as <code>gh</code> for a failed CI run on GitHub.<a class="cite" href="#s27" data-f="F83">27</a> Otherwise an <a href="mcp.html#when-to-use">MCP server</a>,<a class="cite" href="#s26" data-f="F50">26</a><a class="cite" href="#s25" data-f="F30">25</a> also when several applications need the system.</li>
+                <li><strong>It reads much and returns little:</strong> filtered output, if that is enough, as for a long test log;<a class="cite" href="#s27" data-f="F84">27</a> otherwise a <a href="subagents.html#when-to-use">subagent</a>.<a class="cite" href="#s15" data-f="F142">15</a> Take one also when it should have fewer tools than the main agent,<a class="cite" href="#s7" data-f="F65">7</a> when independent parts can be read at the same time<a class="cite" href="#s15" data-f="F3">15</a><a class="cite" href="#s9" data-f="F169">9</a> (let one agent write), or when a reviewer should not know the author's reasons.<a class="cite" href="#s8" data-f="F47">8</a> In Codex it may <a href="subagents.html#what-arrives">get the whole conversation</a>, and with it the reasons.</li>
+                <li><strong>A procedure, or long details only some tasks need:</strong> a <a href="skills.html#when-to-use">skill</a>.<a class="cite" href="#s25" data-f="F29">25</a><a class="cite" href="#s11" data-f="F33">11</a><a class="cite" href="#s23" data-f="F172">23</a> If it has effects, as a release has, let only people start it.<a class="cite" href="#s23" data-f="F24">23</a></li>
+                <li><strong>Any other rule or fact the agent should know, such as "amounts are in cents":</strong> the <a href="instruction-files.html#choose">instruction file</a>, <code>CLAUDE.md</code> or <code>AGENTS.md</code>;<a class="cite" href="#s25" data-f="F28">25</a><a class="cite" href="#s4" data-f="F41">4</a> for you alone your personal one, for one folder a file there, for certain files a <a href="instruction-files.html#paths">rule with a path</a>, if your product has such rules.<a class="cite" href="#s2" data-f="F141">2</a><a class="cite" href="#s23" data-f="F171">23</a></li>
+            </ol>
+            <p>No point fits? It may be a setting, such as the model;<a class="cite" href="#s27" data-f="F170">27</a> the same extensions for several people and repositories make a <a href="plugins.html#when-to-use">plugin</a>.</p>
+        </section>
+
+        <section id="together">
+            <h2>One task through all four</h2>
+            <p>"Add a column for the status of an order", in a repository with all four:</p>
+            <ol class="flow">
+                <li data-icon="file-text"><strong>The skill gives the steps</strong><p>A new file with the next number, a review, a trial with a real order.</p></li>
+                <li data-icon="key-round"><strong>The hook refuses an edit</strong><p>The agent still starts in <code>001_orders.sql</code>, which is released. It reads the reason and writes <code>002_status.sql</code>.</p></li>
+                <li data-icon="users"><strong>The subagent compares</strong><p>It reads the new file beside the old ones and reports what clashes.</p></li>
+                <li data-icon="plug"><strong>The MCP server looks up</strong><p>Order <code>A-1042</code> is <code>shipped</code>. Does the new column take that value?</p></li>
+            </ol>
+            <p>They can also be joined:</p>
+            <ul>
+                <li><strong>MCP server and skill:</strong> the server opens a system, the skill says how to use it.<a class="cite" href="#s15" data-f="F13">15</a><a class="cite" href="#s11" data-f="F33">11</a></li>
+                <li><strong>Skill and subagent:</strong> in Claude Code a skill can run in a new subagent (<code class="whole">context: fork</code>),<a class="cite" href="#s16" data-f="F61">16</a> and a subagent can start with skills in its context (field <code>skills</code>).<a class="cite" href="#s7" data-f="F68">7</a></li>
+                <li><strong>Hook and the others:</strong> in Claude Code a hook also fires for calls of a subagent<a class="cite" href="#s5" data-f="F73">5</a> and, if its entry names them (<code>mcp__orders__.*</code>), for calls to an MCP server.<a class="cite" href="#s5" data-f="F74">5</a></li>
+            </ul>
+            <p>A <a href="plugins.html">plugin</a> packs such a set;<a class="cite" href="#s15" data-f="F14">15</a> it is no fifth kind.</p>
+        </section>
+
+        <section id="confusions">
+            <h2>Pairs that get mixed up</h2>
+            <div class="table"><table>
+                <thead><tr><th>These two</th><th>Ask</th><th>The difference</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Skill, MCP server</th><td>Does it explain or act?</td><td>A skill is instructions, a tool of a server is an ability<a class="cite" href="#s11" data-f="F133">11</a></td></tr>
+                    <tr><th scope="row">Skill, subagent</th><td>Do you want steps or a result?</td><td>A skill for steps you steer, a subagent for what would fill the conversation<a class="cite" href="#s2" data-f="F17">2</a></td></tr>
+                    <tr><th scope="row">Hook, permission rule</th><td>Does the decision take code of yours?</td><td>The harness enforces both; the permission rule needs no code<a class="cite" href="#s24" data-f="F82 F134">24</a></td></tr>
+                    <tr><th scope="row">Skill, slash command</th><td>May the model start it, too?</td><td>Claude Code merged custom commands into skills in January 2026,<a class="cite" href="#s28" data-f="F118">28</a> and the model may start both.<a class="cite" href="#s16" data-f="F166">16</a> Codex's older custom prompts wait for you; it advises skills instead<a class="cite" href="#s29" data-f="F119">29</a></td></tr>
+                    <tr><th scope="row">Subagent, custom agent</th><td>Is it at work, or a file?</td><td>A custom agent describes a specialist, a subagent does the work<a class="cite" href="#s30" data-f="F131">30</a></td></tr>
+                </tbody>
+            </table></div>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Writing a rule that must hold into a skill or an instruction file. There it is a request,<a class="cite" href="#s15" data-f="F8">15</a> and in a long session the model can miss it.<a class="cite" href="#s2" data-f="F16">2</a> Let a permission rule or a hook hold it.</p></aside>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>A skill says "run the tests before you finish", and the agent has skipped it twice. Do you write the line in capitals?</summary><p>No. It must hold every time and a program can check it, so a hook runs the tests when the agent wants to finish,<a class="cite" href="#s23" data-f="F25">23</a> and CI runs them for people, too. In a skill the line stays a request, in capitals too.<a class="cite" href="#s15" data-f="F8">15</a></p></details>
+            <details class="question"><summary>In Claude Code and in ChatGPT, people ask where a parcel is. The carrier has no command line tool, and its many status codes need explaining. What do you add?</summary><p>Two things: an MCP server, because there is no command line tool<a class="cite" href="#s26" data-f="F50">26</a> and one server serves <a href="mcp.html#when-to-use">both applications</a>, and a skill that explains the codes.<a class="cite" href="#s15" data-f="F13">15</a></p></details>
+            <details class="question"><summary>A colleague has written a custom agent that drafts the changelog from the last commits. Do you keep it?</summary><p>Rather make it a skill (point 5): it is a procedure, reads little and needs no fresh eye. A small job with one purpose takes no context of its own.<a class="cite" href="#s8" data-f="F47">8</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="skills.html">Agent skills</a>: write one that the agent picks</li>
+                <li><a href="hooks.html">Hooks</a>: a guard, and what gets past it</li>
+                <li><a href="subagents.html">Subagents</a>: what gets lost in brief and report</li>
+                <li><a href="plugins.html">Plugins</a>: one set for several people and repositories</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S34"><a href="https://antigravity.google/docs/skills" target="_blank" rel="noopener">Agent skills</a>. Google Antigravity. Read Dec 30, 2026.</li>
+                <li id="s2" data-s="S13"><a href="https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more" target="_blank" rel="noopener">Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents</a>. Anthropic, June 18, 2026. Read Dec 30, 2026.</li>
+                <li id="s3" data-s="S62"><a href="https://agentskills.io/what-are-skills" target="_blank" rel="noopener">Agent Skills Overview</a>. Agent Skills. Read Dec 30, 2026.</li>
+                <li id="s4" data-s="S42"><a href="https://code.visualstudio.com/docs/agents/concepts/customization" target="_blank" rel="noopener">Understand agent customization</a>. Microsoft. Read Dec 30, 2026.</li>
+                <li id="s5" data-s="S5"><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks reference</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s6" data-s="S26"><a href="https://learn.chatgpt.com/docs/hooks" target="_blank" rel="noopener">Hooks</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s7" data-s="S3"><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Create custom subagents</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s8" data-s="S52"><a href="https://docs.grok.com/build/agents-window/subagents" target="_blank" rel="noopener">Agents Window subagents</a>. SpaceXSI, Grok Build docs. Read Dec 30, 2026.</li>
+                <li id="s9" data-s="S24"><a href="https://learn.chatgpt.com/docs/agent-configuration/subagents" target="_blank" rel="noopener">Subagents</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s10" data-s="S37"><a href="https://antigravity.google/docs/subagents" target="_blank" rel="noopener">Custom subagents</a>. Google Antigravity. Read Dec 30, 2026.</li>
+                <li id="s11" data-s="S46"><a href="https://docs.github.com/en/copilot/concepts/agents/copilot-cli/comparing-cli-features" target="_blank" rel="noopener">Comparing Copilot customization features</a>. GitHub. Read Dec 30, 2026.</li>
+                <li id="s12" data-s="S6"><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Connect Claude Code to tools via MCP</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s13" data-s="S27"><a href="https://learn.chatgpt.com/docs/extend/mcp" target="_blank" rel="noopener">Model Context Protocol</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s14" data-s="S93"><a href="https://modelcontextprotocol.io/specification/2026-07-28/architecture" target="_blank" rel="noopener">Architecture, MCP specification 2026-07-28</a>. Model Context Protocol. Read Dec 30, 2026.</li>
+                <li id="s15" data-s="S1"><a href="https://code.claude.com/docs/en/features-overview" target="_blank" rel="noopener">Extend Claude Code</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s16" data-s="S2"><a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">Extend Claude with skills</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s17" data-s="S25"><a href="https://learn.chatgpt.com/docs/build-skills" target="_blank" rel="noopener">Build skills</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s18" data-s="S48"><a href="https://docs.github.com/en/copilot/concepts/agents/hooks" target="_blank" rel="noopener">Hooks for GitHub Copilot</a>. GitHub. Read Dec 30, 2026.</li>
+                <li id="s19" data-s="S36"><a href="https://antigravity.google/docs/hooks" target="_blank" rel="noopener">Hooks</a>. Google Antigravity. Read Dec 30, 2026.</li>
+                <li id="s20" data-s="S53"><a href="https://docs.grok.com/build/agents-window/hooks" target="_blank" rel="noopener">Agents Window hooks</a>. SpaceXSI, Grok Build docs. Read Dec 30, 2026.</li>
+                <li id="s21" data-s="S69"><a href="https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/spec_plan.rs" target="_blank" rel="noopener">codex 0.180.0, spec_plan.rs</a>. OpenAI, GitHub. Read Dec 30, 2026.</li>
+                <li id="s22" data-s="S19"><a href="https://code.visualstudio.com/docs/agent-customization/overview" target="_blank" rel="noopener">Customize agents for your workflow</a>. Microsoft. Read Dec 30, 2026.</li>
+                <li id="s23" data-s="S9"><a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s24" data-s="S10"><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Configure permissions</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s25" data-s="S15"><a href="https://learn.chatgpt.com/docs/customization/overview" target="_blank" rel="noopener">Customization</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s26" data-s="S32"><a href="https://antigravity.google/docs/learn/extending-antigravity" target="_blank" rel="noopener">Extending Antigravity</a>. Google Antigravity. Read Dec 30, 2026.</li>
+                <li id="s27" data-s="S7"><a href="https://code.claude.com/docs/en/costs" target="_blank" rel="noopener">Manage costs effectively</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s28" data-s="S65"><a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener">Claude Code changelog</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s29" data-s="S17"><a href="https://learn.chatgpt.com/docs/custom-prompts" target="_blank" rel="noopener">Custom Prompts</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s30" data-s="S49"><a href="https://docs.github.com/en/copilot/concepts/customizations/custom-agents" target="_blank" rel="noopener">Custom agents</a>. GitHub. Read Dec 30, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

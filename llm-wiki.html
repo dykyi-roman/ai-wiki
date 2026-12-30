@@ -239,7 +239,7 @@ exit code 1</code></pre></figure>
 
             <h3 id="protect">Keep the agent's edit tools out of raw/</h3>
             <aside class="mistake"><p class="label">The mistake to catch</p><p>Relying on "never change them" in the instruction file alone. For the model that is a request, and Claude Code does not enforce it.<a class="cite" href="#s5" data-f="F112">5</a></p></aside>
-            <p>In Claude Code a <span data-wiki="permissions-and-sandboxing.html">permission rule</span> in the project's <code>.claude/settings.json</code> stops all built-in tools that edit files:<a class="cite" href="#s6" data-f="F96">6</a></p>
+            <p>In Claude Code a <a href="permissions-and-sandboxing.html">permission rule</a> in the project's <code>.claude/settings.json</code> stops all built-in tools that edit files:<a class="cite" href="#s6" data-f="F96">6</a></p>
             <figure class="code"><figcaption>.claude/settings.json</figcaption><pre><code data-shown="S22">{
   "permissions": {
     "deny": ["Edit(/raw/**)"]

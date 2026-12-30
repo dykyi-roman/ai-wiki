@@ -1,0 +1,45 @@
+Claude Code 2.1.358 and Codex 0.180.0 with a played model
+
+== What stands in the first request of the subagent?
+                          chat  file  AGENTS.md
+Claude Code
+  reviewer, poor brief    no    no    yes
+  reviewer, good brief    yes   no    yes
+  fork, poor brief        yes   yes   yes
+  no type, poor brief     no    no    yes
+  Explore, poor brief     no    no    no
+Codex, reviewer, poor brief
+  gpt-5.5                 no    no    yes
+  gpt-6.3-astra           yes   yes   yes
+  with fork_turns "none"  no    no    yes
+Tools of migration-reviewer: Read, Grep, Glob
+Tools of the fork: those of the main agent
+
+== A call is refused, the report says "No findings."
+Claude Code
+  the subagent reads: No such tool available: Bash
+  the main agent reads: <result>No findings.</result> <tool_uses>1</tool_uses>
+Codex
+  the subagent reads: patch rejected: writing is blocked by read-only sandbox
+  the main agent reads: "completed":"No findings."
+
+== Could the subagent change 001_orders.sql?
+                             edit  sed  script  MCP
+Claude Code, in the agent's file
+  no limit                   yes   yes  yes     yes
+  tools: Read, Grep, Glob    no    no   no      no
+  the same + Bash            no    yes  yes     no
+  the same + memory          yes   no   no      no
+  tool: Read, Grep, Glob     yes   yes  yes     yes
+  Bash(git push *) off       yes   no   no      yes
+  permissionMode: plan       yes   yes  yes     yes
+Claude Code, in the settings
+  deny the file              no    no   yes     yes
+  deny the file, sandbox     no    no   no      yes
+  deny 001_*, sandbox        no    no   yes     yes
+Codex, read-only in the agent's file
+  --sandbox workspace-write  yes   yes  yes     yes
+  --sandbox read-only        no    no   no      yes
+codex exec without --sandbox
+  trusted folder             yes   yes  yes     yes
+  unknown folder             no    no   no      yes

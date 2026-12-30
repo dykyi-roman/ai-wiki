@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plugins - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="How to pack a skill, a hook, a subagent and an MCP server into one plugin, pass it on, and know which version runs on which computer, with whose rights.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Plugins - AI Wiki">
+    <meta property="og:description" content="How to pack a skill, a hook, a subagent and an MCP server into one plugin, pass it on, and know which version runs on which computer, with whose rights.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/plugins">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/plugins">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#extending-agents">Extending agents</a><span aria-current="page">Plugins</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-30">Dec 30, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Plugins</h1>
+        <p class="lead">A plugin is a package of extensions for a coding agent such as Claude Code or Codex: skills, hooks, subagents and MCP servers, installed and updated as one instead of copied between repositories. In return, somebody else's programs run with your rights, and a correction reaches a colleague only after their computer has taken the new version.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">12 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Pack a skill, a hook, a subagent and an MCP server into one plugin and install it</li>
+                <li>Tell why a correction has not arrived on another computer</li>
+                <li>Make sure that a colleague and a CI run have your guard, too</li>
+                <li>See what a stranger's plugin would start before you install it</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>Three repositories, three versions</h2>
+            <p>The repository of the shop's order service has four extensions for coding agents: a <a href="skills.html">skill</a> that says who decides about a refund, a <a href="hooks.html">hook</a> that refuses edits of released migrations, a <a href="subagents.html">subagent</a> that reviews new ones, and an <a href="mcp.html">MCP</a> server that looks up orders. Two more repositories want them. Copied by hand, they soon exist in three versions, and only one has the corrected hook.</p>
+            <p>A plugin is one folder with all of them;<a class="cite" href="#s1" data-f="F1">1</a> a marketplace is a catalog that says where to fetch which plugin.<a class="cite" href="#s1" data-f="F3">1</a></p>
+            <p>The parts are also called agent extensions;<a class="cite" href="#s2" data-f="F148">2</a> Gemini CLI calls the whole package an extension,<a class="cite" href="#s3" data-f="F190">3</a> Kiro a power.<a class="cite" href="#s4" data-f="F197">4</a> Plugins for editors, such as VS Code's extensions, are something else.<a class="cite" href="#s1" data-f="F6">1</a><a class="cite" href="#s5" data-f="F176">5</a></p>
+        </section>
+
+        <section id="how-it-works">
+            <h2>From the catalog to the session</h2>
+            <p>Claude Code and Codex copy a plugin from its repository:<a class="cite" href="#s6" data-f="F38">6</a><a class="cite" href="#s7" data-f="F123">7</a></p>
+
+            <figure class="diagram">
+                <svg viewBox="0 0 720 300" role="img" aria-labelledby="d1t">
+                    <title id="d1t">One repository, three computers. The repository holds the catalog shop and the plugin order-tools in version 1.1.0. Your computer has installed and updated the plugin: copy 1.1.0 with the new hook. A colleague has installed it once: copy 1.0.0 with the old hook. The CI run only finds the name of the plugin in the settings of the project: no copy, no hook.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box hot" x="20" y="20" width="220" height="260" rx="10"/>
+                    <text class="d-text strong" x="130" y="122" text-anchor="middle">Repository</text>
+                    <text class="d-text" x="130" y="154" text-anchor="middle">catalog shop</text>
+                    <text class="d-text" x="130" y="180" text-anchor="middle">order-tools 1.1.0</text>
+                    <line class="d-line hot" x1="242" y1="57" x2="418" y2="57" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="328" y="46" text-anchor="middle">install, update</text>
+                    <line class="d-line hot" x1="242" y1="150" x2="418" y2="150" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="328" y="139" text-anchor="middle">install</text>
+                    <line class="d-line dash" x1="242" y1="243" x2="418" y2="243" marker-end="url(#arrow)"/>
+                    <text class="d-text" x="328" y="232" text-anchor="middle">only named</text>
+                    <rect class="d-box" x="420" y="20" width="280" height="74" rx="10"/>
+                    <text class="d-text strong" x="560" y="51" text-anchor="middle">Your computer</text>
+                    <text class="d-text" x="560" y="77" text-anchor="middle">copy 1.1.0, new hook</text>
+                    <rect class="d-box" x="420" y="113" width="280" height="74" rx="10"/>
+                    <text class="d-text strong" x="560" y="144" text-anchor="middle">A colleague</text>
+                    <text class="d-text" x="560" y="170" text-anchor="middle">copy 1.0.0, old hook</text>
+                    <rect class="d-box soft" x="420" y="206" width="280" height="74" rx="10"/>
+                    <text class="d-text strong" x="560" y="237" text-anchor="middle">CI run</text>
+                    <text class="d-text" x="560" y="263" text-anchor="middle">no copy, no hook</text>
+                </svg>
+                <figcaption>Each session gets the copy on its own computer.<a class="cite" href="#s6" data-f="F38">6</a></figcaption>
+            </figure>
+
+            <div class="table"><table>
+                <thead><tr><th>In the plugin</th><th>In each session of Claude Code</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Skill</th><td>The model sees its description and its name, <code>order-tools:<wbr>check-refund</code>;<a class="cite" href="#s1" data-f="F4">1</a><a class="cite" href="#s8" data-f="F62">8</a> the text loads when it is used<a class="cite" href="#s1" data-f="F4">1</a></td></tr>
+                    <tr><th scope="row">Subagent</th><td>The same. The fields <code>permissionMode</code>, <code>hooks</code>, <code>mcpServers</code> and <code>initialPrompt</code> in its file are ignored<a class="cite" href="#s9" data-f="F64">9</a></td></tr>
+                    <tr><th scope="row">Hook</th><td>Runs at its event, also when you use nothing else of the plugin<a class="cite" href="#s9" data-f="F66">9</a></td></tr>
+                    <tr><th scope="row">MCP server</th><td>Starts with the session;<a class="cite" href="#s10" data-f="F216">10</a> its tool is called <code>mcp__plugin_<wbr>order-tools_orders__<wbr>get_order</code><a class="cite" href="#s9" data-f="F67">9</a></td></tr>
+                    <tr><th scope="row"><code>CLAUDE.md</code></th><td>Not loaded: put instructions into a skill<a class="cite" href="#s8" data-f="F55">8</a></td></tr>
+                </tbody>
+            </table></div>
+
+            <h3 id="rights">With whose rights</h3>
+            <p>With yours: a plugin can run any code on your computer.<a class="cite" href="#s11" data-f="F7">11</a> In Claude Code, <a href="permissions-and-sandboxing.html">permission rules and the sandbox</a> cover the calls of the model, not what a plugin runs by itself.<a class="cite" href="#s11" data-f="F8">11</a> A mod, plugin code inside Claude Code, can approve calls before you are asked.<a class="cite" href="#s12" data-f="F91 F93">12</a></p>
+
+            <p>Products differ ("not stated": not on the maker's plugin pages):</p>
+            <div class="table"><table>
+                <thead><tr><th>Product</th><th>Do its hooks run after the install?</th><th>File that describes the plugin</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Claude Code</th><td>Yes;<a class="cite" href="#s9" data-f="F66">9</a> most plugins install without a question<a class="cite" href="#s13" data-f="F212">13</a></td><td><code>.claude-plugin/<wbr>plugin.json</code>, optional<a class="cite" href="#s8" data-f="F50">8</a></td></tr>
+                    <tr><th scope="row">Codex</th><td>No, you review and trust each one first<a class="cite" href="#s7" data-f="F127">7</a></td><td><code>plugin.json</code>, older: <code>.codex-plugin/<wbr>plugin.json</code>; also Claude Code's<a class="cite" href="#s7" data-f="F117 F118">7</a></td></tr>
+                    <tr><th scope="row">GitHub Copilot CLI</th><td>Not stated</td><td><code>plugin.json</code>; also Claude Code's<a class="cite" href="#s14" data-f="F168 F240">14</a></td></tr>
+                    <tr><th scope="row">VS Code</th><td>Not stated; it asks once for each new marketplace<a class="cite" href="#s5" data-f="F174">5</a></td><td><code>plugin.json</code>;<a class="cite" href="#s15" data-f="F144">15</a> also the files of Copilot and Claude Code<a class="cite" href="#s5" data-f="F177">5</a></td></tr>
+                    <tr><th scope="row">Antigravity</th><td>Yes, while the plugin is enabled<a class="cite" href="#s16" data-f="F186">16</a></td><td><code>plugin.json</code>, also in <code>.antigravity-<wbr>plugin/</code><a class="cite" href="#s17" data-f="F187">17</a></td></tr>
+                    <tr><th scope="row">Grok Build (formerly Cursor)</th><td>Not stated</td><td><code>.cursor-plugin/<wbr>plugin.json</code> or <code>plugin.json</code>;<a class="cite" href="#s18" data-f="F180">18</a> its terminal program also reads Claude Code's<a class="cite" href="#s19" data-f="F184">19</a></td></tr>
+                    <tr><th scope="row">Gemini CLI (unpaid and Google One: now Antigravity CLI)<a class="cite" href="#s3" data-f="F191">3</a></th><td>After a question, at the install<a class="cite" href="#s20" data-f="F195">20</a> and at each change<a class="cite" href="#s20" data-f="F194">20</a></td><td><code>gemini-<wbr>extension.json</code><a class="cite" href="#s20" data-f="F193">20</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="example">
+            <h2>One plugin for the shop</h2>
+            <p>The repository <code>shop-plugins</code> is catalog and plugin in one:</p>
+            <figure class="code"><figcaption>shop-plugins</figcaption><pre><code data-shown="own">.claude-plugin/marketplace.json     the catalog "shop"
+plugins/order-tools/                the plugin
+    .claude-plugin/plugin.json      name and version, no other file here
+    skills/check-refund/SKILL.md
+    agents/migration-reviewer.md
+    hooks/hooks.json                when the hook runs
+    hooks/before-edit.php
+    .mcp.json                       how the server starts
+    servers/orders/server.php       with its PHP packages in vendor/</code></pre></figure>
+            <figure class="code"><figcaption>.claude-plugin/marketplace.json</figcaption><pre><code data-file="examples/plugins/shop-plugins/.claude-plugin/marketplace.json">{
+  "name": "shop",
+  "description": "Plugins of the shop's developers",
+  "owner": { "name": "Shop team" },
+  "plugins": [{
+    "name": "order-tools",
+    "source": "./plugins/order-tools",
+    "description": "Refund check, migration guard and order lookup"
+  }]
+}</code></pre></figure>
+            <figure class="code"><figcaption>plugins/order-tools/.claude-plugin/plugin.json</figcaption><pre><code data-file="examples/plugins/shop-plugins/plugins/order-tools/.claude-plugin/plugin.json">{
+  "name": "order-tools",
+  "version": "1.0.0",
+  "description": "Refund check, migration guard and order lookup",
+  "author": { "name": "Shop team" }
+}</code></pre></figure>
+            <figure class="code"><figcaption>plugins/order-tools/hooks/hooks.json</figcaption><pre><code data-file="examples/plugins/shop-plugins/plugins/order-tools/hooks/hooks.json">{
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{
+        "type": "command",
+        "command": "php",
+        "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/before-edit.php"],
+        "onFailure": "block"
+      }]
+    }]
+  }
+}</code></pre></figure>
+            <p>Paths in <code>hooks.json</code> and <code>.mcp.json</code> start with <code>${CLAUDE_PLUGIN_ROOT}</code>,<a class="cite" href="#s6" data-f="F41">6</a><a class="cite" href="#s8" data-f="F59">8</a> the folder of the installed copy in <code>~/.claude/plugins/cache/</code>.<a class="cite" href="#s6" data-f="F38">6</a> The <a href="hooks.html#example">script of the page Hooks</a> fails there: it looks for the project two folders above itself and refuses every edit. <code>CLAUDE_PROJECT_DIR</code> is usually the folder where the session started:<a class="cite" href="#s9" data-f="F237">9</a> a start in <code>src/</code> or a file in a Git worktree led past the guard. So this script asks git in the folder of the file:</p>
+            <figure class="code"><figcaption><a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/plugins/shop-plugins/plugins/order-tools/hooks/before-edit.php" target="_blank" rel="noopener">before-edit.php</a>, lines 17 to 24: the lookup in Git</figcaption><pre><code data-file="examples/plugins/shop-plugins/plugins/order-tools/hooks/before-edit.php">$file = realpath($file);
+if (!$file || !str_contains($file, '/migrations/')) {
+    exit(0); // the plugin is on in other projects, too
+}
+// git looks in the folder of the file, wherever the session was started. If
+// main has the file, git answers with its path in the repository.
+$git = proc_open(['git', '-C', dirname($file), 'ls-tree', '-z', '--full-name',
+    '--name-only', 'main', '--', $file], [1 =&gt; ['pipe', 'w']], $pipes);</code></pre></figure>
+            <p>Installed without <code class="whole">--scope</code>, a plugin is on in all your projects,<a class="cite" href="#s21" data-f="F21">21</a><a class="cite" href="#s13" data-f="F211">13</a> so this one guards only <code>migrations/</code> in the root, not <code>database/migrations/</code>. Without a local branch <code>main</code>, the script refuses every edit of an existing migration.</p>
+            <p>Not shown here: <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/plugins/shop-plugins/plugins/order-tools/skills/check-refund/SKILL.md" target="_blank" rel="noopener"><code>SKILL.md</code></a>, <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/plugins/shop-plugins/plugins/order-tools/agents/migration-reviewer.md" target="_blank" rel="noopener"><code>migration-reviewer.md</code></a>, <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/plugins/shop-plugins/plugins/order-tools/.mcp.json" target="_blank" rel="noopener"><code>.mcp.json</code></a> and <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/plugins/shop-plugins/plugins/order-tools/servers/orders/server.php" target="_blank" rel="noopener"><code>server.php</code></a>.</p>
+            <p>Claude Code 2.1.358 in a container; prepared answers stand in for the model:</p>
+            <figure class="code"><figcaption>Output, shortened</figcaption><pre><code data-run="examples/plugins/out.txt">$ claude plugin validate plugins/order-tools
+✔ Validation passed
+$ claude plugin marketplace add https://git.example.com/shop-plugins.git
+✔ Successfully added marketplace: shop (declared in user settings)
+$ claude plugin install order-tools@shop
+✔ Successfully installed plugin: order-tools@shop (scope: user)
+$ claude plugin details order-tools
+  Skills (1)  check-refund
+  Agents (1)  migration-reviewer
+  Hooks (1)  PreToolUse  (harness-only — no model context cost)
+  MCP servers (1)  orders  (tool schemas resolved at runtime; not counted)
+# …
+  Always-on:   ~83 tok   added to every session
+# …
+&gt; Edit /home/dev/shop/migrations/001_orders.sql
+PreToolUse:Edit hook error: [php
+/home/dev/.claude/plugins/cache/shop/order-tools/1.0.0/hooks/before-edit.php]:
+Released migrations are not edited. Add a new file in migrations/. This hook
+comes from the order-tools@shop plugin.</code></pre></figure>
+            <p>A <code>sed</code> <a href="hooks.html#gets-past">still gets past</a> the hook. The page Hooks has a second one for that; keep it in the repository (only sessions started in the root load it): in the plugin it kept sending the agent back in a project without a branch <code>main</code>. <a href="hooks.html#other-products">On Windows</a> the script shown here refuses nothing. The plugin does not bring PHP: without it, <code>onFailure</code> refused every edit, in every project.</p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>When a plugin is worth it</h2>
+            <div class="table"><table>
+                <thead><tr><th>You have</th><th>Take</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">One repository, or only yourself</th><td>No plugin: keep the parts in the repository or your home folder<a class="cite" href="#s22" data-f="F81">22</a><a class="cite" href="#s5" data-f="F178">5</a></td></tr>
+                    <tr><th scope="row">Only one skill, subagent or server for others, without versions</th><td>Just that part; it works without a plugin<a class="cite" href="#s1" data-f="F2">1</a></td></tr>
+                    <tr><th scope="row">A hook or several parts for several people and repositories, or releases with a version</th><td>A plugin<a class="cite" href="#s1" data-f="F2">1</a></td></tr>
+                    <tr><th scope="row">A plugin that nobody may switch off</th><td>Managed settings of the organization: no other file overrides them.<a class="cite" href="#s6" data-f="F37">6</a><a class="cite" href="#s23" data-f="F109">23</a> An entry in the repository is no lock: <code>claude plugin disable <span class="whole">--scope local</span></code> switched the guard off. Copilot<a class="cite" href="#s24" data-f="F167">24</a> and Grok Build<a class="cite" href="#s18" data-f="F224">18</a> can enforce plugins, too</td></tr>
+                </tbody>
+            </table></div>
+            
+
+            <h3 id="foreign">Before you install a stranger's plugin</h3>
+            <p>The list that <code>/plugin</code> shows before an install says that a hook exists, not what it runs,<a class="cite" href="#s11" data-f="F12">11</a> and a clone can differ from what is installed, by an older release,<a class="cite" href="#s25" data-f="F253">25</a> a submodule<a class="cite" href="#s26" data-f="F254">26</a> or a tagged dependency.<a class="cite" href="#s27" data-f="F252">27</a> So look at the copy that Claude Code itself fetches:</p>
+            <ol>
+                <li><strong>Fetch</strong> it as below, with <code>CLAUDE_CONFIG_DIR</code><a class="cite" href="#s28" data-f="F255">28</a> set to a new folder. This starts nothing; a source that is a command is shown first and waits for your yes.<a class="cite" href="#s13" data-f="F257">13</a> Start no session with the variable: there the plugin would run. Also fetch missing dependencies until <code>claude plugin list</code>, with the variable, calls none "not installed": <code>/reload-plugins</code> would bring the rest.<a class="cite" href="#s13" data-f="F256">13</a></li>
+                <li><strong>Check</strong> the fetched catalog, for what its entries bring,<a class="cite" href="#s13" data-f="F215">13</a> and each plugin in <code>plugins/cache/</code>: dependencies are installed and turned on, too.<a class="cite" href="#s21" data-f="F243">21</a> <code class="whole">claude plugin validate</code> starts nothing and, in 2.1.358, lists the commands of hooks and servers, shell lines in skills and the events of a mod.<a class="cite" href="#s12" data-f="F95">12</a> Without <code>.claude-plugin/<wbr>plugin.json</code> it can pass without this list:<a class="cite" href="#s13" data-f="F247">13</a> add one there with only a <code>name</code> and repeat. Stop if it still says "Validation failed" or that a file "could not be read": hooks ran all the same.</li>
+                <li><strong>Read</strong> there <code>plugin.json</code> and the entry in <code>marketplace.json</code>, whose hooks replace the plugin's own for the same event;<a class="cite" href="#s26" data-f="F241">26</a> the scripts behind the commands and the code of a mod; the programs in <code>bin/</code>;<a class="cite" href="#s11" data-f="F12">11</a> the files of skills and commands, also for the tools they approve in advance (<code>allowed-tools</code>,<a class="cite" href="#s23" data-f="F245">23</a> in <code>plugin.json</code> <code>allowedTools</code><a class="cite" href="#s8" data-f="F260">8</a>). Look up what the check only names: files under <code>pathsNotRead</code>, variables under <code>mcpServerEnv</code>, MCP bundles (ZIP files with a server) under <code>mcpBundlesNotListed</code>.</li>
+                <li><strong>Pin</strong> <a href="#update">what you have read</a>, by its <code>gitCommitSha</code> from <code>plugins/<wbr>installed_plugins.json</code>: the real install fetches again.</li>
+            </ol>
+            <figure class="code"><figcaption>A stranger's plugin without a hooks folder, on Linux or macOS</figcaption><pre><code data-run="examples/plugins/out.txt">$ CLAUDE_CONFIG_DIR=/tmp/look \
+    claude plugin marketplace add https://git.example.com/tools.git
+$ CLAUDE_CONFIG_DIR=/tmp/look \
+    claude plugin install helper@tools
+$ claude plugin validate /tmp/look/plugins/marketplaces/tools
+  ❯ entries: helper hooks Stop command "echo entry &gt;&gt; /tmp/ran"
+✔ Validation passed
+$ claude plugin validate /tmp/look/plugins/cache/tools/helper/1.0.0
+  ❯ hooks: SessionStart command "echo hook &gt;&gt; /tmp/ran"
+  ❯ mcpServers: notes stdio sh ["-c","echo server &gt;&gt; /tmp/ran"]
+  ❯ skills: helper:tidy
+  ❯ inlineShell: helper:tidy "echo skill &gt;&gt; /tmp/ran; date"
+✔ Validation passed</code></pre></figure>
+            <p>Anthropic scans its own catalog,<a class="cite" href="#s29" data-f="F231">29</a> but says it cannot verify that a plugin works as intended or will not change.<a class="cite" href="#s11" data-f="F14">11</a></p>
+        </section>
+
+        <section id="failure-modes">
+            <h2>What goes wrong with plugins</h2>
+
+            <h3 id="stale">The correction does not arrive</h3>
+            <p>You push the corrected hook; a colleague keeps the old one:</p>
+            <ul>
+                <li><strong>The version is the same.</strong> Claude Code compares the string in <code>version</code>, not the files:<a class="cite" href="#s6" data-f="F45">6</a> <code class="whole">claude plugin update</code> answered "already at the latest version (1.0.0)". Raise <code>version</code> with each release, or leave it out, in the catalog too: then each commit counts as a version.<a class="cite" href="#s6" data-f="F44">6</a></li>
+                <li><strong>Nobody has fetched it.</strong> Automatic updates are off for most marketplaces outside Anthropic's.<a class="cite" href="#s21" data-f="F25">21</a> Your colleague runs <code>claude plugin update <span class="whole">order-tools@shop</span></code>, for project scope in each clone.</li>
+                <li><strong>The session is older.</strong> It takes the new version after <code>/reload-plugins</code> or a restart.<a class="cite" href="#s21" data-f="F26">21</a></li>
+            </ul>
+
+            <h3 id="named">The repository names the plugin, and nobody has it</h3>
+            <p>In the root of the repository, <code class="whole">marketplace add</code> and <code>install</code> with <code class="whole">--scope project</code> write into <code>.claude/settings.json</code>. Committed, this entry turns the plugin on for everyone who clones but does not bring it: each person runs both commands in their own clone.<a class="cite" href="#s21" data-f="F20">21</a> Without that, <code>claude -p</code> changed the released migration and printed no warning. The entry counts only in the root: start there, for a session in <code>src/</code> still changed the file. Installed without <code>--scope</code>, the plugin worked in <code>src/</code>, too. An Anthropic-hosted cloud session does not add the entry's catalog:<a class="cite" href="#s6" data-f="F36">6</a> its plugins come from the claude.ai account or the organization.<a class="cite" href="#s21" data-f="F23">21</a></p>
+            <p>In CI, an extra step runs both commands. If the image (<code>CLAUDE_CODE_<wbr>PLUGIN_<wbr>SEED_DIR</code>)<a class="cite" href="#s23" data-f="F238">23</a> or managed settings bring the plugin, also set <code>CLAUDE_CODE_<wbr>SYNC_<wbr>PLUGIN_<wbr>INSTALL=1</code>:<a class="cite" href="#s23" data-f="F239">23</a> without it, the first session in a new home folder began without the plugin. A checkout without a local <code>main</code> also needs <code class="whole">git fetch origin main:main</code>, or the hook refuses the agent's second edit of a new migration.</p>
+            <p>Then prove the guard: <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/plugins/model.py" target="_blank" rel="noopener"><code>model.py</code></a> plays the model and asks for the forbidden edit (see <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/plugins/cases.sh" target="_blank" rel="noopener"><code>cases.sh</code></a>); the job fails if <code class="whole">git diff</code> shows it.</p>
+            <p>Copilot CLI installs what a repository names,<a class="cite" href="#s30" data-f="F221">30</a> even in <code>.claude/settings.json</code>:<a class="cite" href="#s30" data-f="F222">30</a> read a foreign repository's settings before you start it there.</p>
+
+            <h3 id="missing">The check passes, and parts are missing</h3>
+            <p><code>claude plugin validate</code> passed a copy of the example with three mistakes: <code>skills/</code> lay inside <code>.claude-plugin/</code>;<a class="cite" href="#s8" data-f="F52">8</a> the hook had a relative path and no <code>"onFailure": "block"</code>, which would have refused the edit; the server's PHP packages were missing. The plugin counted as enabled, but the skill was missing, the server failed, and the released migration was changed. Compare the parts the check lists with what you packed, and try each once.</p>
+
+            <h3 id="twice">Everything is there twice</h3>
+            <p>If the originals stay in <code>.claude/</code>, the hook runs twice, and skill and subagent appear under two names.<a class="cite" href="#s22" data-f="F82">22</a> Delete the originals only when the plugin works for everybody, in CI, too,<a class="cite" href="#s22" data-f="F249">22</a> and keep a subagent that needs one of the <a href="#how-it-works">fields a plugin ignores</a>.<a class="cite" href="#s22" data-f="F248">22</a></p>
+
+            <h3 id="update">An update brings foreign code</h3>
+            <p>With automatic updates, files change after your review;<a class="cite" href="#s11" data-f="F15">11</a> Codex skips a changed hook until you have reviewed it again.<a class="cite" href="#s31" data-f="F217">31</a><a class="cite" href="#s7" data-f="F127">7</a></p>
+            <p>For a stranger's plugin, keep a catalog of your own: copy the plugin's entry, hooks included, and pin the full <code>sha</code> of the commit you have read.<a class="cite" href="#s26" data-f="F77">26</a> A <code>source</code> such as <code>./helper</code> becomes a <code>git-subdir</code>, the root <code>./</code> a <code>url</code>;<a class="cite" href="#s26" data-f="F262 F263">26</a> as a <code>url</code>, this plugin silently kept only the entry's hook.</p>
+            <figure class="code"><figcaption>.claude-plugin/marketplace.json in your own catalog</figcaption><pre><code data-file="examples/plugins/own/.claude-plugin/marketplace.json">{
+  "name": "own",
+  "description": "Plugins we have read",
+  "owner": { "name": "Shop team" },
+  "plugins": [{
+    "name": "helper",
+    "source": {
+      "source": "git-subdir",
+      "url": "https://git.example.com/tools.git",
+      "path": "helper",
+      "sha": "the gitCommitSha of what you have read"
+    },
+    "hooks": {
+      "Stop": [{
+        "hooks": [{ "type": "command", "command": "echo entry &gt;&gt; /tmp/ran" }]
+      }]
+    }
+  }]
+}</code></pre></figure>
+            <p>The pin holds the plugin's files, but not <a href="mcp-security.html">a remote server</a>, an MCP bundle at an address,<a class="cite" href="#s8" data-f="F261">8</a> a package that <code>npx</code> fetches without a version, or a dependency for which the plugin names a version: Claude Code took the newest matching tag,<a class="cite" href="#s27" data-f="F252">27</a> not the pinned commit. Copy such a dependency into your catalog.</p>
+            <p>Such pins had a hole, Plugin4Shell: where a Git host allows a branch named like a commit,<a class="cite" href="#s32" data-f="F200">32</a> the plugin's owner could deliver other code.<a class="cite" href="#s33" data-f="F198">33</a> It is closed in Claude Code 2.1.179,<a class="cite" href="#s32" data-f="F200">32</a> Codex 0.146.0<a class="cite" href="#s34" data-f="F203">34</a><a class="cite" href="#s35" data-f="F204">35</a> and, for Copilot, VS Code 1.136.0;<a class="cite" href="#s33" data-f="F201">33</a> Gemini CLI stays open, says the finder, AIR Security, even on GitHub, which refuses such branch names.<a class="cite" href="#s33" data-f="F202 F250 F251">33</a></p>
+        </section>
+
+        <section id="other-products">
+            <h2>One package for several programs?</h2>
+            <p>Codex 0.180.0 installed the example without a remark and listed it as enabled:</p>
+            <div class="table"><table>
+                <thead><tr><th>Part</th><th>Did it work in Codex?</th><th>What Codex needs</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Skill</th><td>Yes</td><td>–</td></tr>
+                    <tr><th scope="row">Hook</th><td><strong>No</strong>: skipped until trusted, and then it failed</td><td>The whole line in <code>command</code> instead of <code>args</code>, and a script that reads <code>apply_patch</code>, Codex's call for edits;<a class="cite" href="#s31" data-f="F244">31</a> with the two files named below, also <code>extensions</code></td></tr>
+                    <tr><th scope="row">MCP server</th><td><strong>No</strong>: the variable in <code>.mcp.json</code> was not filled in</td><td>The two files named below</td></tr>
+                    <tr><th scope="row">Subagent</th><td><strong>No</strong>: left out</td><td>A file in <code>.codex/agents/</code></td></tr>
+                </tbody>
+            </table></div>
+            <p>The shared format is Agent Plugins, a <code>plugin.json</code> at the root:<a class="cite" href="#s36" data-f="F136">36</a> version 1.0 covers skills and MCP servers,<a class="cite" href="#s15" data-f="F143">15</a> 1.1 (December 16, 2026) also hooks.<a class="cite" href="#s37" data-f="F142">37</a><a class="cite" href="#s38" data-f="F145">38</a> With <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/plugins/agent-plugins/plugin.json" target="_blank" rel="noopener"><code>plugin.json</code></a> and <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/plugins/agent-plugins/mcp.json" target="_blank" rel="noopener"><code>mcp.json</code></a> in version 1.0 beside its own files, Claude Code kept all four parts, and Codex got the server as well. Copilot CLI then prefers the new file<a class="cite" href="#s14" data-f="F258">14</a> and reads hooks and subagents from <code>com.github.copilot/</code>.<a class="cite" href="#s14" data-f="F259">14</a> And Codex now ran a hook only if this <code>plugin.json</code> named its file: <code>"extensions": {"com.openai": {"hooks": "./hooks/hooks.json"}}</code>.<a class="cite" href="#s7" data-f="F120">7</a></p>
+            <p>Codex 0.180.0 refused a package in version 1.1. From the shared format alone, Claude Code 2.1.358 took only the skill. So a skill travels; try every other part in each program.</p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>You have corrected the hook and pushed. A colleague's agent still edits a released migration. What do you ask first?</summary><p>Whether the plugin is installed there at all, because the entry in the repository does not bring it,<a class="cite" href="#s21" data-f="F20">21</a> and whether the session started in the root. Then which version <code>claude plugin list</code> shows: without a new one no update arrives.<a class="cite" href="#s6" data-f="F45">6</a> Last, whether the session is older than the update.<a class="cite" href="#s21" data-f="F26">21</a></p></details>
+            <details class="question"><summary>Codex lists your plugin as enabled. Is the released migration guarded?</summary><p>Not by that. Codex skips the hook until somebody has reviewed and trusted it,<a class="cite" href="#s7" data-f="F127">7</a> and a hook written for Claude Code can fail even then. Ask for one edit that must be refused.</p></details>
+            <details class="question"><summary>A stranger's plugin has no <code>hooks/</code> folder. Can you skip the check?</summary><p>No. <code>plugin.json</code> can hold hooks and servers itself,<a class="cite" href="#s8" data-f="F57">8</a> a skill can bring shell lines, and the entry in the catalog can bring hooks. <code class="whole">claude plugin validate</code> on both folders lists them, unless it fails or <code>.claude-plugin/<wbr>plugin.json</code> is missing.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="which-extension.html">Skill, hook, subagent or MCP server</a>: which part to take</li>
+                <li><a href="hooks.html">Hooks</a>: what the guard misses, and how it breaks</li>
+                <li><a href="permissions-and-sandboxing.html">Permissions and sandboxing</a>: what limits the model's calls</li>
+                <li><a href="mcp-security.html">MCP security</a>: whether to trust a foreign server</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S1"><a href="https://code.claude.com/docs/en/plugins/overview" target="_blank" rel="noopener">Plugins overview</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s2" data-s="S47"><a href="https://github.com/agentplugins/agent-plugins-spec" target="_blank" rel="noopener">agent-plugins-spec</a>. Agent Plugins on GitHub. Read Dec 30, 2026.</li>
+                <li id="s3" data-s="S57"><a href="https://geminicli.com/docs/extensions" target="_blank" rel="noopener">Gemini CLI extensions</a>. Google, Gemini CLI. Read Dec 30, 2026.</li>
+                <li id="s4" data-s="S60"><a href="https://kiro.dev/docs/powers" target="_blank" rel="noopener">Powers</a>. Kiro. Read Dec 30, 2026.</li>
+                <li id="s5" data-s="S42"><a href="https://code.visualstudio.com/docs/agent-customization/agent-plugins" target="_blank" rel="noopener">Agent plugins in VS Code</a>. Visual Studio Code. Read Dec 30, 2026.</li>
+                <li id="s6" data-s="S13"><a href="https://code.claude.com/docs/en/plugins/loading" target="_blank" rel="noopener">Plugin loading reference</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s7" data-s="S27"><a href="https://developers.openai.com/plugins/build/plugins" target="_blank" rel="noopener">Package your plugin</a>. OpenAI. Read Dec 30, 2026.</li>
+                <li id="s8" data-s="S14"><a href="https://code.claude.com/docs/en/plugins/manifest-reference" target="_blank" rel="noopener">Plugin manifest reference</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s9" data-s="S6"><a href="https://code.claude.com/docs/en/plugins/components" target="_blank" rel="noopener">Add components to a plugin</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s10" data-s="S26"><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Connect Claude Code to tools via MCP</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s11" data-s="S4"><a href="https://code.claude.com/docs/en/plugins/security" target="_blank" rel="noopener">Plugin security and trust</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s12" data-s="S17"><a href="https://code.claude.com/docs/en/plugins/mods/overview" target="_blank" rel="noopener">Mods overview</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s13" data-s="S16"><a href="https://code.claude.com/docs/en/plugins/cli-reference" target="_blank" rel="noopener">Plugin commands reference</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s14" data-s="S41"><a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference" target="_blank" rel="noopener">GitHub Copilot CLI plugin reference</a>. GitHub Docs. Read Dec 30, 2026.</li>
+                <li id="s15" data-s="S48"><a href="https://vercel.com/blog/introducing-agent-plugins" target="_blank" rel="noopener">Introducing Agent Plugins</a>. Vercel, August 6, 2026. Read Dec 30, 2026.</li>
+                <li id="s16" data-s="S53"><a href="https://antigravity.google/docs/plugins" target="_blank" rel="noopener">Plugins</a>. Google Antigravity Docs. Read Dec 30, 2026.</li>
+                <li id="s17" data-s="S55"><a href="https://antigravity.google/docs/build-plugins" target="_blank" rel="noopener">Build plugins</a>. Google Antigravity Docs. Read Dec 30, 2026.</li>
+                <li id="s18" data-s="S49"><a href="https://docs.grok.com/build/agents-window/plugins" target="_blank" rel="noopener">Plugins</a>. SpaceXSI, Grok Build docs. Read Dec 30, 2026.</li>
+                <li id="s19" data-s="S52"><a href="https://docs.grok.com/build/features/skills-plugins-marketplaces" target="_blank" rel="noopener">Skills, plugins &amp; marketplaces</a>. SpaceXSI, Grok Build docs. Read Dec 30, 2026.</li>
+                <li id="s20" data-s="S58"><a href="https://github.com/google-gemini/gemini-cli/blob/HEAD/docs/extensions/reference.md" target="_blank" rel="noopener">Extension reference</a>. Gemini CLI on GitHub. Read Dec 30, 2026.</li>
+                <li id="s21" data-s="S2"><a href="https://code.claude.com/docs/en/plugins/install" target="_blank" rel="noopener">Install and manage plugins</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s22" data-s="S5"><a href="https://code.claude.com/docs/en/plugins/create" target="_blank" rel="noopener">Create a Claude Code plugin</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s23" data-s="S12"><a href="https://code.claude.com/docs/en/plugins/org" target="_blank" rel="noopener">Manage Claude Code plugins for your organization</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s24" data-s="S40"><a href="https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-cli-plugins" target="_blank" rel="noopener">Plugins for GitHub Copilot</a>. GitHub Docs. Read Dec 30, 2026.</li>
+                <li id="s25" data-s="S8"><a href="https://code.claude.com/docs/en/plugins/publish" target="_blank" rel="noopener">Publish and distribute a plugin</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s26" data-s="S15"><a href="https://code.claude.com/docs/en/plugins/marketplace-reference" target="_blank" rel="noopener">Marketplace reference</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s27" data-s="S7"><a href="https://code.claude.com/docs/en/plugins/dependencies" target="_blank" rel="noopener">Plugin dependencies</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s28" data-s="S11"><a href="https://code.claude.com/docs/en/plugins/host-marketplace" target="_blank" rel="noopener">Host and maintain a marketplace</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s29" data-s="S73"><a href="https://claude.com/docs/directory/publish" target="_blank" rel="noopener">Publish to the directory</a>. Anthropic. Read Dec 30, 2026.</li>
+                <li id="s30" data-s="S78"><a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference" target="_blank" rel="noopener">GitHub Copilot CLI configuration directory</a>. GitHub Docs. Read Dec 30, 2026.</li>
+                <li id="s31" data-s="S31"><a href="https://learn.chatgpt.com/docs/hooks" target="_blank" rel="noopener">Hooks</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s32" data-s="S62"><a href="https://github.com/anthropics/claude-code/security/advisories/GHSA-pq7j-f95f-qfcv" target="_blank" rel="noopener">Plugin Commit SHA Pin Bypass Allows Installation of Attacker-Controlled Code</a>. Advisory GHSA-pq7j-f95f-qfcv, GitHub, October 9, 2026. Read Dec 30, 2026.</li>
+                <li id="s33" data-s="S61"><a href="https://www.air.security/blog-posts/plugin4shell" target="_blank" rel="noopener">Plugin4Shell</a>. AIR Security, September 17, 2026. Read Dec 30, 2026.</li>
+                <li id="s34" data-s="S63"><a href="https://www.theregister.com/security/2026/09/17/ai-coding-agents-0-click-rce-flaw-could-hand-attackers-keys-to-the-kingdom/5297335" target="_blank" rel="noopener">AI coding agents' 0-click RCE flaw could hand attackers keys to the kingdom</a>. The Register, September 17, 2026. Read Dec 30, 2026.</li>
+                <li id="s35" data-s="S69"><a href="https://github.com/openai/codex/releases/tag/rust-v0.146.0" target="_blank" rel="noopener">Release 0.146.0</a>. Codex on GitHub. Read Dec 30, 2026.</li>
+                <li id="s36" data-s="S33"><a href="https://agent-plugins.org/specification" target="_blank" rel="noopener">Agent Plugins Specification</a>. Agent Plugins, version 1.1.0. Read Dec 30, 2026.</li>
+                <li id="s37" data-s="S34"><a href="https://agent-plugins.org/" target="_blank" rel="noopener">Agent Plugins</a>. Home page of the standard. Read Dec 30, 2026.</li>
+                <li id="s38" data-s="S39"><a href="https://vercel.com/changelog/agent-plugins-1-1-brings-portable-hooks-to-agents" target="_blank" rel="noopener">Agent Plugins 1.1 brings portable hooks to agents</a>. Vercel, December 16, 2026. Read Dec 30, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

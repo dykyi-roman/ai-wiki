@@ -80,7 +80,7 @@
 
             <aside class="key-idea">
                 <p class="label">Key idea</p>
-                <p>An instruction file is text for the model and stops nothing. What must hold every time becomes a <a href="hooks.html">hook</a> (a program of yours that runs at a fixed event), a <span data-wiki="permissions-and-sandboxing.html">permission rule</span> that the product enforces,<a class="cite" href="#s7" data-f="F54">7</a> or a check in CI.</p>
+                <p>An instruction file is text for the model and stops nothing. What must hold every time becomes a <a href="hooks.html">hook</a> (a program of yours that runs at a fixed event), a <a href="permissions-and-sandboxing.html">permission rule</a> that the product enforces,<a class="cite" href="#s7" data-f="F54">7</a> or a check in CI.</p>
             </aside>
         </section>
 
@@ -181,12 +181,12 @@
             <ul>
                 <li><strong>It must hold every time and can be checked:</strong> a hook, a permission rule<a class="cite" href="#s7" data-f="F54">7</a> or a CI check; a line only explains it.</li>
                 <li><strong>The agent reads it in the code anyway,<a class="cite" href="#s7" data-f="F206">7</a> or a linter reports it:<a class="cite" href="#s6" data-f="F93">6</a></strong> no line.</li>
-                <li><strong>It is a procedure with several steps:</strong> a <a href="skills.html">skill</a>,<a class="cite" href="#s3" data-f="F38">3</a> loaded when needed.</li>
+                <li><strong>A procedure, or long details only some tasks need:</strong> a <a href="skills.html">skill</a>,<a class="cite" href="#s3" data-f="F38">3</a><a class="cite" href="#s7" data-f="F216">7</a> loaded when needed.</li>
                 <li><strong>It is only for you:</strong> your personal file, such as <code>~/.claude/CLAUDE.md</code>,<a class="cite" href="#s3" data-f="F13">3</a> <code>~/.codex/AGENTS.md</code><a class="cite" href="#s4" data-f="F40">4</a> or <code>~/.copilot/copilot-instructions.md</code>.<a class="cite" href="#s9" data-f="F188">9</a> <code>CLAUDE.local.md</code>, meant for one project,<a class="cite" href="#s3" data-f="F15">3</a> switches every <code>AGENTS.md</code> off for you unless the setting <a href="#project-instructions">"Project instructions"</a> loads both.<a class="cite" href="#s3" data-f="F205">3</a></li>
                 <li><strong>It concerns one product that loads its own file beside <code>AGENTS.md</code>:</strong> the product's file, such as <code>.claude/rules/claude-code.md</code>.<a class="cite" href="#s3" data-f="F212">3</a></li>
                 <li><strong>It holds for one folder, such as a monorepo package:</strong> a file there (Codex: start there), and a short one in the root.<a class="cite" href="#s1" data-f="F6">1</a><a class="cite" href="#s27" data-f="F156">27</a></li>
                 <li><strong>It holds for certain files, and your products have <a href="#paths">rules with a path</a>:</strong> such a rule.</li>
-                <li><strong>Everything else:</strong> <code>AGENTS.md</code> in the root. With Claude Code alone, <code>CLAUDE.md</code> does the same job.</li>
+                <li><strong>Everything else:</strong> <code>AGENTS.md</code> in the root. With Claude Code alone, <code>CLAUDE.md</code> is enough.</li>
             </ul>
         </section>
 
@@ -238,7 +238,7 @@ src/Payment/AGENTS.md
         <section id="confusions">
             <h2>What gets mixed up?</h2>
             <ul>
-                <li><strong>Rules.</strong> In Codex an experimental <code>.rules</code> file decides which commands may run outside their closed area, the <span data-wiki="permissions-and-sandboxing.html">sandbox</span>.<a class="cite" href="#s30" data-f="F50 F51">30</a> In the other products a rules file is text for the model.</li>
+                <li><strong>Rules.</strong> In Codex an experimental <code>.rules</code> file decides which commands may run outside their closed area, the <a href="permissions-and-sandboxing.html">sandbox</a>.<a class="cite" href="#s30" data-f="F50 F51">30</a> In the other products a rules file is text for the model.</li>
                 <li><strong>Memory.</strong> Anthropic's documentation also calls <code>CLAUDE.md</code> a memory file.<a class="cite" href="#s3" data-f="F155">3</a> Claude Code's auto memory,<a class="cite" href="#s3" data-f="F174">3</a> Codex memories<a class="cite" href="#s31" data-f="F167">31</a> and Copilot Memory<a class="cite" href="#s32" data-f="F170 F171">32</a> are <a href="agent-memory.html">notes the agent writes for itself</a>, no place for team rules.<a class="cite" href="#s31" data-f="F168">31</a></li>
                 <li><strong>The closest file wins.</strong> So says agents.md.<a class="cite" href="#s1" data-f="F5">1</a> Most products in the table join all files, and of two contradicting lines Claude may pick either.<a class="cite" href="#s3" data-f="F36">3</a> A file in a subfolder should add, not contradict.</li>
             </ul>

@@ -1,0 +1,1 @@
+CREATE TABLE orders (id VARCHAR(16) PRIMARY KEY, total_cents INT NOT NULL);

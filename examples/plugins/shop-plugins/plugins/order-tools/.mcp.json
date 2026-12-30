@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "orders": {
+      "command": "php",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/servers/orders/server.php"]
+    }
+  }
+}

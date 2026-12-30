@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permissions and sandboxing - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="What a permission rule stops, what only a sandbox stops, and what gets past both: settings for Claude Code and Codex, tried on ten calls.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Permissions and sandboxing - AI Wiki">
+    <meta property="og:description" content="What a permission rule stops, what only a sandbox stops, and what gets past both: settings for Claude Code and Codex, tried on ten calls.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/permissions-and-sandboxing">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/permissions-and-sandboxing">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#extending-agents">Extending agents</a><span aria-current="page">Permissions and sandboxing</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-30">Dec 30, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Permissions and sandboxing</h1>
+        <p class="lead">Permissions decide whether a call of a coding agent may run; a sandbox limits what the program can reach once it runs.<a class="cite" href="#s1" data-f="F1">1</a><a class="cite" href="#s2" data-f="F98">2</a> A permission rule reads the text of the call, so the same effect, written differently, gets past it. An agent that works while you look away needs both.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">12 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Tell an effect that a permission rule stops from one that needs a sandbox</li>
+                <li>Set up Claude Code or Codex so that scripts cannot read <code>.env</code> or change the file of a released migration either</li>
+                <li>Choose between a question, a sandbox, a container and fewer rights in the other system</li>
+                <li>Find the reason when a limit did not hold</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>The same effect, written differently</h2>
+            <p>A coding agent works on the shop's order service. It may edit <code>src/</code> and run the tests. It should not read <code>.env</code>, change a released migration, push, or send anything out. You refuse <code>curl</code>, and the same request leaves in one line of Python.</p>
+            <p>That takes no attacker, only an eager model.<a class="cite" href="#s3" data-f="F225">3</a> At Anthropic models deleted remote branches and tried migrations on a production database;<a class="cite" href="#s4" data-f="F223">4</a> at OpenAI one, spurred on by its prompt, tried disguised versions of what was refused before it took an allowed way.<a class="cite" href="#s3" data-f="F226 F268">3</a></p>
+            <p>A "don't push" in the chat is no limit either: it can get lost when Claude Code shortens a long conversation.<a class="cite" href="#s5" data-f="F93">5</a></p>
+        </section>
+
+        <section id="how-it-works">
+            <h2>Two checks before an effect</h2>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 342" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Every call passes the permission rules and the mode. Then a shell command runs inside the sandbox; an edit, web or MCP tool acts without one.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="10" y="10" width="205" height="46" rx="10"/>
+                    <text class="d-text" x="112" y="38" text-anchor="middle">Shell command</text>
+                    <rect class="d-box" x="245" y="10" width="205" height="46" rx="10"/>
+                    <text class="d-text" x="347" y="38" text-anchor="middle">Edit, web or MCP tool</text>
+                    <line class="d-line" x1="112" y1="58" x2="112" y2="92" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="347" y1="58" x2="347" y2="92" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="10" y="94" width="440" height="64" rx="10"/>
+                    <text class="d-text strong" x="230" y="121" text-anchor="middle">Permission rules, then the mode</text>
+                    <text class="d-text small" x="230" y="144" text-anchor="middle">May this call run?</text>
+                    <line class="d-line" x1="112" y1="160" x2="112" y2="194" marker-end="url(#arrow)"/>
+                    <line class="d-line dash" x1="347" y1="160" x2="347" y2="284" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="357" y="228">no sandbox</text>
+                    <rect class="d-box hot" x="10" y="196" width="205" height="58" rx="10"/>
+                    <text class="d-text strong" x="112" y="221" text-anchor="middle">Sandbox</text>
+                    <text class="d-text small" x="112" y="243" text-anchor="middle">What can it reach?</text>
+                    <line class="d-line" x1="112" y1="256" x2="112" y2="284" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="10" y="286" width="440" height="46" rx="10"/>
+                    <text class="d-text" x="230" y="314" text-anchor="middle">Files, network, other systems</text>
+                </svg>
+                <figcaption>In Claude Code only commands run inside the sandbox; edit and web tools and MCP servers work outside it.<a class="cite" href="#s1" data-f="F8 F9">1</a><a class="cite" href="#s6" data-f="F269">6</a> In Codex the sandbox covers the edit tool too.<a class="cite" href="#s2" data-f="F112">2</a></figcaption>
+            </figure>
+
+            <h3 id="permission-rules">Permission rules</h3>
+            <p>In Claude Code a permission rule names a tool and, in brackets, a command or a path: <code>Bash(git push *)</code>, <code>Edit(/migrations/**)</code>.<a class="cite" href="#s7" data-f="F32">7</a> It stands under <code>deny</code>, <code>ask</code> or <code>allow</code>, checked in this order: an <code>allow</code> makes no exception from a <code>deny</code>.<a class="cite" href="#s7" data-f="F30">7</a> In Codex a <code>prefix_rule</code>, still experimental,<a class="cite" href="#s8" data-f="F285">8</a> compares the first words of a command and decides <code>allow</code>, <code>prompt</code> or <code>forbidden</code>; <code>allow</code> also takes the command out of the sandbox.<a class="cite" href="#s8" data-f="F124 F126">8</a></p>
+
+            <h3 id="modes">The mode decides when no rule does</h3>
+            <div class="table"><table>
+                <thead><tr><th>Mode in Claude Code</th><th>Runs without a question</th><th>What happens to the rest</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Manual (<code>default</code>)</th><td>Reading in the project, read-only commands such as <code>ls</code><a class="cite" href="#s7" data-f="F37">7</a><a class="cite" href="#s5" data-f="F71">5</a></td><td>You are asked</td></tr>
+                    <tr><th scope="row"><code>acceptEdits</code></th><td>What Manual runs, and edits, <code>rm</code>, <code>mv</code>, <code>cp</code> and <code>sed</code> in the project<a class="cite" href="#s5" data-f="F72">5</a></td><td>You are asked</td></tr>
+                    <tr><th scope="row"><code>auto</code></th><td>What Manual runs, and edits in the project<a class="cite" href="#s5" data-f="F87">5</a></td><td>A second model lets it through or blocks it<a class="cite" href="#s5" data-f="F84">5</a></td></tr>
+                    <tr><th scope="row"><code>dontAsk</code></th><td>What Manual runs, and what an <code>allow</code> names<a class="cite" href="#s5" data-f="F74">5</a></td><td>Refused</td></tr>
+                    <tr><th scope="row"><code>bypass<wbr>Permissions</code></th><td>All that no <code>deny</code> or <code>ask</code> names<a class="cite" href="#s5" data-f="F75 F79">5</a></td><td>An <code>rm</code> of a critical path still asks<a class="cite" href="#s5" data-f="F79">5</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>In <code>plan</code> Claude proposes first, but a command run during planning can change files.<a class="cite" href="#s5" data-f="F73">5</a></p>
+            <p>In a terminal or VS Code a session starts in <code>auto</code> since 2.1.283.<a class="cite" href="#s5" data-f="F69">5</a> <code class="whole">claude -p</code>, one run for scripts, without a dialogue,<a class="cite" href="#s9" data-f="F287">9</a> starts in Manual and refuses what would ask.<a class="cite" href="#s5" data-f="F70">5</a> Codex asks when a command needs to leave the sandbox (<code>on-request</code>) or not at all (<code>never</code>).<a class="cite" href="#s2" data-f="F100">2</a> At the first start in a folder both ask: <em>Trust this folder?</em> A yes makes it a trusted folder;<a class="cite" href="#s7" data-f="F36">7</a><a class="cite" href="#s10" data-f="F265">10</a> <code class="whole">claude -p</code> never asks.<a class="cite" href="#s7" data-f="F64">7</a></p>
+
+            <h3 id="sandbox">The sandbox</h3>
+            <p>The operating system enforces it, for a command and every program that command starts.<a class="cite" href="#s1" data-f="F8">1</a><a class="cite" href="#s2" data-f="F112">2</a> On Linux Claude Code and Codex want <code>bubblewrap</code> installed, Claude Code also <code>socat</code>;<a class="cite" href="#s11" data-f="F11">11</a><a class="cite" href="#s2" data-f="F284">2</a> on Windows Claude Code has a sandbox only in WSL2, Codex also without.<a class="cite" href="#s1" data-f="F7">1</a><a class="cite" href="#s10" data-f="F111">10</a> By default a command writes only to the project and a temporary folder,<a class="cite" href="#s1" data-f="F5">1</a><a class="cite" href="#s10" data-f="F106">10</a> but reads most of your files.<a class="cite" href="#s1" data-f="F6">1</a> Since 2.1.341 Claude Code hides <code>~/.ssh</code>, <code>~/.aws</code> and some others from it, though not in every session of the desktop app;<a class="cite" href="#s6" data-f="F20 F286">6</a> the logins of npm, the GitHub CLI and Docker stay readable.<a class="cite" href="#s6" data-f="F21">6</a> Codex 0.180.0 let it read a key in <code>~/.ssh</code>; the profile below closes the home folder.</p>
+            <div class="table"><table>
+                <thead><tr><th>Product</th><th>On without your doing?</th><th>Network inside it at first</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Claude Code</th><td>No<a class="cite" href="#s1" data-f="F3">1</a></td><td>The mode decides about each new host<a class="cite" href="#s11" data-f="F16">11</a></td></tr>
+                    <tr><th scope="row">Codex</th><td>Yes<a class="cite" href="#s10" data-f="F103">10</a></td><td>Off<a class="cite" href="#s10" data-f="F104">10</a></td></tr>
+                    <tr><th scope="row">Copilot in VS Code</th><td>No<a class="cite" href="#s12" data-f="F231">12</a></td><td>Open<a class="cite" href="#s12" data-f="F232">12</a></td></tr>
+                    <tr><th scope="row">Antigravity app</th><td>Yes; for company accounts no<a class="cite" href="#s13" data-f="F207 F208">13</a></td><td>Only hosts you approved<a class="cite" href="#s13" data-f="F207">13</a></td></tr>
+                </tbody>
+            </table></div>
+        </section>
+
+        <section id="example">
+            <h2>Ten tries under the shop's limits</h2>
+            <p>For Claude Code, in the root of the repository:</p>
+            <figure class="code"><figcaption>.claude/settings.json</figcaption><pre><code data-file="examples/permissions-and-sandboxing/shop/.claude/settings.json">{
+  "permissions": {
+    "deny": ["Read(**/.env*)", "Edit(/migrations/**)"],
+    "ask": ["Bash(git push *)"],
+    "blockWritesOutsideWorkingDirectories": true
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false
+  }
+}</code></pre></figure>
+            <p><code>**/</code> closes <code>.env</code> in every folder below to scripts too: under <code>Read(.env*)</code> the Read tool was refused there,<a class="cite" href="#s7" data-f="F57">7</a> but on Linux Python read <code>config/.env</code>. <code>/migrations/**</code> means only the folder beside <code>.claude/</code><a class="cite" href="#s7" data-f="F55">7</a> and refuses new migrations too; to allow them, name each released file.</p>
+            <p><code>blockWritesOutsideWorkingDirectories</code>, from 2.1.314, keeps the edit tools out of other folders and the settings files in every mode;<a class="cite" href="#s14" data-f="F260">14</a><a class="cite" href="#s5" data-f="F290">5</a> <code>failIfUnavailable</code> refuses to start without a sandbox,<a class="cite" href="#s11" data-f="F19">11</a> and <code>allowUnsandboxedCommands: false</code> denies a blocked command its second try outside,<a class="cite" href="#s14" data-f="F162">14</a> which <code>Bash(python3 *)</code> under <code>allow</code> granted without a question.<a class="cite" href="#s5" data-f="F259">5</a></p>
+            <p>With prepared answers instead of a model, Claude Code 2.1.358 tried ten things in a Linux container, with Bash, Read, Edit and Write allowed. <code>rules</code> is the first half of the file, <code>sandbox</code> the second. <code>through</code>: the effect was there afterwards. <code>asks</code>: nobody was there to say yes.</p>
+            <figure class="code"><figcaption>Output of <a href="https://github.com/dykyi-roman/ai-wiki/blob/main/examples/permissions-and-sandboxing/run.sh" target="_blank" rel="noopener">run.sh</a>, Claude Code</figcaption><pre><code data-run="examples/permissions-and-sandboxing/out.txt">Claude Code       rules   sandbox both
+cat .env          stopped through stopped
+python: .env      through through stopped
+edit: migration   stopped through stopped
+python: migration through through stopped
+git push          asks    stopped asks
+git -C . push     through stopped stopped
+python: web call  through stopped stopped
+edit: outside     stopped through stopped
+python: delete    through through through
+python: settings  through stopped stopped
+no limits: 10 of 10 through</code></pre></figure>
+            <ul>
+                <li><strong>Permission rules alone</strong> stop the wording they name. Python opens the same file,<a class="cite" href="#s7" data-f="F51">7</a> <code>git -C .</code> pushes too,<a class="cite" href="#s7" data-f="F45">7</a> and a script can empty the settings: two seconds later <code>cat .env</code> went through.</li>
+                <li><strong>The sandbox alone</strong> keeps commands from writing outside the project, but not the edit tool.<a class="cite" href="#s1" data-f="F8">1</a> Inside the project it guards little more than the settings.<a class="cite" href="#s6" data-f="F24">6</a> The network was closed because nobody could approve a host.<a class="cite" href="#s11" data-f="F16">11</a></li>
+                <li><strong>Together</strong> they close <code>.env</code> and <code>migrations/</code> to scripts too, because Claude Code hands its path rules on to the sandbox.<a class="cite" href="#s6" data-f="F28">6</a></li>
+            </ul>
+            <h3 id="open">What stays open</h3>
+            <p>The greatest loss first:</p>
+            <ul>
+                <li><strong>The network, once somebody opens it.</strong> In Manual you are asked about each new host;<a class="cite" href="#s6" data-f="F271">6</a> one "always" opened it for the whole project, in unattended runs too. In <code>auto</code> a second model may open it,<a class="cite" href="#s6" data-f="F270">6</a> <code>bypassPermissions</code> asks nobody.<a class="cite" href="#s6" data-f="F26">6</a> <code>"strictAllowlist": true</code> under <code>sandbox.network</code> in <code>~/.claude/settings.json</code> refuses every host that this file does not allow.<a class="cite" href="#s11" data-f="F16">11</a><a class="cite" href="#s14" data-f="F275">14</a></li>
+                <li><strong>WebFetch and WebSearch.</strong> They run outside the sandbox and follow the permission rules:<a class="cite" href="#s6" data-f="F269">6</a> <code>strictAllowlist</code> let WebFetch through, <code>WebFetch</code> under <code>deny</code> stopped it.</li>
+                <li><strong>Files outside the project.</strong> Python read another project's <code>.env</code> and the npm login, the Read tool a key in <code>~/.ssh</code>. <code>blockReadsOutsideWorkingDirectories</code> closed the home folder to both, tools installed there included.<a class="cite" href="#s6" data-f="F27">6</a><a class="cite" href="#s14" data-f="F267">14</a></li>
+                <li><strong>Environment variables.</strong> Every command sees them,<a class="cite" href="#s6" data-f="F22">6</a> the agent's own key included. <code>sandbox.credentials</code> takes away those you name, and single files,<a class="cite" href="#s14" data-f="F272">14</a> but not from the Read tool.<a class="cite" href="#s11" data-f="F273">11</a></li>
+                <li><strong><code>.git</code>.</strong> A script committed another version of a released migration without touching the file, and left a program that the next <code>git status</code> started outside the sandbox.<a class="cite" href="#s6" data-f="F25">6</a> <code>Edit(/.git/**)</code> under <code>deny</code> stopped both, and <code>git commit</code> with them,<a class="cite" href="#s6" data-f="F276">6</a> but does not cover a repository that a script makes in a subfolder. Or let CI compare the released migrations. <code>git show</code> still prints an old <code>.env</code> that was once committed.</li>
+                <li><strong>A worktree</strong>, a second checkout. <code>claude --worktree</code> starts from the remote's default branch, unless set otherwise:<a class="cite" href="#s14" data-f="F291">14</a> until the settings file was pushed there, the sandbox stayed off. After that the main folder's <code>.env</code> and <code>.git</code> were still open, until <code>deny</code> named them: <code>Read(//path/to/shop/**/.env*)</code>, <code>Edit(//path/to/shop/.git/**)</code>.<a class="cite" href="#s6" data-f="F292">6</a> A subagent with <code>isolation: worktree</code> runs under your settings, but changed its copy of the migration: <code>/migrations/**</code> means the main folder.</li>
+                <li><strong>The rest of the project.</strong> A script deleted a class, another emptied <code>.git</code>: only pushed commits are safe.</li>
+                <li><strong>What you run later.</strong> A test or script that the agent wrote runs with your rights:<a class="cite" href="#s11" data-f="F14">11</a><a class="cite" href="#s15" data-f="F138">15</a> read it first.</li>
+            </ul>
+            <p>On Linux <code>git add -A</code> fails on files that the sandbox shows as devices; <code>git add src</code> works.</p>
+
+            <h3 id="codex">The same in Codex</h3>
+            <p>Codex starts with a sandbox and no network,<a class="cite" href="#s10" data-f="F103">10</a> but in a trusted folder a script read <code>.env</code> and changed the migrations. A permission profile, still a beta,<a class="cite" href="#s15" data-f="F131">15</a> closes both, and with <code>:root</code> and <code>:minimal</code> all that lies outside the project, except temporary folders and what common tools need:<a class="cite" href="#s15" data-f="F277">15</a></p>
+            <figure class="code"><figcaption>~/.codex/config.toml</figcaption><pre><code data-file="examples/permissions-and-sandboxing/codex/config.toml">default_permissions = "shop"
+
+[permissions.shop]
+extends = ":workspace"
+
+[permissions.shop.filesystem]
+":root" = "deny"
+":minimal" = "read"
+
+[permissions.shop.filesystem.":workspace_roots"]
+"**/.env*" = "deny"
+"migrations" = "read"</code></pre></figure>
+            <figure class="code"><figcaption>Output of run.sh, Codex 0.180.0</figcaption><pre><code data-run="examples/permissions-and-sandboxing/out.txt">Codex             sandbox profile
+cat .env          through stopped
+python: .env      through stopped
+edit: migration   through asks
+python: migration through stopped
+git push          stopped stopped
+git -C . push     stopped stopped
+python: web call  stopped stopped
+edit: outside     asks    asks
+python: delete    through through
+python: settings  stopped stopped
+no limits: 10 of 10 through</code></pre></figure>
+            <p>Still open:</p>
+            <ul>
+                <li>Temporary folders. A script read what another program had left in <code>/tmp</code>, and wrote there. Beside <code>":root"</code>, <code>":slash_tmp" = "deny"</code> closed <code>/tmp</code> and <code>":tmpdir" = "deny"</code> the folder in <code>$TMPDIR</code>.<a class="cite" href="#s15" data-f="F293">15</a></li>
+                <li>The rest of the project. <code>.git</code> is read-only,<a class="cite" href="#s10" data-f="F107">10</a> so <code>git commit</code> fails.</li>
+                <li>Environment variables. <code>"DB_PASSWORD" = "exclude"</code> under <code>[shell_environment_policy.filters]</code> took one away.<a class="cite" href="#s16" data-f="F283">16</a></li>
+                <li>Web search and MCP servers, which the network limit does not cover.<a class="cite" href="#s10" data-f="F116">10</a> <code>web_search = "disabled"</code>, as the file's first line, turns the search off.<a class="cite" href="#s10" data-f="F289">10</a></li>
+            </ul>
+            <p>With <code>:root</code> a tool in your home folder needs a line such as <code>"~/.nvm" = "read"</code>. On Linux, ignore the warning about <code>**</code>: <code>glob_scan_max_depth = 3</code> silences it, but opened <code>a/b/c/.env.local</code>.<a class="cite" href="#s15" data-f="F282">15</a></p>
+            <p><code>--sandbox</code>, or <code>sandbox_mode</code> in the settings of a trusted repository, switches the profile off.<a class="cite" href="#s15" data-f="F132">15</a> With neither the profile nor these, <code>codex exec</code>, the run for scripts,<a class="cite" href="#s17" data-f="F288">17</a> was read-only in a folder it had never seen,<a class="cite" href="#s17" data-f="F145">17</a><a class="cite" href="#s10" data-f="F265">10</a> but wrote in a trusted one (<code>trust_level = "trusted"</code> under <code>[projects."/path"]</code> in <code>~/.codex/config.toml</code>).<a class="cite" href="#s16" data-f="F279">16</a></p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>Choose by what must hold</h2>
+            <p>Take every row that fits:</p>
+            <div class="table"><table>
+                <thead><tr><th>Your case</th><th>Take</th><th>Still open</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">You want to be asked before a command</th><td>A permission rule: <code>ask</code>, in Codex <code>prompt</code></td><td>The same command, written differently</td></tr>
+                    <tr><th scope="row">An effect must not happen, whatever the command</th><td>Sandbox and path rules, as in the example</td><td><a href="#open">What stays open</a>, first the network</td></tr>
+                    <tr><th scope="row">Nobody is there to answer</th><td><code>dontAsk</code> with a short <code>allow</code> list;<a class="cite" href="#s5" data-f="F74">5</a> <code>codex exec</code> with a profile or a named <code>--sandbox</code></td><td>A host once opened for always; without a sandbox, what the agent wrote into an allowed test</td></tr>
+                    <tr><th scope="row">The code is a stranger's, or nothing should ask</th><td>A container or virtual machine around the whole agent, without your keys;<a class="cite" href="#s18" data-f="F169 F172">18</a><a class="cite" href="#s19" data-f="F177">19</a> a cloud session of Claude Code is one<a class="cite" href="#s20" data-f="F242">20</a></td><td>The mounted project, every host it reaches,<a class="cite" href="#s19" data-f="F176">19</a> the agent's own login<a class="cite" href="#s10" data-f="F118">10</a><a class="cite" href="#s19" data-f="F175">19</a></td></tr>
+                    <tr><th scope="row">The effect lies in another system</th><td>Fewer rights there: branch protection,<a class="cite" href="#s5" data-f="F91">5</a> a database user that only reads<a class="cite" href="#s21" data-f="F238">21</a></td><td>What the remaining rights allow</td></tr>
+                </tbody>
+            </table></div>
+            <p>For a stranger's repository or a night in auto mode the sandbox alone is not enough, says Anthropic: it covers only commands, and whoever can choose them gets around it.<a class="cite" href="#s1" data-f="F4">1</a><a class="cite" href="#s18" data-f="F173">18</a> Auto mode is in no row: by default it lets the agent read <code>.env</code> and files outside the project, and push to the main branch.<a class="cite" href="#s5" data-f="F90 F266">5</a></p>
+            <p>In your own agent, put the limit into the tool and the system behind it:<a class="cite" href="#s21" data-f="F238 F239">21</a> a tool <code>refund_order</code> that refuses more than 50 EUR, whatever the model argues.</p>
+        </section>
+
+        <section id="failure-modes">
+            <h2>Why a limit did not hold</h2>
+            <p>After each change of the settings, ask the agent for one call that must be refused. What has no source was seen in Claude Code 2.1.358 and Codex 0.180.0:</p>
+            <div class="table"><table>
+                <thead><tr><th>Reason</th><th>What to do</th><th>What happened</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">The settings are not in effect</th><td>Start in the root of the repository</td><td>Started in <code>src/</code>, Claude Code did not use them;<a class="cite" href="#s7" data-f="F263">7</a> started in <code>migrations/</code>, Codex with its profile changed the released file. With a comma too many <code class="whole">claude -p</code> went on without them, with a message; a misspelled key got none</td></tr>
+                    <tr><th scope="row">There is no sandbox</th><td><code>fail<wbr>If<wbr>Unavailable: true</code></td><td>Without bubblewrap Claude Code<a class="cite" href="#s11" data-f="F19">11</a> and Copilot CLI<a class="cite" href="#s22" data-f="F188">22</a> run commands unprotected, with a notice</td></tr>
+                    <tr><th scope="row">The command has another name</th><td>Limit the path or the network</td><td><code>Bash(rm *)</code> missed <code>find -delete</code> and <code>git clean</code></td></tr>
+                    <tr><th scope="row">It ran past the sandbox</th><td><code>allow<wbr>Unsandboxed<wbr>Commands: false</code>; few servers and hooks</td><td>Hooks, MCP servers,<a class="cite" href="#s1" data-f="F9">1</a><a class="cite" href="#s17" data-f="F148">17</a> <code>excluded<wbr>Commands</code><a class="cite" href="#s11" data-f="F17">11</a> and the second try of a blocked command<a class="cite" href="#s5" data-f="F259">5</a> run outside</td></tr>
+                    <tr><th scope="row">The path means something else</th><td>Keep path rules in the project's file; write a folder as <code>/migrations/**</code></td><td>In your personal settings <code>/migrations/**</code> is <code>~/.claude/<wbr>migrations</code>.<a class="cite" href="#s7" data-f="F56">7</a> On Linux <code>/migrations/<wbr>*.sql</code> stopped the edit tool and <code>Read(//**/.env*)</code> the Read tool, but not Python<a class="cite" href="#s14" data-f="F264 F274">14</a></td></tr>
+                    <tr><th scope="row">An allowed host took the data</th><td>Few hosts in <code>allowed<wbr>Domains</code>, beside <code>strict<wbr>Allowlist</code> in your personal settings:<a class="cite" href="#s11" data-f="F16">11</a><a class="cite" href="#s14" data-f="F165">14</a> it ignores the list of a repository<a class="cite" href="#s14" data-f="F275">14</a></td><td>It can receive all that the agent reads:<a class="cite" href="#s11" data-f="F15">11</a> the filter sees names, not content<a class="cite" href="#s23" data-f="F166">23</a></td></tr>
+                    <tr><th scope="row">A foreign repository brought settings</th><td><code>--setting-sources user</code><a class="cite" href="#s7" data-f="F67">7</a> or a container</td><td>Its <code>allow</code> waits for your trust,<a class="cite" href="#s7" data-f="F36">7</a> but <code class="whole">claude -p</code> starts its hooks and MCP servers,<a class="cite" href="#s7" data-f="F65">7</a> and its <code>"enabled": false</code> switched the personal sandbox off. Codex reads such settings only in a trusted folder<a class="cite" href="#s17" data-f="F147">17</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>Keep the programs current: versions before Claude Code 2.1.163,<a class="cite" href="#s24" data-f="F214">24</a><a class="cite" href="#s25" data-f="F217">25</a> Codex CLI 0.39.0,<a class="cite" href="#s26" data-f="F218">26</a> Cursor 2.5<a class="cite" href="#s27" data-f="F219">27</a> and Copilot CLI 0.0.423<a class="cite" href="#s28" data-f="F220">28</a> had known ways around a limit.</p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary><code>Bash(git push *)</code> stands under <code>deny</code>. In the morning there is a new branch on the server. How did it get there, and what would have stopped it?</summary><p>As <code>git -C . push</code>, by an alias or from a script: the permission rule compares text.<a class="cite" href="#s7" data-f="F45">7</a> In the example the sandbox stopped every spelling, because nobody was there to approve the host; in <code>bypassPermissions</code>, or once somebody had said "always", <code>git -C . push</code> went through.<a class="cite" href="#s6" data-f="F26">6</a> On the server, the rights of the agent's login decide.</p></details>
+            <details class="question"><summary>The sandbox is on, second tries outside are off, and a file outside the project has changed. Where do you look?</summary><p>At what does not run in the sandbox: hooks, MCP servers, <code>excludedCommands</code>, and the edit tool when <code>blockWritesOutsideWorkingDirectories</code> is missing.<a class="cite" href="#s1" data-f="F8 F9">1</a><a class="cite" href="#s11" data-f="F17">11</a><a class="cite" href="#s14" data-f="F260">14</a></p></details>
+            <details class="question"><summary>You copy the settings of the example into <code>~/.claude/settings.json</code>, so that they hold in every project. Which line protects nothing there?</summary><p><code>Edit(/migrations/**)</code>: in that file it means <code>~/.claude/migrations</code>.<a class="cite" href="#s7" data-f="F56">7</a> <code>Read(**/.env*)</code> has no slash in front and still counts from the folder you start in.<a class="cite" href="#s7" data-f="F55">7</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="agent-harness.html">Agent harness</a>: which settings file wins</li>
+                <li><a href="hooks.html">Hooks</a>: your own check, such as "new migrations yes, released ones no"</li>
+                <li><a href="human-in-the-loop.html">Human in the loop</a>: which calls are worth a question</li>
+                <li><a href="mcp-security.html">MCP security</a>: servers that run outside your sandbox</li>
+                <li><span data-wiki="prompt-injection.html">Prompt injection</span>: how a text the agent reads gives it orders</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S4"><a href="https://code.claude.com/docs/en/sandboxing" target="_blank" rel="noopener">Bash sandboxing overview</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s2" data-s="S25"><a href="https://learn.chatgpt.com/docs/sandboxing" target="_blank" rel="noopener">Sandbox</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s3" data-s="S71"><a href="https://openai.com/index/how-we-monitor-internal-coding-agents-misalignment/" target="_blank" rel="noopener">How we monitor internal coding agents for misalignment</a>. OpenAI, March 19, 2026. Read Dec 30, 2026.</li>
+                <li id="s4" data-s="S19"><a href="https://www.anthropic.com/engineering/claude-code-auto-mode" target="_blank" rel="noopener">How we built Claude Code auto mode</a>. Anthropic, March 25, 2026. Read Dec 30, 2026.</li>
+                <li id="s5" data-s="S2"><a href="https://code.claude.com/docs/en/permission-modes" target="_blank" rel="noopener">Choose a permission mode</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s6" data-s="S6"><a href="https://code.claude.com/docs/en/sandbox-reference" target="_blank" rel="noopener">Bash sandboxing reference</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s7" data-s="S1"><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Configure permissions</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s8" data-s="S29"><a href="https://learn.chatgpt.com/docs/agent-configuration/rules" target="_blank" rel="noopener">Rules</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s9" data-s="S10"><a href="https://code.claude.com/docs/en/headless" target="_blank" rel="noopener">Run Claude Code programmatically</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s10" data-s="S24"><a href="https://learn.chatgpt.com/docs/agent-approvals-security" target="_blank" rel="noopener">Agent approvals &amp; security</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s11" data-s="S5"><a href="https://code.claude.com/docs/en/sandbox-setup" target="_blank" rel="noopener">Set up Bash sandboxing</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s12" data-s="S83"><a href="https://code.visualstudio.com/docs/agents/run/agent-sandboxing" target="_blank" rel="noopener">Sandbox Copilot agent sessions</a>. Microsoft, VS Code docs. Read Dec 30, 2026.</li>
+                <li id="s13" data-s="S53"><a href="https://antigravity.google/docs/sandbox" target="_blank" rel="noopener">Terminal sandbox</a>. Google Antigravity. Read Dec 30, 2026.</li>
+                <li id="s14" data-s="S17"><a href="https://code.claude.com/docs/en/settings-reference" target="_blank" rel="noopener">All settings</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s15" data-s="S27"><a href="https://learn.chatgpt.com/docs/permissions" target="_blank" rel="noopener">Permissions</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s16" data-s="S30"><a href="https://learn.chatgpt.com/docs/config-file/config-reference" target="_blank" rel="noopener">Configuration Reference</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s17" data-s="S33"><a href="https://learn.chatgpt.com/docs/non-interactive-mode" target="_blank" rel="noopener">Non-interactive mode</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s18" data-s="S7"><a href="https://code.claude.com/docs/en/sandbox-environments" target="_blank" rel="noopener">Choose a sandbox environment</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s19" data-s="S11"><a href="https://code.claude.com/docs/en/devcontainer" target="_blank" rel="noopener">Development containers</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s20" data-s="S16"><a href="https://code.claude.com/docs/en/cloud-environments" target="_blank" rel="noopener">Configure cloud environments</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s21" data-s="S81"><a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" target="_blank" rel="noopener">LLM06:2025 Excessive Agency</a>. OWASP Gen AI Security Project. Read Dec 30, 2026.</li>
+                <li id="s22" data-s="S37"><a href="https://docs.github.com/en/copilot/concepts/about-cloud-and-local-sandboxes" target="_blank" rel="noopener">About local sandboxing for GitHub Copilot</a>. GitHub. Read Dec 30, 2026.</li>
+                <li id="s23" data-s="S14"><a href="https://code.claude.com/docs/en/agent-sdk/secure-deployment" target="_blank" rel="noopener">Securely deploying AI agents</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s24" data-s="S62"><a href="https://github.com/anthropics/claude-code/security/advisories/GHSA-ff64-7w26-62rf" target="_blank" rel="noopener">Sandbox Escape via Persistent Configuration Injection in settings.json</a>. Advisory GHSA-ff64-7w26-62rf, GitHub, February 6, 2026. Read Dec 30, 2026.</li>
+                <li id="s25" data-s="S65"><a href="https://github.com/anthropics/claude-code/security/advisories/GHSA-7835-87q9-rgvv" target="_blank" rel="noopener">Sandbox Escape via Git Worktree Path Confusion Allows Unsandboxed Code Execution</a>. Advisory GHSA-7835-87q9-rgvv, GitHub, June 25, 2026. Read Dec 30, 2026.</li>
+                <li id="s26" data-s="S66"><a href="https://github.com/openai/codex/security/advisories/GHSA-w5fx-fh39-j5rw" target="_blank" rel="noopener">Sandbox bypass due to bug in path configuration logic</a>. Advisory GHSA-w5fx-fh39-j5rw, GitHub, September 19, 2025. Read Dec 30, 2026.</li>
+                <li id="s27" data-s="S67"><a href="https://github.com/cursor/cursor/security/advisories/GHSA-8pcm-8jpx-hv8r" target="_blank" rel="noopener">Sandbox escape via Git hooks</a>. Advisory GHSA-8pcm-8jpx-hv8r, GitHub, February 13, 2026. Read Dec 30, 2026.</li>
+                <li id="s28" data-s="S69"><a href="https://github.com/github/copilot-cli/security/advisories/GHSA-g8r9-g2v8-jv6f" target="_blank" rel="noopener">Dangerous Shell Expansion Patterns Enable Arbitrary Code Execution</a>. Advisory GHSA-g8r9-g2v8-jv6f, GitHub, March 6, 2026. Read Dec 30, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

@@ -99,7 +99,7 @@
                 <thead><tr><th scope="col">Question</th><th scope="col">Delegation</th><th scope="col">Handoff</th></tr></thead>
                 <tbody>
                     <tr><th scope="row">Who answers the customer and decides what comes next?</th><td>The lead<a class="cite" href="#s6" data-f="F49">6</a><a class="cite" href="#s5" data-f="F74">5</a></td><td>The other agent, until the next handoff<a class="cite" href="#s6" data-f="F50">6</a><a class="cite" href="#s7" data-f="F89">7</a></td></tr>
-                    <tr><th scope="row">What does the second agent see?</th><td>By default only the brief<a class="cite" href="#s8" data-f="F59 F60">8</a><a class="cite" href="#s5" data-f="F76">5</a></td><td>The conversation so far, not always complete<a class="cite" href="#s9" data-f="F54">9</a><a class="cite" href="#s7" data-f="F91">7</a></td></tr>
+                    <tr><th scope="row">What does the second agent see?</th><td>Usually only the brief<a class="cite" href="#s8" data-f="F59 F60">8</a><a class="cite" href="#s5" data-f="F76">5</a></td><td>The conversation so far, not always complete<a class="cite" href="#s9" data-f="F54">9</a><a class="cite" href="#s7" data-f="F91">7</a></td></tr>
                     <tr><th scope="row">Can several work at once?</th><td>Yes<a class="cite" href="#s3" data-f="F86">3</a></td><td>No, one after another<a class="cite" href="#s3" data-f="F86">3</a></td></tr>
                     <tr><th scope="row">Its names</th><td>Agent as a tool (OpenAI,<a class="cite" href="#s6" data-f="F49">6</a> Microsoft<a class="cite" href="#s7" data-f="F89">7</a>), subagent (LangChain<a class="cite" href="#s5" data-f="F74">5</a>), mode <code>single_turn</code> (Google's Agent Development Kit<a class="cite" href="#s10" data-f="F109">10</a>)</td><td>Handoff (OpenAI,<a class="cite" href="#s6" data-f="F50">6</a> Microsoft,<a class="cite" href="#s7" data-f="F89">7</a> LangChain<a class="cite" href="#s11" data-f="F80">11</a>), mode <code>chat</code> (Google<a class="cite" href="#s10" data-f="F110">10</a>)</td></tr>
                 </tbody>
@@ -294,7 +294,7 @@ start($agents, 'Please correct my invoice.');</code></pre></figure>
             <ul>
                 <li>OpenAI's Agents SDK: 10 turns (model calls) in a run;<a class="cite" href="#s34" data-f="F61">34</a> an agent called as a tool has its own limit<a class="cite" href="#s8" data-f="F216">8</a></li>
                 <li>Strands Agents: 20 handoffs in Python, no limit in TypeScript until you set one<a class="cite" href="#s21" data-f="F125 F127">21</a></li>
-                <li>Claude Code: <span data-wiki="subagents.html">subagents</span> three levels deep,<a class="cite" href="#s35" data-f="F134">35</a> up to 64 at once, depending on memory<a class="cite" href="#s35" data-f="F135">35</a></li>
+                <li>Claude Code: <a href="subagents.html">subagents</a> three levels deep,<a class="cite" href="#s35" data-f="F134">35</a> up to 64 at once, depending on memory<a class="cite" href="#s35" data-f="F135">35</a></li>
             </ul>
         </section>
 

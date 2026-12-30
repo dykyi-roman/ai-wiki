@@ -118,7 +118,7 @@
 
         <section id="steps">
             <h2>What a good step looks like</h2>
-            <p>A step may go to a <span data-wiki="subagents.html">subagent</span>, a helper model with its own conversation that knows nothing else. Anthropic's research system gives each one an objective, an output format, guidance on tools, and boundaries;<a class="cite" href="#s13" data-f="F44">13</a> without them, agents did work twice or left gaps.<a class="cite" href="#s13" data-f="F45">13</a> Add a proof that a person can check:<a class="cite" href="#s14" data-f="F36">14</a></p>
+            <p>A step may go to a <a href="subagents.html">subagent</a>, a helper model with its own conversation that knows nothing else. Anthropic's research system gives each one an objective, an output format, guidance on tools, and boundaries;<a class="cite" href="#s13" data-f="F44">13</a> without them, agents did work twice or left gaps.<a class="cite" href="#s13" data-f="F45">13</a> Add a proof that a person can check:<a class="cite" href="#s14" data-f="F36">14</a></p>
             <figure class="code"><figcaption>The refund step</figcaption><pre><code data-shown="own">Objective:  Refund A-1042. It contains the recalled lamp.
 Output:     One line: refunded, or why not.
 Tools:      get_order to look, refund_order to pay.
@@ -292,7 +292,7 @@ stopped after 3 plans, a person takes over</code></pre></figure>
                 </tbody>
             </table></div>
             <p>Claude Code has a display mode called fullscreen, the default for many new users since May 6, 2026; <code>/tui</code> prints whether it is on.<a class="cite" href="#s25" data-f="F139">25</a> There, in a terminal at least 110 columns wide, <code>/plan</code> can open a sidebar instead: plan mode stays off, Shift+Tab skips it, and Claude can edit while it plans.<a class="cite" href="#s16" data-f="F7 F128">16</a></p>
-            <aside class="mistake"><p class="label">The mistake to catch</p><p>Taking plan mode for a lock. In Claude Code<a class="cite" href="#s16" data-f="F5">16</a> and Grok Build<a class="cite" href="#s21" data-f="F24">21</a> a shell command can get past it. What must not change belongs behind <span data-wiki="permissions-and-sandboxing.html">permissions or a sandbox</span>, limits that a program enforces.</p></aside>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Taking plan mode for a lock. In Claude Code<a class="cite" href="#s16" data-f="F5">16</a> and Grok Build<a class="cite" href="#s21" data-f="F24">21</a> a shell command can get past it. What must not change belongs behind <a href="permissions-and-sandboxing.html">permissions or a sandbox</a>, limits that a program enforces.</p></aside>
 
             <h3 id="plan-files">Plans that outlive a session</h3>
             <p>OpenAI's recipe for Codex (October 2025, now archived) keeps the plan in a file with progress, surprises and decisions,<a class="cite" href="#s14" data-f="F35">14</a> enough for an agent to restart.<a class="cite" href="#s14" data-f="F34">14</a> When agents built a copy of claude.ai, Anthropic kept the list of over 200 features<a class="cite" href="#s26" data-f="F38 F137">26</a> in JSON, which the model was less likely to change wrongly than Markdown.<a class="cite" href="#s26" data-f="F39">26</a> More: <a href="agent-memory.html">agent memory</a>. Planning from written requirements is <span data-wiki="spec-driven-development.html">spec-driven development</span>.</p>

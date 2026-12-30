@@ -234,7 +234,7 @@ Validation failed for refunds:
 
         <section id="security">
             <h2>What a stranger's skill may do</h2>
-            <p>Reusable skills come from repositories, through installers such as GitHub's <code>gh skill</code> (preview)<a class="cite" href="#s5" data-f="F75">5</a> or Vercel's <code>npx skills</code>,<a class="cite" href="#s23" data-f="F167">23</a> or in a <span data-wiki="plugins.html">plugin</span>, a package of several extensions. A malicious skill can make the agent call tools or run code against its stated purpose;<a class="cite" href="#s4" data-f="F175">4</a> hidden instructions work as in <a href="mcp-security.html">poisoned tool descriptions</a>.</p>
+            <p>Reusable skills come from repositories, through installers such as GitHub's <code>gh skill</code> (preview)<a class="cite" href="#s5" data-f="F75">5</a> or Vercel's <code>npx skills</code>,<a class="cite" href="#s23" data-f="F167">23</a> or in a <a href="plugins.html">plugin</a>, a package of several extensions. A malicious skill can make the agent call tools or run code against its stated purpose;<a class="cite" href="#s4" data-f="F175">4</a> hidden instructions work as in <a href="mcp-security.html">poisoned tool descriptions</a>.</p>
             <p>A skill can also bring its own permission. Claude Code 2.1.358 ran a skill <code>report</code> from the repository in Manual mode, which asks before most actions,<a class="cite" href="#s24" data-f="F218 F219">24</a> with nobody at the screen (<code>claude -p</code>), in a folder nobody had trusted:</p>
             <div class="table"><table>
                 <thead><tr><th scope="col">Case</th><th scope="col">What happened</th></tr></thead>
@@ -267,7 +267,7 @@ Validation failed for refunds:
             <p>Signs that it is time: you keep pasting the same steps, or a part of <code>CLAUDE.md</code> has grown into a procedure.<a class="cite" href="#s2" data-f="F105">2</a> Take something else when</p>
             <ul>
                 <li>almost every task needs the rule: an instruction file;<a class="cite" href="#s5" data-f="F78">5</a></li>
-                <li>it must hold every time: a hook,<a class="cite" href="#s2" data-f="F142">2</a> because a model can skip an instruction;</li>
+                <li>it must hold every time: a hook<a class="cite" href="#s2" data-f="F142">2</a> or a <a href="permissions-and-sandboxing.html">permission rule</a>, because a model can skip an instruction;</li>
                 <li>a system is out of reach: a tool or an <a href="mcp.html">MCP server</a> does things, a skill says how.</li>
             </ul>
             <p>The benchmark SkillsBench (June 2026) has 87 tasks from eight fields, scored by fixed tests,<a class="cite" href="#s29" data-f="F204">29</a> and compared 18 pairs of model and <a href="agent-harness.html">harness</a>, the program around it. With skills prepared by people they solved 50.5% on average, without skills 33.9%;<a class="cite" href="#s29" data-f="F149">29</a> in software engineering the gain was 11.6 points,<a class="cite" href="#s29" data-f="F152">29</a> and 13 tasks went worse.<a class="cite" href="#s29" data-f="F151">29</a> Skills that the model had written itself, tried with three pairs and often unused, left it 8.1 to 11.5 points below working without any.<a class="cite" href="#s29" data-f="F150 F211">29</a></p>
@@ -293,7 +293,7 @@ Validation failed for refunds:
             <ul>
                 <li><a href="instruction-files.html">CLAUDE.md, AGENTS.md and other instruction files</a>: the text of every session</li>
                 <li><a href="hooks.html">Hooks</a>: for what must hold every time</li>
-                <li><span data-wiki="which-extension.html">Skill, hook, subagent or MCP server</span>: which of the four to take</li>
+                <li><a href="which-extension.html">Skill, hook, subagent or MCP server</a>: which of the four to take</li>
                 <li><a href="mcp-security.html">MCP security</a>: the same attack in tool descriptions</li>
             </ul>
         </section>

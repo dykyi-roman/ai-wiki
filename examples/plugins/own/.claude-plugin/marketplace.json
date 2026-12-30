@@ -1,0 +1,19 @@
+{
+  "name": "own",
+  "description": "Plugins we have read",
+  "owner": { "name": "Shop team" },
+  "plugins": [{
+    "name": "helper",
+    "source": {
+      "source": "git-subdir",
+      "url": "https://git.example.com/tools.git",
+      "path": "helper",
+      "sha": "the gitCommitSha of what you have read"
+    },
+    "hooks": {
+      "Stop": [{
+        "hooks": [{ "type": "command", "command": "echo entry >> /tmp/ran" }]
+      }]
+    }
+  }]
+}

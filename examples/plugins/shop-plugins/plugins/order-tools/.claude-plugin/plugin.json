@@ -1,0 +1,6 @@
+{
+  "name": "order-tools",
+  "version": "1.0.0",
+  "description": "Refund check, migration guard and order lookup",
+  "author": { "name": "Shop team" }
+}

@@ -29,6 +29,10 @@
     <url><loc>https://aiwi.pages.dev/instruction-files</loc></url>
     <url><loc>https://aiwi.pages.dev/skills</loc></url>
     <url><loc>https://aiwi.pages.dev/hooks</loc></url>
+    <url><loc>https://aiwi.pages.dev/subagents</loc></url>
+    <url><loc>https://aiwi.pages.dev/which-extension</loc></url>
+    <url><loc>https://aiwi.pages.dev/plugins</loc></url>
+    <url><loc>https://aiwi.pages.dev/permissions-and-sandboxing</loc></url>
     <url><loc>https://aiwi.pages.dev/llm-apis</loc></url>
     <url><loc>https://aiwi.pages.dev/mcp</loc></url>
     <url><loc>https://aiwi.pages.dev/mcp-security</loc></url>

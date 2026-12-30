@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": ["Read(**/.env*)", "Edit(/migrations/**)"],
+    "ask": ["Bash(git push *)"],
+    "blockWritesOutsideWorkingDirectories": true
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false
+  }
+}

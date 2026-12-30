@@ -298,7 +298,7 @@ not refunded: order A-1047 has changed</code></pre></figure>
             <div class="table"><table>
                 <thead><tr><th>Guard</th><th>Enough when</th><th>What it leaves open</th></tr></thead>
                 <tbody>
-                    <tr><th scope="row">A limit, an undo, or a <span data-wiki="permissions-and-sandboxing.html">sandbox</span>, which closes off files and network</th><td>The worst that fits inside is bearable. In Anthropic's own use a sandbox cut Claude Code's questions by 84% (2025)<a class="cite" href="#s21" data-f="F88">21</a></td><td>Mistakes inside the bounds</td></tr>
+                    <tr><th scope="row">A limit, an undo, or a <a href="permissions-and-sandboxing.html">sandbox</a>, which closes off files and network</th><td>The worst that fits inside is bearable. In Anthropic's own use a sandbox cut Claude Code's questions by 84% (2025)<a class="cite" href="#s21" data-f="F88">21</a></td><td>Mistakes inside the bounds</td></tr>
                     <tr><th scope="row">A second model as reviewer, such as Claude Code's auto mode<a class="cite" href="#s2" data-f="F66">2</a></th><td>Calls are many and a miss is bearable</td><td>17% of 52 calls that overstepped the task, in Anthropic's test (March 2026, Sonnet 4.6).<a class="cite" href="#s22" data-f="F74 F75">22</a> No replacement for careful human review on high-stakes infrastructure, it says<a class="cite" href="#s22" data-f="F76">22</a></td></tr>
                     <tr><th scope="row">One yes for a <a href="planning.html">plan</a></th><td>The steps are known before the first one runs, and a program holds the run to them</td><td>What a step finds out on the way</td></tr>
                     <tr><th scope="row">One yes per call</th><td>A mistake costs much or cannot be undone</td><td>A person who no longer looks</td></tr>
@@ -323,7 +323,7 @@ not refunded: order A-1047 has changed</code></pre></figure>
                 <thead><tr><th>What goes wrong</th><th>How it shows</th><th>What helps</th></tr></thead>
                 <tbody>
                     <tr><th scope="row">The rule stands only in the prompt</th><td>Actions without a question. In July 2025 Replit's coding agent deleted a production database although told to wait for approval, its user reported<a class="cite" href="#s33" data-f="F164 F165">33</a></td><td>A gate in code</td></tr>
-                    <tr><th scope="row">Another way leads to the same effect</th><td>A large refund at the payment service without a question. In Claude Code a ban on <code>rm *</code> misses <code>/bin/rm</code><a class="cite" href="#s11" data-f="F55">11</a></td><td>The gate in the service that acts</td></tr>
+                    <tr><th scope="row">Another way leads to the same effect</th><td>A large refund at the payment service without a question. In Claude Code a ban on <code>rm *</code> misses <code>find -delete</code><a class="cite" href="#s11" data-f="F55">11</a></td><td>The gate in the service that acts</td></tr>
                     <tr><th scope="row">"Always allow" reaches too far</th><td>The questions stop. In OpenAI's Agents SDK a saved yes for the local shell tool can also hold for another agent's tool of that name<a class="cite" href="#s8" data-f="F36">8</a></td><td>One yes per call</td></tr>
                     <tr><th scope="row">The gate hangs or crashes</th><td>Calls without a recorded answer. In Claude Code a command hook that times out or crashes does not stop the call<a class="cite" href="#s12" data-f="F61 F200">12</a></td><td><code>onFailure: "block"</code>, from v2.1.295<a class="cite" href="#s12" data-f="F61 F198">12</a></td></tr>
                     <tr><th scope="row">Nobody is there</th><td>The run waits, in LangGraph without a limit,<a class="cite" href="#s7" data-f="F23">7</a> or the action is denied, as in unattended runs of Claude Code<a class="cite" href="#s12" data-f="F62">12</a></td><td>An end date; a report of what was not done</td></tr>
@@ -344,7 +344,7 @@ not refunded: order A-1047 has changed</code></pre></figure>
                 <li><a href="durable-agents.html">Durable agents</a>: how the run survives the wait and pays once</li>
                 <li><a href="tool-calling.html#execution">Tool calling</a>: the checks before every call</li>
                 <li><a href="agent-patterns.html">Agent patterns</a>: the other patterns, side by side</li>
-                <li><span data-wiki="permissions-and-sandboxing.html">Permissions and sandboxing</span>: limits that need no question</li>
+                <li><a href="permissions-and-sandboxing.html">Permissions and sandboxing</a>: limits that need no question</li>
                 <li><a href="a2a.html">A2A</a>: when a remote agent needs a yes</li>
             </ul>
         </section>

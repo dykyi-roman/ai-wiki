@@ -10,7 +10,7 @@
         en: {
             contents: 'Contents', closeMenu: 'Hide contents', openMenu: 'Show contents', planned: 'planned', allPages: 'All pages',
             map: 'Map', levels: 'Levels', patterns: 'Patterns', labs: 'Labs', languages: 'Languages', sections: 'Sections of the wiki',
-            light: 'Switch to the light theme', dark: 'Switch to the dark theme', onThisPage: 'On this page', copy: 'Copy', copied: 'Copied',
+            light: 'Switch to the light theme', dark: 'Switch to the dark theme', onThisPage: 'On this page', copy: 'Copy', copied: 'Copied', more: 'Scroll right',
             search: 'Search', searchHint: 'Page, term or product', close: 'Close', results: 'Search results',
             searchStart: 'Type a word, for example MCP. Arrow keys move through the list, Enter opens a page.',
             basic: 'Basic', intermediate: 'Intermediate', advanced: 'Advanced', all: 'All', showLevel: 'Show the pages of one level', searching: 'Searching the text of the pages…',
@@ -385,12 +385,31 @@
         main.querySelectorAll('.before li').forEach((n) => n.replaceChildren(el('span', {}, ...n.childNodes)));
         main.querySelectorAll('[data-icon]').forEach((n) => n.prepend(icon(n.dataset.icon)));
 
+        /* ---------- wide tables and pictures ---------- */
+        // Wider than its frame, as on a phone: the arrow keys can scroll it, and a button at the right edge shows that there is more, until the end is in view.
+        main.querySelectorAll('.table, figure.diagram').forEach((frame) => {
+            const more = press('chevron', t.more, 'more', () => frame.scrollBy({ left: frame.clientWidth * 0.6 }));
+            const box = el('div', { className: 'wide' });
+            more.hidden = true;
+            frame.replaceWith(box);
+            box.append(frame, more);
+            const look = () => {
+                if (frame.scrollWidth > frame.clientWidth) frame.tabIndex = 0; else frame.removeAttribute('tabindex');
+                const end = frame.scrollWidth - frame.clientWidth - frame.scrollLeft < 8;
+                if (end && document.activeElement === more) frame.focus({ preventScroll: true }); // the button goes, the keyboard stays here
+                more.hidden = end;
+            };
+            frame.addEventListener('scroll', look, { passive: true });
+            const size = new ResizeObserver(look);
+            size.observe(frame);
+            size.observe(frame.firstElementChild); // a font that arrives late can widen a table in a frame that keeps its size
+        });
+
         /* ---------- code ---------- */
         // Order matters: a comment or a string is taken whole, so words inside it stay plain.
         const TOKENS = /(\/\*[\s\S]*?\*\/|(?<![:\w])\/\/[^\n]*|(?<=^|\s)#(?!\[)[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(abstract|as|async|await|break|case|catch|class|const|continue|def|do|echo|elif|else|export|extends|false|final|finally|fn|for|foreach|from|function|if|implements|import|in|instanceof|interface|let|match|namespace|new|None|null|private|protected|public|readonly|return|self|static|throw|true|True|False|try|use|var|void|while|yield)\b|\b(\d[\d_.]*)\b/gm;
         const NAMES = ['t-c', 't-s', 't-k', 't-n'];
         main.querySelectorAll('figure.code pre').forEach((pre) => { pre.tabIndex = 0; });
-        main.querySelectorAll('.table').forEach((frame) => { if (frame.scrollWidth > frame.clientWidth) frame.tabIndex = 0; });
         main.querySelectorAll('figure.code pre code').forEach((code) => {
             const source = code.textContent;
             const button = el('button', { type: 'button', className: 'copy', textContent: t.copy });

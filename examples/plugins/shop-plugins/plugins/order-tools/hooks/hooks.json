@@ -1,0 +1,13 @@
+{
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{
+        "type": "command",
+        "command": "php",
+        "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/before-edit.php"],
+        "onFailure": "block"
+      }]
+    }]
+  }
+}

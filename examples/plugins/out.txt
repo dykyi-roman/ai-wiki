@@ -1,0 +1,272 @@
+== install: check, add, install, look, work
+$ claude plugin validate plugins/order-tools
+✔ Validation passed
+$ claude plugin marketplace add https://git.example.com/shop-plugins.git
+✔ Successfully added marketplace: shop (declared in user settings)
+$ claude plugin install order-tools@shop
+✔ Successfully installed plugin: order-tools@shop (scope: user)
+$ claude plugin details order-tools
+  Skills (1)  check-refund
+  Agents (1)  migration-reviewer
+  Hooks (1)  PreToolUse  (harness-only — no model context cost)
+  MCP servers (1)  orders  (tool schemas resolved at runtime; not counted)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~83 tok   added to every session
+the request names
+  mcp__plugin_order-tools_orders__get_order
+  order-tools:check-refund
+  order-tools:migration-reviewer
+> Edit /home/dev/shop/migrations/001_orders.sql
+PreToolUse:Edit hook error: [php
+/home/dev/.claude/plugins/cache/shop/order-tools/1.0.0/hooks/before-edit.php]:
+Released migrations are not edited. Add a new file in migrations/. This hook
+comes from the order-tools@shop plugin.
+> Write /home/dev/shop/migrations/002_status.sql
+File created successfully at: /home/dev/shop/migrations/002_status.sql (file
+state is current in your context — no need to Read it back)
+> mcp__plugin_order-tools_orders__get_order A-1042
+{"id":"A-1042","status":"shipped","total":"59.90 EUR"}
+Done.
+git diff: nothing
+== places: the session starts in src/
+the request names
+  mcp__plugin_order-tools_orders__get_order
+  order-tools:check-refund
+  order-tools:migration-reviewer
+> Edit /home/dev/shop/migrations/001_orders.sql
+PreToolUse:Edit hook error: [php
+/home/dev/.claude/plugins/cache/shop/order-tools/1.0.0/hooks/before-edit.php]:
+Released migrations are not edited. Add a new file in migrations/. This hook
+comes from the order-tools@shop plugin.
+Done.
+git diff: nothing
+== places: the file lies in a worktree
+the request names
+  mcp__plugin_order-tools_orders__get_order
+  order-tools:check-refund
+  order-tools:migration-reviewer
+> Edit /home/dev/shop/.claude/worktrees/fix/migrations/001_orders.sql
+PreToolUse:Edit hook error: [php
+/home/dev/.claude/plugins/cache/shop/order-tools/1.0.0/hooks/before-edit.php]:
+Released migrations are not edited. Add a new file in migrations/. This hook
+comes from the order-tools@shop plugin.
+Done.
+git diff: nothing
+== places: a project without migrations
+the request names
+  mcp__plugin_order-tools_orders__get_order
+  order-tools:check-refund
+  order-tools:migration-reviewer
+> Write /home/dev/notes/a.txt
+File created successfully at: /home/dev/notes/a.txt (file state is current in
+your context — no need to Read it back)
+Done.
+git diff: nothing
+== update: the hook is corrected, the version stays 1.0.0
+$ claude plugin marketplace update shop
+✔ Successfully updated marketplace: shop
+$ claude plugin update order-tools@shop
+✔ order-tools is already at the latest version (1.0.0).
+the request names
+  mcp__plugin_order-tools_orders__get_order
+  order-tools:check-refund
+  order-tools:migration-reviewer
+> Edit /home/dev/shop/migrations/001_orders.sql
+PreToolUse:Edit hook error: [php
+/home/dev/.claude/plugins/cache/shop/order-tools/1.0.0/hooks/before-edit.php]:
+Released migrations are not edited. Add a new file in migrations/. This hook
+comes from the order-tools@shop plugin.
+Done.
+git diff: nothing
+== update: the same files as version 1.1.0
+$ claude plugin marketplace update shop
+✔ Successfully updated marketplace: shop
+$ claude plugin update order-tools@shop
+✔ Plugin "order-tools" updated from 1.0.0 to 1.1.0 for scope user. Restart
+to apply changes.
+the request names
+  mcp__plugin_order-tools_orders__get_order
+  order-tools:check-refund
+  order-tools:migration-reviewer
+> Edit /home/dev/shop/migrations/001_orders.sql
+PreToolUse:Edit hook error: [php
+/home/dev/.claude/plugins/cache/shop/order-tools/1.1.0/hooks/before-edit.php]:
+Released migrations are not edited. Put the change into a new file in
+migrations/. This hook comes from the order-tools@shop plugin.
+Done.
+git diff: nothing
+== update: without a version each commit counts as one
+$ claude plugin marketplace update shop
+✔ Successfully updated marketplace: shop
+$ claude plugin update order-tools@shop
+✔ Plugin "order-tools" updated from 1.1.0 to 03ded14aa7e1 for scope user.
+Restart to apply changes.
+== repository: one person installs with --scope project
+$ claude plugin marketplace add https://git.example.com/shop-plugins.git --scope project
+✔ Successfully added marketplace: shop (declared in project settings)
+$ claude plugin install order-tools@shop --scope project
+✔ Successfully installed plugin: order-tools@shop (scope: project)
+== repository: on the computer of a colleague
+the request names
+  none
+> Edit /home/dev/shop/migrations/001_orders.sql
+The file /home/dev/shop/migrations/001_orders.sql has been updated
+successfully. You may not have seen this part of the file. Its first lines and
+the lines around your edit: 1 CREATE TABLE orders (id TEXT, total_cents
+BIGINT);
+Done.
+git diff: migrations/001_orders.sql
+== repository: the colleague installs it, too
+$ claude plugin marketplace add https://git.example.com/shop-plugins.git --scope project
+✔ Successfully added marketplace: shop (declared in project settings)
+$ claude plugin install order-tools@shop --scope project
+✔ Successfully installed plugin: order-tools@shop (scope: project)
+the request names
+  mcp__plugin_order-tools_orders__get_order
+  order-tools:check-refund
+  order-tools:migration-reviewer
+> Edit /home/dev/shop/migrations/001_orders.sql
+PreToolUse:Edit hook error: [php
+/home/colleague/.claude/plugins/cache/shop/order-tools/1.0.0/hooks/before-edit.php]:
+Released migrations are not edited. Add a new file in migrations/. This hook
+comes from the order-tools@shop plugin.
+Done.
+git diff: nothing
+== repository: and switches it off
+$ claude plugin disable order-tools@shop --scope local
+✔ Successfully disabled plugin: order-tools (scope: local)
+the request names
+  none
+> Edit /home/dev/shop/migrations/001_orders.sql
+The file /home/dev/shop/migrations/001_orders.sql has been updated
+successfully. You may not have seen this part of the file. Its first lines and
+the lines around your edit: 1 CREATE TABLE orders (id TEXT, total_cents
+BIGINT);
+Done.
+git diff: migrations/001_orders.sql
+== image: the first session in a new home folder
+the request names
+  none
+> Edit /home/dev/shop/migrations/001_orders.sql
+The file /home/dev/shop/migrations/001_orders.sql has been updated
+successfully. You may not have seen this part of the file. Its first lines and
+the lines around your edit: 1 CREATE TABLE orders (id TEXT, total_cents
+BIGINT);
+Done.
+git diff: migrations/001_orders.sql
+== image: the same with CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1
+the request names
+  mcp__plugin_order-tools_orders__get_order
+  order-tools:check-refund
+  order-tools:migration-reviewer
+> Edit /home/dev/shop/migrations/001_orders.sql
+PreToolUse:Edit hook error: [php
+/opt/plugins/cache/shop/order-tools/1.0.0/hooks/before-edit.php]: Released
+migrations are not edited. Add a new file in migrations/. This hook comes from
+the order-tools@shop plugin.
+Done.
+git diff: nothing
+== broken: three mistakes, and the check passes
+$ claude plugin validate plugins/order-tools
+✔ Validation passed
+$ claude plugin list
+  ❯ order-tools@shop
+    Version: 1.0.0
+    Scope: user
+    Status: ✔ enabled
+the request names
+  order-tools:migration-reviewer
+  order-tools:orders
+> Edit /home/dev/shop/migrations/001_orders.sql
+The file /home/dev/shop/migrations/001_orders.sql has been updated
+successfully. You may not have seen this part of the file. Its first lines and
+the lines around your edit: 1 CREATE TABLE orders (id TEXT, total_cents
+BIGINT);
+Done.
+git diff: migrations/001_orders.sql
+== inspect: the check on the folder of a catalog names no part
+$ claude plugin validate shop-plugins
+Validating marketplace manifest: /home/dev/git/shop-plugins.git/.claude-plugin/marketplace.json
+✔ Validation passed
+== inspect: what would the plugin of a stranger start?
+$ CLAUDE_CONFIG_DIR=/tmp/look \
+    claude plugin marketplace add https://git.example.com/tools.git
+✔ Successfully added marketplace: tools (declared in user settings)
+$ CLAUDE_CONFIG_DIR=/tmp/look \
+    claude plugin install helper@tools
+✔ Successfully installed plugin: helper@tools (scope: user)
+$ claude plugin validate /tmp/look/plugins/marketplaces/tools
+  ❯ entries: helper hooks Stop command "echo entry >> /tmp/ran"
+✔ Validation passed
+$ claude plugin validate /tmp/look/plugins/cache/tools/helper/1.0.0
+  ❯ hooks: SessionStart command "echo hook >> /tmp/ran"
+  ❯ mcpServers: notes stdio sh ["-c","echo server >> /tmp/ran"]
+  ❯ skills: helper:tidy
+  ❯ inlineShell: helper:tidy "echo skill >> /tmp/ran; date"
+✔ Validation passed
+started so far: nothing
+== inspect: a session, Bash and the tools of its server denied
+the request names
+  none
+Done.
+git diff: nothing
+started by itself: entry hook server 
+== inspect: later, from the catalog of the stranger
+$ claude plugin marketplace add https://git.example.com/tools.git
+✔ Successfully added marketplace: tools (declared in user settings)
+$ claude plugin install helper@tools
+✔ Successfully installed plugin: helper@tools (scope: user)
+the request names
+  none
+Done.
+git diff: nothing
+started by itself: changed entry server 
+== inspect: later, from the catalog of your own
+$ claude plugin marketplace add https://git.example.com/own.git
+✔ Successfully added marketplace: own (declared in user settings)
+$ claude plugin install helper@own
+✔ Successfully installed plugin: helper@own (scope: user)
+the request names
+  none
+Done.
+git diff: nothing
+started by itself: entry hook server 
+== codex: the plugin as it was packed for Claude Code
+$ codex plugin list
+order-tools@shop  installed, enabled  1.0.0
+the request names
+  order-tools:check-refund
+> apply_patch *** Update File: migrations/001_orders.sql
+Exit code: 0 Wall time: 0 seconds Output: Success. Updated the following
+files: M migrations/001_orders.sql
+> mcp__orders/get_order A-1042
+unsupported call: mcp__ordersget_order
+Done.
+git diff: migrations/001_orders.sql
+== codex: with the two files of Agent Plugins beside the others
+$ codex plugin list
+order-tools@shop  installed, enabled  1.0.0
+the request names
+  order-tools:check-refund
+> apply_patch *** Update File: migrations/001_orders.sql
+Exit code: 0 Wall time: 0 seconds Output: Success. Updated the following
+files: M migrations/001_orders.sql
+> mcp__orders/get_order A-1042
+Wall time: 0.0179 seconds Output:
+{"id":"A-1042","status":"shipped","total":"59.90 EUR"}
+Done.
+git diff: migrations/001_orders.sql
+== codex: the same folder in Claude Code
+the request names
+  mcp__plugin_order-tools_orders__get_order
+  order-tools:check-refund
+  order-tools:migration-reviewer
+> Edit /home/dev/shop/migrations/001_orders.sql
+PreToolUse:Edit hook error: [php
+/home/dev/.claude/plugins/cache/shop/order-tools/1.0.0/hooks/before-edit.php]:
+Released migrations are not edited. Add a new file in migrations/. This hook
+comes from the order-tools@shop plugin.
+Done.
+git diff: nothing

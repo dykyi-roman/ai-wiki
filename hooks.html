@@ -34,7 +34,7 @@
 
         <aside class="before">
             <p class="label">Before you read</p>
-            <p class="pill">10 min</p>
+            <p class="pill">11 min</p>
             <p class="goal">What you will be able to do</p>
             <ul>
                 <li>Write a hook that refuses an edit and tells the agent what to do instead</li>
@@ -236,6 +236,7 @@ exit 0  migrations/001_orders.sql changed in a commit on main: missed</code></pr
                 <li>a <code>sed</code> on this branch's own migration after its squash or rebase merge: the branch still sees a new file;</li>
                 <li>a run that you, an API error<a class="cite" href="#s1" data-f="F62">1</a> or <code class="whole">--max-turns</code><a class="cite" href="#s7" data-f="F230">7</a> ends early, or that ignores the second hook eight times in a row;<a class="cite" href="#s1" data-f="F65">1</a></li>
                 <li>a second Git worktree: both look where the session started;<a class="cite" href="#s1" data-f="F20">1</a></li>
+                <li>a session started in a subfolder such as <code>src/</code>: Claude Code reads the hooks in <code>.claude/<wbr>settings.json</code> only from the folder it starts in;<a class="cite" href="#s5" data-f="F233">5</a></li>
                 <li>a migration that has already run: the file comes back, the database does not.</li>
             </ul>
             <p>So let CI compare with the server's <code>main</code> too, and keep the agent away from that database.</p>
@@ -250,7 +251,7 @@ exit 0  migrations/001_orders.sql changed in a commit on main: missed</code></pr
             <div class="table"><table>
                 <thead><tr><th>Your rule</th><th>Take (in Claude Code)</th></tr></thead>
                 <tbody>
-                    <tr><th scope="row">The agent never touches these files or runs this command</th><td>A <span data-wiki="permissions-and-sandboxing.html">permission rule</span> under <code>deny</code>, no code: <code class="whole">Edit(/migrations/**)</code>, <code>Read(.env)</code>, <code class="whole">Bash(git push *)</code><a class="cite" href="#s5" data-f="F207 F208 F227 F228">5</a><br>Still open: scripts, other commands such as <code class="whole">git checkout</code> or <code class="whole">git -C . push</code>, MCP tools<a class="cite" href="#s5" data-f="F197 F208 F226 F228">5</a></td></tr>
+                    <tr><th scope="row">The agent never touches these files or runs this command</th><td>A <a href="permissions-and-sandboxing.html">permission rule</a> under <code>deny</code>, no code: <code class="whole">Edit(/migrations/**)</code>, <code>Read(.env)</code>, <code class="whole">Bash(git push *)</code><a class="cite" href="#s5" data-f="F207 F208 F227 F228">5</a><br>Still open: scripts, other commands such as <code class="whole">git checkout</code> or <code class="whole">git -C . push</code>, MCP tools<a class="cite" href="#s5" data-f="F197 F208 F226 F228">5</a></td></tr>
                     <tr><th scope="row">No shell command changes these files either</th><td>The sandbox of the operating system: <code>denyWrite</code>,<a class="cite" href="#s13" data-f="F209">13</a> off at first<a class="cite" href="#s14" data-f="F210">14</a><br>Still open: other tools,<a class="cite" href="#s14" data-f="F210">14</a> and a retry outside the sandbox unless <code>allowUnsandboxedCommands</code> is <code>false</code><a class="cite" href="#s15" data-f="F225">15</a></td></tr>
                     <tr><th scope="row">It depends on more than the path</th><td>A fast hook before the call (the agent waits)<a class="cite" href="#s1" data-f="F198">1</a> and a check of the result<br>Still open: <a href="#gets-past">the list above</a></td></tr>
                     <tr><th scope="row">Something runs after each edit: formatter, tests</th><td>A hook on <code>PostToolUse</code>, or once at the end on <code>Stop</code><br>It cannot undo<a class="cite" href="#s1" data-f="F57">1</a></td></tr>
@@ -322,8 +323,8 @@ exit 0  migrations/001_orders.sql changed in a commit on main: missed</code></pr
             <h2>See also</h2>
             <ul>
                 <li><a href="instruction-files.html">Instruction files</a>: rules that need no program</li>
-                <li><span data-wiki="permissions-and-sandboxing.html">Permissions and sandboxing</span>: deny rules and modes</li>
-                <li><span data-wiki="which-extension.html">Skill, hook, subagent or MCP server</span>: the question that picks one</li>
+                <li><a href="permissions-and-sandboxing.html">Permissions and sandboxing</a>: deny rules and modes</li>
+                <li><a href="which-extension.html">Skill, hook, subagent or MCP server</a>: the question that picks one</li>
                 <li><a href="human-in-the-loop.html">Human in the loop</a>: when a person has to say yes</li>
                 <li><a href="mcp-security.html">MCP security</a>: tools from a foreign server</li>
             </ul>

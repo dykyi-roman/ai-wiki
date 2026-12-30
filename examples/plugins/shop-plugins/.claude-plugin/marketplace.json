@@ -1,0 +1,10 @@
+{
+  "name": "shop",
+  "description": "Plugins of the shop's developers",
+  "owner": { "name": "Shop team" },
+  "plugins": [{
+    "name": "order-tools",
+    "source": "./plugins/order-tools",
+    "description": "Refund check, migration guard and order lookup"
+  }]
+}

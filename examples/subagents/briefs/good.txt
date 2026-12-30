@@ -1,0 +1,4 @@
+Compare migrations/002_status.sql with the released migrations.
+Decided: status stays nullable until the old workers are switched off.
+Reason: docs/workers.md.
+Report at most five findings, the worst first.

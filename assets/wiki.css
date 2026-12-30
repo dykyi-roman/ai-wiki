@@ -190,6 +190,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .page thead th { font-weight: 600; color: var(--muted); }
 .page tbody th { font-weight: 600; color: var(--heading); }
 .page .table code { overflow-wrap: break-word; } /* the column grows instead of cutting a name in two */
+/* a table or picture wider than its frame: the right edge fades and a button leads on, until the end is in view (wiki.js) */
+.wide { position: relative; }
+.wide:has(> .more:not([hidden]))::before { content: ""; position: absolute; inset: 1px 1px 1px auto; width: 40px; border-radius: 0 15px 15px 0; background: linear-gradient(to right, transparent, var(--card)); pointer-events: none; }
+.more { position: absolute; top: -15px; right: 12px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--edge); border-radius: 50%; background: var(--raise); color: var(--heading); } /* on the border: no heading of a column is covered */
+.more:hover { border-color: var(--accent); }
+.more .icon { rotate: -90deg; }
 
 .page figure { margin: 0 0 26px; }
 .page .code { position: relative; border: 1px solid var(--line); border-radius: 16px; background: var(--code); overflow: hidden; }
@@ -404,12 +410,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
     .page .lead { font-size: 1.08rem; }
     .page .before { padding: 18px 18px 20px; }
     /* pictures and wide tables keep a readable size and scroll inside their own box */
+    .page :is(h2, h3):has(+ .wide) { padding-right: 48px; } /* room for the button on the border below */
     .page .diagram { padding: 14px; overflow-x: auto; }
     .page .diagram:not(.narrow) svg { min-width: 600px; }
     .page .diagram figcaption { position: sticky; left: 0; }
     .page table:has(tr > :nth-child(3)) { min-width: 32rem; }
     .page table:has(tr > :nth-child(4)) { min-width: 46rem; }
-    .page table:has(tr > :nth-child(3)) tr > :first-child { position: sticky; left: 0; width: 8.5rem; border-right: 1px solid var(--line); background: var(--card); }
+    .page table:has(tr > :nth-child(3)) tr > :first-child { position: sticky; left: 0; width: 8.5rem; box-shadow: inset -1px 0 var(--line); background: var(--card); } /* a shadow stays with the column, a border does not */
     .consent { padding: 12px 16px; }
 }
 @media (max-width: 560px) {
@@ -419,13 +426,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
     .consent dd { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-    html { scroll-behavior: smooth; }
+    html, .wide > * { scroll-behavior: smooth; }
     .turn { transition: rotate .15s; }
     .js .chats { transition: opacity .8s; }
     .chats :is(svg, span) { transition: opacity .15s, border-color .15s, box-shadow .15s; }
 }
 @media print {
     :root, :root[data-theme] { color-scheme: light; }
-    .top, .menu, .toc, .copy, .skip, .chats, .consent, .foot button { display: none; }
+    .top, .menu, .toc, .copy, .more, .wide::before, .skip, .chats, .consent, .foot button { display: none; }
     .layout, body:not(.home) .layout { display: block; padding: 0; }
 }

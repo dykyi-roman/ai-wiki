@@ -1,0 +1,12 @@
+default_permissions = "shop"
+
+[permissions.shop]
+extends = ":workspace"
+
+[permissions.shop.filesystem]
+":root" = "deny"
+":minimal" = "read"
+
+[permissions.shop.filesystem.":workspace_roots"]
+"**/.env*" = "deny"
+"migrations" = "read"

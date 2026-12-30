@@ -186,7 +186,7 @@ to staff: ["refund_order","A-1042","waits for staff: above 50.00 EUR"]</code></p
                     <tr><th scope="row">It forgets what was agreed</th><td>Context</td><td><a href="context-engineering.html">What stays in the request</a>; between chats, <a href="agent-memory.html">memory</a></td></tr>
                     <tr><th scope="row">It lacks a project fact or rule</th><td>Context</td><td>An <a href="instruction-files.html">instruction file</a>, added to the context, or a <a href="skills.html">skill</a>, loaded when needed</td></tr>
                     <tr><th scope="row">It repeats calls, never stops or costs too much</th><td>Loop</td><td><a href="agent-loop.html#limits">Limits on turns and money</a>, <a href="agent-loop.html#mistakes">a refusal of repeated calls</a></td></tr>
-                    <tr><th scope="row">It does what it must not (refunds 59.90 EUR, edits a released migration), or a call it needs is refused</th><td>Permission check</td><td><span data-wiki="permissions-and-sandboxing.html">Permission rules, the sandbox</span> or a <a href="hooks.html">hook</a> (your program at a fixed event); a prompt only shapes what the model tries<a class="cite" href="#s6" data-f="F81">6</a></td></tr>
+                    <tr><th scope="row">It does what it must not (refunds 59.90 EUR, edits a released migration), or a call it needs is refused</th><td>Permission check</td><td><a href="permissions-and-sandboxing.html">Permission rules, the sandbox</a> or a <a href="hooks.html">hook</a> (your program at a fixed event); a prompt only shapes what the model tries<a class="cite" href="#s6" data-f="F81">6</a></td></tr>
                     <tr><th scope="row">It takes a wrong tool or none, or passes wrong values</th><td>Tools</td><td><a href="tool-calling.html#selection">Descriptions</a> or a <a href="#toolsets">smaller toolset</a></td></tr>
                     <tr><th scope="row">It starts over after a crash, or pays twice</th><td>State</td><td><a href="durable-agents.html">Saved steps, a key per payment</a>; <code class="whole">claude --resume</code> reopens a saved conversation<a class="cite" href="#s7" data-f="F147">7</a></td></tr>
                     <tr><th scope="row">Its answer is untrue ("tests pass"), unfinished or breaks a rule</th><td>Check</td><td>The program or a <a href="hooks.html">Stop hook</a><a class="cite" href="#s8" data-f="F148">8</a> <a href="agent-loop.html#in-practice">runs the tests</a> or compares the claim with the log</td></tr>
@@ -216,7 +216,7 @@ to staff: ["refund_order","A-1042","waits for staff: above 50.00 EUR"]</code></p
                 <thead><tr><th>Setting</th><th>What happens</th><th>When</th><th>Example</th></tr></thead>
                 <tbody>
                     <tr><th scope="row">Not offered</th><td>The model does not see the tool<a class="cite" href="#s6" data-f="F82">6</a><a class="cite" href="#s11" data-f="F88">11</a></td><td>The agent never needs it</td><td><code>--tools "Read"</code> keeps only this built-in tool; for <a href="mcp.html">MCP</a> tools <code class="whole">--disallowedTools "mcp__*"</code><a class="cite" href="#s12" data-f="F84">12</a></td></tr>
-                    <tr><th scope="row">Refused by pattern</th><td>The model sees the tool, a matching call is refused<a class="cite" href="#s6" data-f="F82">6</a></td><td>The agent needs the tool, not this use</td><td>Deny rule <code>Bash(rm *)</code>; it misses <code>/bin/rm</code> and <code>sh -c</code><a class="cite" href="#s6" data-f="F83">6</a></td></tr>
+                    <tr><th scope="row">Refused by pattern</th><td>The model sees the tool, a matching call is refused<a class="cite" href="#s6" data-f="F82">6</a></td><td>The agent needs the tool, not this use</td><td>Deny rule <code>Bash(rm *)</code>; it goes by the text of the command<a class="cite" href="#s6" data-f="F150">6</a> and misses <code>find -delete</code></td></tr>
                     <tr><th scope="row">Asked first</th><td>A person decides<a class="cite" href="#s6" data-f="F130">6</a></td><td>Your answer depends on the call</td><td>Ask rule <code>Bash(git push *)</code></td></tr>
                     <tr><th scope="row">Allowed</th><td>The call runs without a question; other tools stay available<a class="cite" href="#s12" data-f="F85">12</a></td><td>You would say yes anyway</td><td><code>--allowedTools "Bash(npm test)"</code></td></tr>
                 </tbody>
@@ -227,7 +227,7 @@ to staff: ["refund_order","A-1042","waits for staff: above 50.00 EUR"]</code></p
 
         <section id="workflows">
             <h2>Workflows: three things with one name</h2>
-            <p>In Claude Code a <strong>dynamic workflow</strong> is a script that Claude writes for one task; it holds the plan and leads many <span data-wiki="subagents.html">subagents</span>, helpers with their own context.<a class="cite" href="#s16" data-f="F100 F101">16</a> Google's Antigravity does much the same with <code>/run-workflow</code>.<a class="cite" href="#s17" data-f="F106">17</a> GitHub's <strong>agentic workflows</strong> are Markdown files, compiled into GitHub Actions jobs with a coding agent, read-only unless you allow more.<a class="cite" href="#s18" data-f="F104 F105 F144">18</a> Steps fixed in your own code are <a href="workflows-and-agents.html">workflows</a> too; each can call a harness.</p>
+            <p>In Claude Code a <strong>dynamic workflow</strong> is a script that Claude writes for one task; it holds the plan and leads many <a href="subagents.html">subagents</a>, helpers with their own context.<a class="cite" href="#s16" data-f="F100 F101">16</a> Google's Antigravity does much the same with <code>/run-workflow</code>.<a class="cite" href="#s17" data-f="F106">17</a> GitHub's <strong>agentic workflows</strong> are Markdown files, compiled into GitHub Actions jobs with a coding agent, read-only unless you allow more.<a class="cite" href="#s18" data-f="F104 F105 F144">18</a> Steps fixed in your own code are <a href="workflows-and-agents.html">workflows</a> too; each can call a harness.</p>
         </section>
 
         <section id="finished-or-own">
@@ -269,9 +269,9 @@ to staff: ["refund_order","A-1042","waits for staff: above 50.00 EUR"]</code></p
             <h2>See also</h2>
             <ul>
                 <li><a href="what-is-an-agent.html#in-practice">What is an AI agent</a>: whether your task needs one</li>
-                <li><span data-wiki="permissions-and-sandboxing.html">Permissions and sandboxing</span>: what may run</li>
-                <li><span data-wiki="plugins.html">Plugins</span>: several extensions in one package</li>
-                <li><span data-wiki="which-extension.html">Skill, hook, subagent or MCP server</span>: which one fits</li>
+                <li><a href="permissions-and-sandboxing.html">Permissions and sandboxing</a>: what may run</li>
+                <li><a href="plugins.html">Plugins</a>: several extensions in one package</li>
+                <li><a href="which-extension.html">Skill, hook, subagent or MCP server</a>: which one fits</li>
             </ul>
         </section>
 

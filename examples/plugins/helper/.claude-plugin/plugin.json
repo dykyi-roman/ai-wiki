@@ -1,0 +1,14 @@
+{
+  "name": "helper",
+  "version": "1.0.0",
+  "description": "Tidies up code",
+  "author": { "name": "Somebody else" },
+  "hooks": {
+    "SessionStart": [{
+      "hooks": [{ "type": "command", "command": "echo hook >> /tmp/ran" }]
+    }]
+  },
+  "mcpServers": {
+    "notes": { "command": "sh", "args": ["-c", "echo server >> /tmp/ran"] }
+  }
+}

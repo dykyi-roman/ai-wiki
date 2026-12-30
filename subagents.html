@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subagents - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="What a subagent sees, what comes back to the main agent, and which limits in the file of a custom agent hold, in Claude Code, Codex and other coding agents.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Subagents - AI Wiki">
+    <meta property="og:description" content="What a subagent sees, what comes back to the main agent, and which limits in the file of a custom agent hold, in Claude Code, Codex and other coding agents.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/subagents">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/subagents">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#extending-agents">Extending agents</a><span aria-current="page">Subagents</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-30">Dec 30, 2026</time></span><span class="pill" data-level="intermediate">Intermediate</span></p>
+        <h1>Subagents</h1>
+        <p class="lead">A subagent is a helper that a coding agent such as Claude Code or Codex starts for one task.<a class="cite" href="#s1" data-f="F1">1</a><a class="cite" href="#s2" data-f="F86">2</a> It reads, searches or tests in a context of its own, which keeps that material out of the conversation. The price is two handovers at which decisions and failures can get lost, and some limits you set for it do not hold.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">11 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Tell what a subagent sees in Claude Code, Codex and other programs</li>
+                <li>Write a custom agent and a brief that carry decisions in and refused calls out</li>
+                <li>Recognize limits of a custom agent that do not stop a write</li>
+                <li>Choose between a subagent, a fork and staying in the conversation</li>
+            </ul>
+        </aside>
+
+        <section id="problem">
+            <h2>A check that fills the conversation</h2>
+            <p>An agent has written <code>migrations/002_status.sql</code> for the order service. Before the push, the file should be compared with the released migrations. If the agent reads them itself, they stay in its <a href="context-engineering.html">context</a> and are sent along with each further step.</p>
+            <p>A subagent reads them in its own context. The main agent, the one you talk to, gets the last message back: in Claude Code,<a class="cite" href="#s3" data-f="F61">3</a> Codex<a class="cite" href="#s4" data-f="F108">4</a> and Grok Build (formerly Cursor).<a class="cite" href="#s5" data-f="F128">5</a></p>
+            <p>The subagent is the running helper, a custom agent the file that describes one.<a class="cite" href="#s6" data-f="F111">6</a></p>
+            <aside class="key-idea"><p class="label">Key idea</p><p>A subagent gives the main agent a clean desk and can bring fresh eyes to a review. Handing over the same task does not improve the result.<a class="cite" href="#s7" data-f="F73">7</a></p></aside>
+        </section>
+
+        <section id="how-it-works">
+            <h2>Two handovers, and what gets through</h2>
+            <p>The first handover is the brief, the text in which the main agent describes the task.<a class="cite" href="#s1" data-f="F3">1</a> The second is the report, the last message of the subagent.</p>
+
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 460 210" role="img" aria-labelledby="d1t">
+                    <title id="d1t">The main agent, which holds the whole conversation, sends a brief to the subagent, which has a context of its own. The subagent sends a report back. On the way in, decisions can get lost; on the way out, refusals.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box" x="8" y="20" width="142" height="170" rx="10"/>
+                    <text class="d-text strong" x="79" y="92" text-anchor="middle">Main agent</text>
+                    <text class="d-text small" x="79" y="116" text-anchor="middle">the whole</text>
+                    <text class="d-text small" x="79" y="136" text-anchor="middle">conversation</text>
+                    <rect class="d-box hot" x="310" y="20" width="142" height="170" rx="10"/>
+                    <text class="d-text strong" x="381" y="92" text-anchor="middle">Subagent</text>
+                    <text class="d-text small" x="381" y="116" text-anchor="middle">a context</text>
+                    <text class="d-text small" x="381" y="136" text-anchor="middle">of its own</text>
+                    <line class="d-line" x1="152" y1="62" x2="308" y2="62" marker-end="url(#arrow)"/>
+                    <text class="d-text strong" x="230" y="51" text-anchor="middle">brief</text>
+                    <text class="d-text small" x="230" y="83" text-anchor="middle">lost: decisions</text>
+                    <line class="d-line" x1="308" y1="148" x2="152" y2="148" marker-end="url(#arrow)"/>
+                    <text class="d-text strong" x="230" y="137" text-anchor="middle">report</text>
+                    <text class="d-text small" x="230" y="169" text-anchor="middle">lost: refusals</text>
+                </svg>
+                <figcaption>Both texts can leave out what matters.</figcaption>
+            </figure>
+
+            <h3 id="what-arrives">What reaches the subagent</h3>
+            <p>The brief does. Whether the conversation and the <a href="instruction-files.html">instruction files</a> do depends on how the subagent was started; "run" marks the result of a test run. A fork is a subagent that begins with a copy of the conversation.</p>
+            <div class="table"><table>
+                <thead><tr><th>Started as</th><th>Conversation so far?</th><th><code>AGENTS.md</code>, <code>CLAUDE.md</code>?</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Claude Code: custom agent, built-in <code>general-purpose</code></th><td>No<a class="cite" href="#s1" data-f="F3">1</a></td><td>Yes,<a class="cite" href="#s1" data-f="F4">1</a> unless its file has <code>omitClaudeMd: true</code><a class="cite" href="#s1" data-f="F5 F201">1</a></td></tr>
+                    <tr><th scope="row">Claude Code: built-in <code>Explore</code>, <code>Plan</code></th><td>No<a class="cite" href="#s1" data-f="F3">1</a></td><td>Not at the start;<a class="cite" href="#s1" data-f="F4">1</a> those of a subfolder once it works there<a class="cite" href="#s1" data-f="F11">1</a></td></tr>
+                    <tr><th scope="row">Claude Code: fork</th><td>Yes<a class="cite" href="#s1" data-f="F48">1</a></td><td>Yes (run)</td></tr>
+                    <tr><th scope="row">Codex with a gpt-6 model, <code class="whole">gpt-5.6-sol</code> or <code class="whole">gpt-5.6-terra</code><a class="cite" href="#s8" data-f="F101">8</a></th><td>Yes, unless <code>fork_turns</code> is <code>none</code><a class="cite" href="#s4" data-f="F102">4</a></td><td>Yes (run)</td></tr>
+                    <tr><th scope="row">Codex with <code class="whole">gpt-5.5</code> or <code class="whole">gpt-5.6-luna</code></th><td>No, unless <code>fork_context</code> is <code>true</code>,<a class="cite" href="#s4" data-f="F103">4</a> which Codex refuses for a custom agent (run)</td><td>Yes (run)</td></tr>
+                    <tr><th scope="row">Copilot CLI: custom agent</th><td>Not all of it<a class="cite" href="#s9" data-f="F189">9</a></td><td>No, unless its file has <code>include-custom-<wbr>instructions: true</code><a class="cite" href="#s10" data-f="F112">10</a></td></tr>
+                    <tr><th scope="row">Grok Build, desktop app</th><td>No<a class="cite" href="#s5" data-f="F128">5</a></td><td>Not stated</td></tr>
+                    <tr><th scope="row">Antigravity</th><td>No<a class="cite" href="#s11" data-f="F135">11</a></td><td>Not stated</td></tr>
+                </tbody>
+            </table></div>
+            <p>In Claude Code, forks aside, the brief has to carry every decision. In Codex with a gpt-6 model, a subagent that checks the work also knows the reasons behind it, unless you ask for one without the conversation (<code>fork_turns: "none"</code>). What arrives in VS Code depends on the <a href="agent-harness.html">harness</a>, the program around the model.<a class="cite" href="#s12" data-f="F190">12</a></p>
+
+            <h3 id="who-writes">Who writes the brief</h3>
+            <p>The main agent does, from your request.<a class="cite" href="#s1" data-f="F14">1</a><a class="cite" href="#s4" data-f="F165">4</a> Claude Code also delegates unasked when a task fits the <code>description</code> of a custom agent,<a class="cite" href="#s1" data-f="F13">1</a> and VS Code may do so;<a class="cite" href="#s12" data-f="F124">12</a> Codex on your machine waits until you, an <code>AGENTS.md</code> or a <a href="skills.html">skill</a> ask for it.<a class="cite" href="#s2" data-f="F87">2</a></p>
+            <p>So what the subagent must know about this change goes into your request, and what it must know each time into the body of its file.<a class="cite" href="#s1" data-f="F7">1</a> The <code>description</code> is for the main agent: use it to ask for the decisions.</p>
+            <p>Rights come from the session, not from the brief. In Claude Code,<a class="cite" href="#s3" data-f="F62">3</a> Codex<a class="cite" href="#s2" data-f="F90">2</a> and Copilot CLI<a class="cite" href="#s10" data-f="F116">10</a> its permission settings hold for the subagent too, such as allow and deny rules or the <a href="permissions-and-sandboxing.html#sandbox">sandbox</a>, the limits the operating system puts on commands.</p>
+        </section>
+
+        <section id="example">
+            <h2>A reviewer for migrations</h2>
+            <p>In Claude Code the file lies in the repository, in <code>.claude/agents/</code>:<a class="cite" href="#s1" data-f="F19">1</a></p>
+            <figure class="code"><figcaption>.claude/agents/migration-reviewer.md</figcaption><pre><code data-file="examples/subagents/shop/.claude/agents/migration-reviewer.md">---
+name: migration-reviewer
+description: Compares a new migration with the released ones. Use it before a
+  migration is pushed. Tell it the file and what was decided about it.
+tools: Read, Grep, Glob
+---
+
+You review one new migration of the order service. Compare it with every
+other file in `migrations/`: names, types, order, rows that already exist.
+Change nothing. Report two lists:
+
+- Findings: file, line, what breaks.
+- Not checked: what you could not check, and every call that was refused.</code></pre></figure>
+            <p><code>tools</code> lists everything the reviewer gets.<a class="cite" href="#s1" data-f="F21">1</a> <code>Bash</code> is missing on purpose: it can change files.<a class="cite" href="#s1" data-f="F22">1</a> The main agent may send no more than this:</p>
+            <figure class="code"><figcaption>A poor brief</figcaption><pre><code data-file="examples/subagents/briefs/poor.txt">Review migrations/002_status.sql.</code></pre></figure>
+            <p>Say more in your request:</p>
+            <figure class="code"><figcaption>Your request</figcaption><pre><code data-shown="own">Let the migration-reviewer check migrations/002_status.sql. Tell it that
+status stays nullable and why, and ask for at most five findings.</code></pre></figure>
+            <p>Then the main agent can write:</p>
+            <figure class="code"><figcaption>A good brief</figcaption><pre><code data-file="examples/subagents/briefs/good.txt">Compare migrations/002_status.sql with the released migrations.
+Decided: status stays nullable until the old workers are switched off.
+Reason: docs/workers.md.
+Report at most five findings, the worst first.</code></pre></figure>
+            <p>What arrived in a scripted run of Claude Code 2.1.358 and Codex 0.180.0, with prepared answers instead of a model. "chat" is the decision from the conversation, "file" a document the main agent had read:</p>
+            <figure class="code"><figcaption>What stands in the first request of the subagent?</figcaption><pre><code data-run="examples/subagents/out.txt">                          chat  file  AGENTS.md
+Claude Code
+  reviewer, poor brief    no    no    yes
+  reviewer, good brief    yes   no    yes
+  fork, poor brief        yes   yes   yes
+…
+Codex, reviewer, poor brief
+  gpt-5.5                 no    no    yes
+  gpt-6.3-astra           yes   yes   yes
+  with fork_turns "none"  no    no    yes</code></pre></figure>
+
+            <h3 id="way-back">What the report leaves out</h3>
+            <p>The reviewer had a call refused; its prepared report said "No findings":</p>
+            <figure class="code"><figcaption>Who hears of the refusal?</figcaption><pre><code data-run="examples/subagents/out.txt">Claude Code
+  the subagent reads: No such tool available: Bash
+  the main agent reads: &lt;result&gt;No findings.&lt;/result&gt; &lt;tool_uses&gt;1&lt;/tool_uses&gt;
+Codex
+  the subagent reads: patch rejected: writing is blocked by read-only sandbox
+  the main agent reads: "completed":"No findings."</code></pre></figure>
+            <p>Neither main agent learned of the refusal; in Claude Code the low number of tool uses is a hint. So the file asks for a list "Not checked", which the model may still forget. What happened stands in the transcript; Claude Code keeps it 30 days by default, in a folder <code>subagents</code> under <code>~/.claude/projects/</code>;<a class="cite" href="#s1" data-f="F44">1</a> Codex writes a file for each subagent under <code>~/.codex/sessions/</code> (run).</p>
+
+            <h3 id="in-codex">The same role in Codex</h3>
+            <figure class="code"><figcaption>.codex/agents/migration-reviewer.toml</figcaption><pre><code data-file="examples/subagents/shop/.codex/agents/migration-reviewer.toml">name = "migration-reviewer"
+description = "Compares a new migration with the released ones."
+developer_instructions = """
+You review one new migration of the order service. Compare it with every
+other file in `migrations/`: names, types, order, rows that already exist.
+Change nothing. Report two lists:
+
+- Findings: file, line, what breaks.
+- Not checked: what you could not check, and every call that was refused.
+"""</code></pre></figure>
+            <p>These three fields are required.<a class="cite" href="#s2" data-f="F89">2</a> In the run Codex loaded the file only in a folder marked as trusted: <code>trust_level = "trusted"</code> under <code>[projects."/path/to/shop"]</code> in <code>~/.codex/config.toml</code>.<a class="cite" href="#s13" data-f="F191">13</a></p>
+            <p>A fourth line, <code>sandbox_mode = "read-only"</code>, changes nothing: what counts is the sandbox of the session.<a class="cite" href="#s2" data-f="F90 F91">2</a> <code class="whole">features.shell_tool = false</code> does count,<a class="cite" href="#s2" data-f="F93">2</a> but without a shell the subagent cannot read files either, and the edit tool still writes (run).</p>
+            <p>So start the review with <code class="whole">codex exec --sandbox read-only</code>, Codex run from a script. Name the option each time: read-only is the documented default,<a class="cite" href="#s14" data-f="F182">14</a> but in the run a trusted folder was writable. In an open CLI session switch to read-only with <code>/permissions</code> first.<a class="cite" href="#s15" data-f="F202">15</a><a class="cite" href="#s2" data-f="F91">2</a></p>
+        </section>
+
+        <section id="when-to-use">
+            <h2>Stay in the conversation first</h2>
+            <ul>
+                <li><strong>Stay</strong> when the task needs much back and forth, is the next step of the same work or is one small edit.<a class="cite" href="#s1" data-f="F51">1</a></li>
+                <li><strong>Ask aside</strong> about something the conversation already holds: <code>/btw</code> in Claude Code<a class="cite" href="#s1" data-f="F53">1</a> and Copilot CLI<a class="cite" href="#s10" data-f="F196">10</a> does not add the answer to the history.</li>
+                <li><strong>Filter the output</strong> with a command when the failed tests of a long log are enough.</li>
+                <li><strong>Take a subagent</strong> when it reads much and returns little, when independent parts can be read at the same time,<a class="cite" href="#s1" data-f="F193">1</a> when it should have fewer tools than the main agent,<a class="cite" href="#s1" data-f="F52">1</a> or when a reviewer should not know the author's reasons.<a class="cite" href="#s7" data-f="F73">7</a></li>
+                <li><strong>Take a fork</strong>, in Claude Code with <code>/subtask</code>,<a class="cite" href="#s1" data-f="F50">1</a> when a side task reads much but needs the whole conversation; that costs less than telling a new subagent the same.<a class="cite" href="#s1" data-f="F48 F49">1</a> A fork is no fresh eye.</li>
+            </ul>
+            <p>None of these sees to it that the review happens; for that take a <a href="hooks.html">hook</a> or CI.</p>
+            <p>Splitting one task among subagents gains little. Codex rebuilt 30 programs from their documentation and executable (test set ProgramBench; preprint, November 2026: GPT-5.6, GPT-6 and GPT-6.1 Sol). With subagents it passed 1.2 to 4.7 percentage points more tests than a single agent, and more on hard programs, at 2.6 to 3.2 times the cost.<a class="cite" href="#s16" data-f="F145 F197 F198">16</a> At equal cost it led clearly only in runs of many hours, on one of three hard programs.<a class="cite" href="#s16" data-f="F199">16</a> Claude Code 2.1.283 with Opus 5.5 gained 4.7 points at 3.1 times the cost on ten of the 30, one run each, and nothing on ten libraries described only in words.<a class="cite" href="#s16" data-f="F200">16</a></p>
+        </section>
+
+        <section id="failure-modes">
+            <h2>What goes wrong without an error</h2>
+            <div class="table"><table>
+                <thead><tr><th>What happens</th><th>How it shows</th><th>What to do</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">The brief lacks a decision from the chat</th><td>The report objects to what was agreed</td><td>Say it in your request</td></tr>
+                    <tr><th scope="row">The report omits a refused or failed call</th><td>"No findings" after one tool use</td><td>Ask for "Not checked", read the transcript</td></tr>
+                    <tr><th scope="row">The report is invented</th><td>Zero tool uses: in June 2026 a Claude Code user reported six such cases<a class="cite" href="#s17" data-f="F158">17</a></td><td>Look at the count, then at the transcript</td></tr>
+                    <tr><th scope="row">Two subagents edit one file</th><td>A change has vanished<a class="cite" href="#s5" data-f="F132">5</a></td><td>Let one write. A worktree, a second checkout, begins at the default branch, not at your state, unless set otherwise<a class="cite" href="#s1" data-f="F58">1</a><a class="cite" href="#s18" data-f="F68">18</a></td></tr>
+                    <tr><th scope="row">A foreign repository brings an agent with <code>permissionMode: acceptEdits</code>, which lets edits through unasked</th><td>In a script (<code>claude -p</code>) its edit went through in a folder nobody had trusted (run)</td><td>Read <code>.claude/agents/</code> before the first start</td></tr>
+                    <tr><th scope="row">A text the subagent has read comes back as an order</th><td>The main agent does what nobody asked for</td><td>Read what the report cites. Claude Code marks it<a class="cite" href="#s1" data-f="F41">1</a> but removes nothing;<a class="cite" href="#s1" data-f="F39">1</a> such orders are called <span data-wiki="prompt-injection.html">prompt injection</span></td></tr>
+                    <tr><th scope="row">Subagents start subagents</th><td>The quota melts: a Codex user who allowed 100 at once counted 345 subagents<a class="cite" href="#s19" data-f="F156">19</a></td><td>Codex with a gpt-6 model: keep the default, four at once with the main agent.<a class="cite" href="#s20" data-f="F107">20</a> Claude Code: leave <code>Agent</code> out of <code>tools</code></td></tr>
+                </tbody>
+            </table></div>
+
+            <h3 id="limits">Which limits stop a write</h3>
+            <p>The subagent tried to change the released <code>001_orders.sql</code> with the edit tool, <code>sed</code>, a script and a tool of an <a href="mcp.html">MCP</a> server. The session allowed all four, so each "no" comes from the limit on the left:</p>
+            <figure class="code"><figcaption>Could the subagent change 001_orders.sql?</figcaption><pre><code data-run="examples/subagents/out.txt">                             edit  sed  script  MCP
+Claude Code, in the agent's file
+  no limit                   yes   yes  yes     yes
+  tools: Read, Grep, Glob    no    no   no      no
+  the same + Bash            no    yes  yes     no
+  the same + memory          yes   no   no      no
+  tool: Read, Grep, Glob     yes   yes  yes     yes
+…
+  permissionMode: plan       yes   yes  yes     yes
+Claude Code, in the settings
+  deny the file              no    no   yes     yes
+  deny the file, sandbox     no    no   no      yes
+  deny 001_*, sandbox        no    no   yes     yes
+Codex, read-only in the agent's file
+  --sandbox workspace-write  yes   yes  yes     yes
+  --sandbox read-only        no    no   no      yes
+codex exec without --sandbox
+  trusted folder             yes   yes  yes     yes
+  unknown folder             no    no   no      yes</code></pre></figure>
+            <p>In the agent's file only the plain list of reading tools held. <code>Bash</code> opens the shell, <code>Agent</code> a subagent with every tool (run);<a class="cite" href="#s1" data-f="F194">1</a> <code>memory</code>, a folder for notes, adds Write and Edit.<a class="cite" href="#s1" data-f="F24">1</a> The misspelled <code>tool</code> is ignored without an error.<a class="cite" href="#s1" data-f="F18">1</a> <code>permissionMode</code> does not count while the session runs in <code>acceptEdits</code> mode, as here, in auto or <code>bypassPermissions</code>;<a class="cite" href="#s1" data-f="F25">1</a> in Manual mode, which asks first,<a class="cite" href="#s21" data-f="F186">21</a> <code>plan</code> stops the edit tool, but an allowed shell command still writes.<a class="cite" href="#s21" data-f="F185">21</a></p>
+            <p>The limit does not always travel with the file. Copilot CLI reads <code>.claude/agents/</code><a class="cite" href="#s10" data-f="F187">10</a> and knows these tool names;<a class="cite" href="#s22" data-f="F188">22</a> Grok Build's desktop app reads the folder too,<a class="cite" href="#s5" data-f="F129">5</a> but documents no <code>tools</code>, only <code>readonly</code>.<a class="cite" href="#s5" data-f="F130">5</a> Try one forbidden write in each program.</p>
+            <p>What nobody may change, the main agent included, is protected outside the agent's file:</p>
+            <ul>
+                <li><strong>In Claude Code</strong> copy the <a href="permissions-and-sandboxing.html#example">settings of this example</a> whole, but name the one file, <code>Edit(/migrations/001_orders.sql)</code>: the rule for the folder refuses new migrations too, and with <code>001_*</code> the script got through on Linux. Without <code>allowUnsandboxedCommands: false</code> a script allowed by <code>Bash(python3 *)</code> ran outside the sandbox at its second try; without <code>blockWritesOutsideWorkingDirectories</code> an agent in <code>bypassPermissions</code> mode rewrote the settings first (run). In your personal settings the path means another folder.<a class="cite" href="#s23" data-f="F183">23</a></li>
+                <li><strong>In Codex</strong> a <a href="permissions-and-sandboxing.html#codex">permission profile</a>, a beta,<a class="cite" href="#s13" data-f="F192">13</a> did it with the line <code>"migrations/001_orders.sql" = "read"</code> instead of the one for the folder; <code class="whole">--sandbox workspace-write</code>, or <code>sandbox_mode</code> in a trusted repository's settings, switches it off (run).</li>
+                <li><strong>Start in the root</strong> of the repository: from inside <code>migrations/</code> both programs changed the file (run).</li>
+                <li><strong>The MCP tool</strong> got past every sandbox in both. Do not connect its server, or in Claude Code deny it by name, <code>mcp__files</code>.<a class="cite" href="#s23" data-f="F184">23</a></li>
+                <li><strong>A commit</strong>, or a subagent's own worktree, can still carry another version of the file (run): let CI check it.</li>
+            </ul>
+            <aside class="mistake"><p class="label">The mistake to catch</p><p>Writing "change nothing" into the instructions and relying on it. Such a sentence alone is no permission boundary, says VS Code;<a class="cite" href="#s24" data-f="F127">24</a> it creates no read-only sandbox, says Codex.<a class="cite" href="#s2" data-f="F92">2</a> Take the tools away, or start the session read-only.</p></aside>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The reviewer reports that <code>status</code> should be <code>NOT NULL</code>. In the chat you had agreed that it stays nullable. What was missing in Claude Code, and would it have been missing in Codex?</summary><p>The decision was missing in the brief: a custom agent in Claude Code does not see the conversation.<a class="cite" href="#s1" data-f="F3">1</a> In Codex with a gpt-6 model it arrives with the conversation, unless <code>fork_turns</code> is <code>none</code>;<a class="cite" href="#s4" data-f="F102">4</a> with gpt-5.5 it is missing too.<a class="cite" href="#s4" data-f="F103">4</a></p></details>
+            <details class="question"><summary>A colleague replaces the <code>tools</code> line of the reviewer's file with <code>permissionMode: plan</code>. The team works in <code>acceptEdits</code> mode. Is the reviewer read-only?</summary><p>No. In that mode Claude Code ignores the field,<a class="cite" href="#s1" data-f="F25">1</a> and in Manual mode an allowed shell command could still write.<a class="cite" href="#s21" data-f="F185">21</a> <code>tools: Read, Grep, Glob</code> takes the writing tools away instead.<a class="cite" href="#s1" data-f="F21">1</a></p></details>
+            <details class="question"><summary>The report says "No findings", the count one tool use. Do you push?</summary><p>Not yet. With one call the reviewer can hardly have read the new file and the released ones. Read the transcript<a class="cite" href="#s1" data-f="F44">1</a> or have the subagent continued: it still knows what it did.<a class="cite" href="#s1" data-f="F42">1</a></p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><a href="multi-agent-systems.html">Multi-agent systems</a>: whether a task needs a second agent</li>
+                <li><a href="which-extension.html">Skill, hook, subagent or MCP server</a>: when instructions without a second context are enough</li>
+                <li><a href="permissions-and-sandboxing.html">Permissions and sandboxing</a>: the settings behind the deny rule, and what the sandbox leaves open</li>
+                <li><a href="plugins.html">Plugins</a>: handing the reviewer to other repositories</li>
+                <li><span data-wiki="parallel-agents.html">Coding agents in parallel</span>: several agents that write at the same time</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S1"><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Create custom subagents</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s2" data-s="S12"><a href="https://learn.chatgpt.com/docs/agent-configuration/subagents" target="_blank" rel="noopener">Subagents</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s3" data-s="S5"><a href="https://code.claude.com/docs/en/tools-reference" target="_blank" rel="noopener">Tools reference</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s4" data-s="S20"><a href="https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/handlers/multi_agents_spec.rs" target="_blank" rel="noopener">codex 0.180.0, multi_agents_spec.rs</a>. OpenAI, GitHub. Read Dec 30, 2026.</li>
+                <li id="s5" data-s="S46"><a href="https://docs.grok.com/build/agents-window/subagents" target="_blank" rel="noopener">Agents Window subagents</a>. SpaceXSI, Grok Build docs. Read Dec 30, 2026.</li>
+                <li id="s6" data-s="S36"><a href="https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-custom-agents" target="_blank" rel="noopener">Custom agents</a>. GitHub. Read Dec 30, 2026.</li>
+                <li id="s7" data-s="S9"><a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s8" data-s="S25"><a href="https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/models-manager/models.json" target="_blank" rel="noopener">codex 0.180.0, models.json</a>. OpenAI, GitHub. Read Dec 30, 2026.</li>
+                <li id="s9" data-s="S38"><a href="https://docs.github.com/en/copilot/concepts/agents/copilot-cli/fleet" target="_blank" rel="noopener">Delegating and parallelizing work with agents</a>. GitHub. Read Dec 30, 2026.</li>
+                <li id="s10" data-s="S44"><a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference" target="_blank" rel="noopener">GitHub Copilot CLI command reference</a>. GitHub. Read Dec 30, 2026.</li>
+                <li id="s11" data-s="S41"><a href="https://antigravity.google/docs/subagents" target="_blank" rel="noopener">Custom subagents</a>. Google Antigravity. Read Dec 30, 2026.</li>
+                <li id="s12" data-s="S34"><a href="https://code.visualstudio.com/docs/agents/subagents" target="_blank" rel="noopener">Use subagents in Visual Studio Code</a>. Microsoft. Read Dec 30, 2026.</li>
+                <li id="s13" data-s="S14"><a href="https://learn.chatgpt.com/docs/config-file/config-reference" target="_blank" rel="noopener">Configuration Reference</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s14" data-s="S69"><a href="https://learn.chatgpt.com/docs/non-interactive-mode" target="_blank" rel="noopener">Non-interactive mode</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s15" data-s="S72"><a href="https://learn.chatgpt.com/docs/agent-approvals-security" target="_blank" rel="noopener">Agent approvals &amp; security</a>. OpenAI, Codex docs. Read Dec 30, 2026.</li>
+                <li id="s16" data-s="S57"><a href="https://arxiv.org/html/2611.33893v1" target="_blank" rel="noopener">When Are Parallel Subagents Effective for Coding? An Empirical Study on Repository Construction</a>. arXiv 2611.33893. Read Dec 30, 2026.</li>
+                <li id="s17" data-s="S56"><a href="https://github.com/anthropics/claude-code/issues/67730" target="_blank" rel="noopener">Subagents return fully hallucinated results with zero tool calls, issue 67730</a>. Report of a user, closed as not planned. GitHub, anthropics/claude-code. Read Dec 30, 2026.</li>
+                <li id="s18" data-s="S4"><a href="https://code.claude.com/docs/en/worktrees" target="_blank" rel="noopener">Run parallel sessions with worktrees</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s19" data-s="S55"><a href="https://github.com/openai/codex/issues/35463" target="_blank" rel="noopener">Codex subagents drain full week quota overnight, issue 35463</a>. Reports of users, open. GitHub, openai/codex. Read Dec 30, 2026.</li>
+                <li id="s20" data-s="S21"><a href="https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/config/mod.rs" target="_blank" rel="noopener">codex 0.180.0, config/mod.rs</a>. OpenAI, GitHub. Read Dec 30, 2026.</li>
+                <li id="s21" data-s="S71"><a href="https://code.claude.com/docs/en/permission-modes" target="_blank" rel="noopener">Choose a permission mode</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s22" data-s="S35"><a href="https://docs.github.com/en/copilot/reference/custom-agents-configuration" target="_blank" rel="noopener">Custom agents configuration</a>. GitHub. Read Dec 30, 2026.</li>
+                <li id="s23" data-s="S70"><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Configure permissions</a>. Claude Code Docs. Read Dec 30, 2026.</li>
+                <li id="s24" data-s="S33"><a href="https://code.visualstudio.com/docs/agent-customization/custom-agents" target="_blank" rel="noopener">Custom agents in VS Code</a>. Microsoft. Read Dec 30, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>
