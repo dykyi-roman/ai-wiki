@@ -425,6 +425,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
     .consent dl { display: block; }
     .consent dd { margin-bottom: 8px; }
 }
+@media (max-width: 359px) { /* with its usual spaces the bar needs 350 px */
+    .top { gap: 6px; padding: 0 12px; }
+    .top .brand { margin-left: 2px; }
+    .top .langs > * { padding: 6px 7px; }
+}
 @media (prefers-reduced-motion: no-preference) {
     html, .wide > * { scroll-behavior: smooth; }
     .turn { transition: rotate .15s; }
