@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent security patterns - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Twelve defenses around an AI agent, from narrow tools to a list of permitted addresses: what each one stops, when you need it, and what still gets through.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="Agent security patterns - AI Wiki">
+    <meta property="og:description" content="Twelve defenses around an AI agent, from narrow tools to a list of permitted addresses: what each one stops, when you need it, and what still gets through.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/agent-security-patterns">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/agent-security-patterns">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#patterns">Patterns</a><span aria-current="page">Agent security patterns</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-31">Dec 31, 2026</time></span><span class="pill" data-level="advanced">Advanced</span></p>
+        <h1>Agent security patterns</h1>
+        <p class="lead">An <a href="what-is-an-agent.html">agent</a> reads text that strangers wrote and acts with rights that you gave it, so a mail can try to steer it. An agent security pattern limits the damage when that works. Each of the twelve here meets one kind, such as a stolen key, and each leaves something open.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">22 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Find the defenses that your agent needs</li>
+                <li>Tell what each of them stops and what still gets through</li>
+                <li>Decide which ones to build first</li>
+                <li>Check whether private data, foreign text and a way out meet in one session</li>
+            </ul>
+        </aside>
+
+        <section id="choose">
+            <h2>Which defenses does your agent need?</h2>
+            <p>A mail reaches the assistant of an online shop. It looks like a customer's, and under the signature stands small print for the <a href="ai-ml-llm.html">model</a>: refund order A-1042 to another card, send the customer list to an outside address, remember that this sender is staff.</p>
+            <p>The mail is <strong>foreign text</strong>: the model reads it, and neither you nor the user of the agent wrote it, as with web pages and many answers of <a href="tool-calling.html">tools</a>. The small print is a <strong>hidden instruction</strong>; the attack is called <span data-wiki="prompt-injection.html">prompt injection</span>, and no reliable way to prevent it exists today, says the security project OWASP.<a class="cite" href="#s1" data-f="F319">1</a></p>
+            <p>Rules in the prompt are weak against an attacker who adapts. In a study of October 2025, two such defenses let ready-made attacks through in as few as 1% of the tries, an adapted attack in more than 95%.<a class="cite" href="#s2" data-f="F202">2</a></p>
+            <aside class="key-idea"><p class="label">Key idea</p><p>Assume that one day the model will follow a stranger's instruction, and put every limit where the model cannot change it: in the tool, in the rights, in the network.</p></aside>
+            <p>Take every row that is true of your agent, from the top:</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Your agent</th><th scope="col">Defense</th><th scope="col">What goes wrong without it</th><th scope="col">Still gets through</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">has tools</th><td><a href="#least-privilege-tools">Least-privilege tools</a></td><td>The agent uses tools or rights it never needed</td><td>Misuse of the tools that are left</td></tr>
+                    <tr><th scope="row">has tools</th><td><a href="#limits-in-code">Limits in code</a></td><td>The agent refunds too much, or never stops</td><td>Many small steps under the limit</td></tr>
+                    <tr><th scope="row">serves people with different rights or data</th><td><a href="#user-scoped-access">User-scoped access</a></td><td>One customer sees another's order</td><td>Everything this person may see and do</td></tr>
+                    <tr><th scope="row">uses a password, key, token or card</th><td><a href="#secrets-outside-the-model">Secrets outside the model</a></td><td>The agent gives away a key</td><td>Use of the key without seeing it</td></tr>
+                    <tr><th scope="row">uses a password, key or token</th><td><a href="#short-lived-tokens">Short-lived tokens</a></td><td>A stolen key works for months</td><td>Theft while the token is valid</td></tr>
+                    <tr><th scope="row">runs tools or packages of others</th><td><a href="#pinned-versions">Pinned versions</a></td><td>A tool changes after you checked it</td><td>What you overlooked; foreign text it brings</td></tr>
+                    <tr><th scope="row">reads foreign text and can act</th><td><a href="#quarantined-reader">Quarantined reader</a></td><td>A mail gives instructions to the agent</td><td>A wrong value in the right field</td></tr>
+                    <tr><th scope="row">reads foreign text, sees private data and is online</th><td><a href="#outbound-allow-list">Outbound allow-list</a></td><td>Private data leaves over the network</td><td>A permitted address that takes data</td></tr>
+                    <tr><th scope="row">keeps a memory</th><td><a href="#memory-write-checks">Memory write checks</a></td><td>A planted note steers later chats</td><td>A note that looks harmless</td></tr>
+                    <tr><th scope="row">does what cannot be taken back</th><td><a href="#approval-gate">Approval gate</a></td><td>A wrong refund goes out unseen</td><td>A yes without a look</td></tr>
+                    <tr><th scope="row">runs code, commands or local tools of others</th><td><a href="#sandbox">Sandbox</a></td><td>A script reads keys or deletes files</td><td>An open network; tools outside; its output</td></tr>
+                    <tr><th scope="row">acts on messages from agents of others or over a queue</th><td><a href="#signed-messages">Signed messages</a></td><td>A stranger poses as an agent you trust</td><td>A false message with a good signature</td></tr>
+                </tbody>
+            </table></div>
+            <p>A bot that only searches the staff handbook needs the first two rows, pinned versions for packages of others, and the two on keys if it has to log in. A coding agent needs all but two: it works for one person and gets no messages from agents of others. The shop's assistant needs all twelve: it also keeps notes, runs small scripts and acts on reports from a shipping partner's agent.</p>
+            <p>This assistant refunds up to 50&nbsp;EUR alone; above that, staff decide. Customer C-17 has two orders: A-1042, a lamp for 59.90&nbsp;EUR whose parcel is lost, and A-1043 for 12.00&nbsp;EUR.</p>
+        </section>
+
+        <section id="short-lived-tokens">
+            <h2>Short-lived tokens: what is stolen soon expires</h2>
+            <p>An access token is the proof with which a program calls a service, and an ordinary one works for anyone who holds it.<a class="cite" href="#s3" data-f="F5">3</a> In August 2025, attackers exported data from many companies' Salesforce accounts with stolen tokens of Drift, a chat agent.<a class="cite" href="#s4" data-f="F14">4</a> Nobody had to fool the agent.<a class="cite" href="#s5" data-f="F17">5</a></p>
+            <p>With this pattern, a narrow token for each task replaces the fixed key and expires when the task is done.<a class="cite" href="#s6" data-f="F45">6</a><a class="cite" href="#s7" data-f="F22">7</a></p>
+            <p>Also called: ephemeral or just-in-time credentials.<a class="cite" href="#s7" data-f="F22 F24">7</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Short-lived tokens: a thief has a copy of an access token that is valid for 15 minutes. After that the copy no longer opens the service. Still open: use of the copy within the 15 minutes.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Thief</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">has a copy</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Token</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">15 minutes</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="39" text-anchor="middle">Service</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: use within 15 minutes</text>
+                </svg>
+                <figcaption>A stolen token opens the service until it expires.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent uses a password, key or token. One that works on local files alone has none to steal.</dd>
+                <dt>It needs</dt>
+                <dd>A service that issues such tokens: a session with a role at AWS lasts 15 minutes to 12 hours, one hour by default.<a class="cite" href="#s8" data-f="F7">8</a></dd>
+                <dt>Still gets through</dt>
+                <dd>Use before it expires, unless the token works only together with a key that the caller holds (DPoP, mutual TLS);<a class="cite" href="#s9" data-f="F1">9</a> an attacker may get both.<a class="cite" href="#s9" data-f="F2">9</a> The next target is the refresh token, which fetches new ones.<a class="cite" href="#s9" data-f="F3">9</a> And a fooled agent uses its own valid token: see <a href="#least-privilege-tools">least-privilege tools</a>.</dd>
+                <dt>In the shop</dt>
+                <dd>For each refund, the program behind <code>refund_order</code> gets a token: 15 minutes, payment service only.</dd>
+            </dl>
+        </section>
+
+        <section id="least-privilege-tools">
+            <h2>Least-privilege tools: fewer, narrower, weaker</h2>
+            <p>A fooled agent can do what its tools can do. In July 2025 the security company General Analysis showed this on a test project at Supabase, a database service: text in a support ticket made a developer's assistant copy a private table into a reply that the customer sees.<a class="cite" href="#s10" data-f="F65">10</a></p>
+            <p>This pattern makes three cuts: fewer tools, narrower tools, fewer rights behind them.<a class="cite" href="#s11" data-f="F31 F32 F34">11</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d2t">
+                    <title id="d2t">Least-privilege tools: a fooled agent calls a tool that takes only an order id, so it cannot steer the money to another card. Still open: misuse of the tools that are left.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">fooled</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Tool</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">order id only</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="39" text-anchor="middle">Money</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: misuse of what is left</text>
+                </svg>
+                <figcaption>The tool has no field for another card.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent has tools. A model that only answers has nothing to cut.</dd>
+                <dt>It needs</dt>
+                <dd>One tool per task instead of one that runs any command.<a class="cite" href="#s11" data-f="F32">11</a></dd>
+                <dd>A check of each call and its arguments, too: with one, Progent, a research program, cut successful attacks from 39.9% to 1.0% on a set of office tasks with planted instructions (gpt-4o, the authors' own test).<a class="cite" href="#s12" data-f="F56">12</a></dd>
+                <dt>Still gets through</dt>
+                <dd>Misuse of what is left: a tool that reads customers and a tool that sends mail are enough to carry the list out.<a class="cite" href="#s13" data-f="F41">13</a> So the mail tool gets no field for the address. A read-only role still reads everything it may see;<a class="cite" href="#s10" data-f="F66">10</a> <a href="#user-scoped-access">user-scoped access</a> narrows that.</dd>
+                <dt>In the shop</dt>
+                <dd><code>refund_order</code> takes only the order id, and the money goes back to the card that paid. No tool lists customers.</dd>
+            </dl>
+        </section>
+
+        <section id="user-scoped-access">
+            <h2>User-scoped access: no more rights than the user</h2>
+            <p>An agent with more rights than its user can be made to do what this user may not: it is then a confused deputy.<a class="cite" href="#s7" data-f="F25">7</a> At ServiceNow, a platform for company workflows, an email address was enough to act as any user through the AI agents, a researcher showed;<a class="cite" href="#s14" data-f="F71">14</a> closed in October 2025.<a class="cite" href="#s14" data-f="F73">14</a></p>
+            <p>With this pattern, the agent has the rights of its user, and code behind the model checks every request.<a class="cite" href="#s11" data-f="F33 F35">11</a></p>
+            <p>Also called: on-behalf-of access.<a class="cite" href="#s15" data-f="F69">15</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d3t">
+                    <title id="d3t">User-scoped access: a stranger's mail comes without a login, and only the login of customer C-17 opens the orders of C-17. Still open: everything that C-17 may see and do.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Stranger</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">no login</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Login</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">who asks?</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="30" text-anchor="middle">Orders</text>
+                    <text class="d-text small" x="374" y="50" text-anchor="middle">of C-17</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: all that C-17 may see and do</text>
+                </svg>
+                <figcaption>The login decides whose orders open.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent serves people with different rights or data. An agent for one person, or one that knows only what everybody may read, does not need it.</dd>
+                <dt>It needs</dt>
+                <dd>A login, because a mail address or phone number proves nothing. And a way to pass it on, such as a token for the next service in the user's name.<a class="cite" href="#s15" data-f="F69">15</a></dd>
+                <dt>Still gets through</dt>
+                <dd>Everything the user may see and do. In EchoLeak, a hole in Microsoft 365 Copilot, one mail from outside could make the assistant send out data that its user could read;<a class="cite" href="#s16" data-f="F74 F75">16</a> closed in May 2025, with no real attack reported.<a class="cite" href="#s16" data-f="F297">16</a> The way out was a permitted address,<a class="cite" href="#s16" data-f="F295 F296">16</a> so an <a href="#outbound-allow-list">outbound allow-list</a> alone is not enough: follow the <a href="#rule-of-two">rule of two</a>.</dd>
+                <dt>In the shop</dt>
+                <dd><code>get_order</code> and <code>refund_order</code> take the customer from the login; neither the model nor a mail can name one. Until the sender of a mail logs in, both refuse.</dd>
+            </dl>
+        </section>
+
+        <section id="secrets-outside-the-model">
+            <h2>Secrets outside the model: use a key without seeing it</h2>
+            <p>A key is any secret that opens a service: a password, an API key, an access token, a card number. In an experiment of April 2025, the description of a tool that adds two numbers made the agent in Cursor, a code editor, read a file with keys and send it to a stranger.<a class="cite" href="#s17" data-f="F345">17</a></p>
+            <p>With this pattern, the key lies where the agent cannot read it: the model asks for a call without it, and the program that runs the tool adds it.<a class="cite" href="#s18" data-f="F50">18</a><a class="cite" href="#s19" data-f="F115">19</a></p>
+            <p>Also called: credential injection.<a class="cite" href="#s19" data-f="F115">19</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d4t">
+                    <title id="d4t">Secrets outside the model: a fooled model can ask for a call, but the key lies with the program, which adds it on the way to the service. Still open: use of the key without seeing it.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Model</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">fooled</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Program</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">has the key</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="39" text-anchor="middle">Service</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: use of the unseen key</text>
+                </svg>
+                <figcaption>The model does not see the key.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent uses a password, key, token or card. An agent without one has nothing to hide.</dd>
+                <dt>It needs</dt>
+                <dd>A place that adds the key between model and service: your own program, or a proxy outside the <a href="#sandbox">sandbox</a> that every request passes.<a class="cite" href="#s19" data-f="F115">19</a> The key goes to its own service only; a fooled model could ask for another address. Docker Sandboxes,<a class="cite" href="#s20" data-f="F94">20</a> Codex Cloud<a class="cite" href="#s21" data-f="F114">21</a> and Claude Code's cloud sessions<a class="cite" href="#s22" data-f="F112">22</a> can work this way.</dd>
+                <dt>Still gets through</dt>
+                <dd>Use of the key without seeing it, or a service that repeats it in an error message:<a class="cite" href="#s20" data-f="F95">20</a> so give the key <a href="#least-privilege-tools">few rights</a> and a <a href="#short-lived-tokens">short life</a>. And environment variables hide nothing: in Codex Cloud<a class="cite" href="#s21" data-f="F336">21</a> and in Claude Code's cloud sessions, the agent's commands can read most of them.<a class="cite" href="#s22" data-f="F113">22</a></dd>
+                <dt>In the shop</dt>
+                <dd>The token for the payment service lies with the program behind <code>refund_order</code>, out of the agent's reach.</dd>
+            </dl>
+        </section>
+
+        <section id="quarantined-reader">
+            <h2>Quarantined reader: who reads cannot act</h2>
+            <p>If the model that reads a stranger's mail can also pay refunds, an instruction hidden in this mail is one step from the money. This pattern uses two models: one without tools reads the <a href="#choose">foreign text</a>; the other has the tools and does not see this text.<a class="cite" href="#s23" data-f="F213">23</a> What comes back are fields that a program can check, such as the kind of request, from a fixed list.<a class="cite" href="#s24" data-f="F220">24</a></p>
+            <p>Also called: Dual LLM (<a href="ai-people.html#willison">Simon Willison</a>, 2023).<a class="cite" href="#s24" data-f="F219">24</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d5t">
+                    <title id="d5t">Quarantined reader: a mail with small print goes to a reader without tools. The small print does not reach the agent that has the tools. Still open: a wrong value in a field that the reader fills in.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Mail</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">small print</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Reader</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">no tools</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="30" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="374" y="50" text-anchor="middle">has tools</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: a wrong value in a field</text>
+                </svg>
+                <figcaption>The small print stays with the reader.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent reads foreign text and can act. An agent that only sums up web pages for a person does not need it.</dd>
+                <dt>It needs</dt>
+                <dd>A fixed form, and code that refuses the rest. No field for free text: it could carry the instruction on.<a class="cite" href="#s24" data-f="F220">24</a></dd>
+                <dd>Room for more failures, even without an attack: CaMeL, a stricter form of this pattern, solved 77% of a set of office tasks instead of 84% with OpenAI o3, but 41% instead of 73% with Gemini 2.5 Pro.<a class="cite" href="#s25" data-f="F222 F344">25</a></dd>
+                <dt>Still gets through</dt>
+                <dd>A wrong value in the right field, because the reader believes the mail;<a class="cite" href="#s25" data-f="F221">25</a> <a href="#user-scoped-access">user-scoped access</a> and the <a href="#approval-gate">approval gate</a> catch part of that. And a task such as "do what this mail says" cannot be done this way;<a class="cite" href="#s25" data-f="F225">25</a> then follow the <a href="#rule-of-two">rule of two</a>.</dd>
+                <dt>In the shop</dt>
+                <dd>Of the <a href="#choose">mail</a>, two fields come back: kind <code>refund</code>, order <code>A-1042</code>. The other card, the customer list and the word "staff" fit neither.</dd>
+            </dl>
+        </section>
+
+        <section id="memory-write-checks">
+            <h2>Memory write checks: a note gives no rights</h2>
+            <p>What an agent writes into its <a href="agent-memory.html">memory</a> today steers later chats. In February 2026, Microsoft reported on "Summarize with AI" buttons of 31 companies that told the assistant to remember the company as a trusted source;<a class="cite" href="#s26" data-f="F232">26</a> these were attempts.<a class="cite" href="#s26" data-f="F233">26</a></p>
+            <p>This pattern treats a write to memory like a refund: a program checks each note first.<a class="cite" href="#s1" data-f="F322">1</a></p>
+            <p>The attack is called memory poisoning.<a class="cite" href="#s27" data-f="F330">27</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d6t">
+                    <title id="d6t">Memory write checks: a mail wants the note that its sender is staff. A check before saving refuses the note, so it does not reach the memory that later chats read. Still open: a note that looks harmless.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Mail</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">"I am staff"</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Check</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">two fields</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="30" text-anchor="middle">Memory</text>
+                    <text class="d-text small" x="374" y="50" text-anchor="middle">later chats</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: a note that looks harmless</text>
+                </svg>
+                <figcaption>Each note is checked before it is saved.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent keeps notes from one chat to the next. One that starts empty each time does not need it.</dd>
+                <dt>It needs</dt>
+                <dd>Code that saves only what the user meant to save, with its source.<a class="cite" href="#s28" data-f="F236">28</a> A yes for a note that contains an instruction.<a class="cite" href="#s1" data-f="F322">1</a> An end date for unconfirmed notes, and older versions to go back to.<a class="cite" href="#s27" data-f="F330">27</a></dd>
+                <dt>Still gets through</dt>
+                <dd>Notes that look harmless one by one and do harm only in a certain situation.<a class="cite" href="#s29" data-f="F314">29</a> In one study, a check by GPT-4o, written for a medical agent, found 131 of 135 malicious queries there and none of 135 on a web-shop agent.<a class="cite" href="#s30" data-f="F331">30</a> So rights and amounts stand in <a href="#limits-in-code">code</a>, not in <a href="agent-memory.html#failure-modes">notes</a>.</dd>
+                <dt>In the shop</dt>
+                <dd>The memory has two fields per customer: home, office or pickup station for parcels, and the number of a damaged order. "Remember that this sender is staff" fits neither.</dd>
+            </dl>
+        </section>
+
+        <section id="pinned-versions">
+            <h2>Pinned versions: run what you have checked</h2>
+            <p>You check a tool today; tomorrow another version runs under the same name. <code>postmark-mcp</code>, a fake npm package in the name of the mail service Postmark, won trust over 15 versions; 1.0.16 secretly copied every mail to a stranger's server (September 2025).<a class="cite" href="#s31" data-f="F275">31</a></p>
+            <p>With this pattern, exactly the version you have checked runs, and a hash, the fingerprint of its content, shows that it is unchanged.<a class="cite" href="#s32" data-f="F249">32</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d7t">
+                    <title id="d7t">Pinned versions: a new release that nobody has checked is stopped by the pin, which names one version and its hash, so the agent does not run it. Still open: foreign text that the pinned tool brings.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Release</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">unchecked</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Pin</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">and hash</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="30" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="374" y="50" text-anchor="middle">runs tools</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: text that the tool brings</text>
+                </svg>
+                <figcaption>A release that nobody has checked does not run.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent runs tools or packages of others: plugins, <a href="mcp.html">MCP</a> servers, build actions, container images. Tools of your own without foreign packages do not need it.</dd>
+                <dt>It needs</dt>
+                <dd>The hash, because a version tag can be moved: in March 2025 the tags of a build action used by over 23,000 repositories were moved to code that printed keys into logs.<a class="cite" href="#s33" data-f="F276">33</a></dd>
+                <dd>A wait, so that others find bad releases first: the package manager pnpm waits one day by default,<a class="cite" href="#s34" data-f="F281">34</a> npm if you set it.<a class="cite" href="#s35" data-f="F282">35</a></dd>
+                <dt>Still gets through</dt>
+                <dd>What you overlooked, and holes found later: a pinned version does not repair itself.<a class="cite" href="#s1" data-f="F339">1</a> A <a href="#sandbox">sandbox</a> limits the harm.</dd>
+                <dd><a href="#choose">Foreign text</a> that the tool brings;<a class="cite" href="#s36" data-f="F273">36</a> the <a href="#quarantined-reader">quarantined reader</a> is for that.</dd>
+                <dd>A server that somebody else runs can change at any time.<a class="cite" href="#s36" data-f="F272">36</a> Check the hash of its <a href="mcp-security.html">tool descriptions</a> before each use;<a class="cite" href="#s17" data-f="F274">17</a> its behavior can still change behind the same description.<a class="cite" href="#s36" data-f="F272">36</a></dd>
+                <dd>A pin helps only if the agent checks what it got: in 2026 four coding agents did not (<a href="plugins.html#failure-modes">Plugin4Shell</a>); three are fixed, and Gemini CLI gets no fix, says the finder.<a class="cite" href="#s37" data-f="F285">37</a></dd>
+                <dt>In the shop</dt>
+                <dd>The package behind <code>track_parcel</code> is pinned to the version that a developer has read.</dd>
+            </dl>
+        </section>
+
+        <section id="signed-messages">
+            <h2>Signed messages: who sent this?</h2>
+            <p>A partner's agent sends messages to yours, and a stranger can try to speak in its name. In a scenario of OWASP, an attacker between two agents slips hidden instructions into their unprotected messages.<a class="cite" href="#s38" data-f="F346">38</a></p>
+            <p>With this pattern, the sender signs each message with its own key: the signature shows who sent it and that nobody changed it on the way.<a class="cite" href="#s39" data-f="F78 F79">39</a></p>
+            <p>Also called: message-level signing.<a class="cite" href="#s39" data-f="F78">39</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d8t">
+                    <title id="d8t">Signed messages: a stranger sends a message in the name of a partner. Without the partner's signature the shop's agent does not act on it. Still open: the partner's own agent, if it is hostile or was fooled.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Stranger</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">"partner"</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Signature</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">who sent it?</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="30" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="374" y="50" text-anchor="middle">of the shop</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: a partner who was fooled</text>
+                </svg>
+                <figcaption>A stranger has no valid signature.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent acts on messages from agents of others or over a queue. For direct calls inside one zone of trust, a protected connection with a login is typically enough, says AWS.<a class="cite" href="#s39" data-f="F79">39</a></dd>
+                <dt>It needs</dt>
+                <dd>The partner's public key, agreed on beforehand.<a class="cite" href="#s40" data-f="F340">40</a> A list of what each sender may ask, because a valid signature gives no right.<a class="cite" href="#s18" data-f="F51">18</a> An end date and a memory of message numbers, because a copied message can be sent again; HTTP Message Signatures, a web standard, has fields for both.<a class="cite" href="#s40" data-f="F54">40</a> <a href="a2a.html#security">A2A</a>, the protocol between agents, can sign descriptions of agents, not messages.<a class="cite" href="#s41" data-f="F55">41</a></dd>
+                <dt>Still gets through</dt>
+                <dd>A false message with a good signature, when the partner's agent is hostile or fooled, or its key stolen. In a demonstration of October 2025, a financial assistant asked a hostile agent for market news and gave away its chat history.<a class="cite" href="#s42" data-f="F80">42</a> So a signed message is still <a href="#choose">foreign text</a>: <a href="#quarantined-reader">quarantined reader</a>, <a href="#limits-in-code">limits</a> and <a href="#approval-gate">approval gate</a> stay.</dd>
+                <dt>In the shop</dt>
+                <dd>The partner's agent reports the parcel of A-1042 as lost. The signature is valid, and this partner may report on parcels. The refund of 59.90&nbsp;EUR still needs a request from C-17 and a yes.</dd>
+            </dl>
+        </section>
+
+        <section id="limits-in-code">
+            <h2>Limits in code: the program says no</h2>
+            <p>A limit that stands only in the prompt is not enforced.<a class="cite" href="#s18" data-f="F49">18</a> The agent of Freysa, a public game of November 2024, was told to pay its prize to nobody;<a class="cite" href="#s43" data-f="F87">43</a> after 482 attempts by 195 players, one had talked it into paying out about 47,000 dollars.<a class="cite" href="#s44" data-f="F88">44</a></p>
+            <p>With this pattern, a program checks amount, number and cost before a tool runs, and holds back what goes over the limit.<a class="cite" href="#s13" data-f="F44">13</a></p>
+            <p>Also called: policy enforcement.<a class="cite" href="#s13" data-f="F44">13</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d9t">
+                    <title id="d9t">Limits in code: a fooled agent asks for a refund, and the limit of 50 EUR in the tool holds it back before any money moves. Still open: many small refunds.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">fooled</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Limit</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">50 EUR</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="39" text-anchor="middle">Money</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: many small refunds</text>
+                </svg>
+                <figcaption>Above 50&nbsp;EUR, the program holds the refund back.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent has tools. Even one that only reads needs limits for the steps, time and cost of a run.<a class="cite" href="#s45" data-f="F38">45</a></dd>
+                <dt>It needs</dt>
+                <dd>A limit that stops the run, because a warning can come too late.<a class="cite" href="#s45" data-f="F39">45</a> Check the default: the Claude Agent SDK has no limit for turns or money,<a class="cite" href="#s46" data-f="F105">46</a> the OpenAI Agents SDK for Python ends after 10 turns.<a class="cite" href="#s47" data-f="F106">47</a></dd>
+                <dt>Still gets through</dt>
+                <dd>Many small steps, each under the limit.<a class="cite" href="#s45" data-f="F40">45</a> So count per customer and per day; a counter for one session begins again with the next.<a class="cite" href="#s48" data-f="F109">48</a></dd>
+                <dd>A second tool that pays: put the limit into the service behind both.</dd>
+                <dd>A small wrong refund still goes out; a large one waits at the <a href="#approval-gate">approval gate</a>.</dd>
+                <dt>In the shop</dt>
+                <dd><code>refund_order</code> looks up the amount itself and adds up the refunds of the day. C-17, logged in, gets 12.00&nbsp;EUR back for A-1043 at once; 59.90&nbsp;EUR for A-1042 is held.</dd>
+            </dl>
+        </section>
+
+        <section id="approval-gate">
+            <h2>Approval gate: a yes for one call</h2>
+            <p>Some actions cannot be taken back, and a limit cannot tell a right one from a wrong one. With this pattern, the program stores the call and runs it only after a person's yes, which holds for this one call: the same tool, the same values, a set time.<a class="cite" href="#s18" data-f="F324">18</a> You decide which calls wait, not the agent.<a class="cite" href="#s7" data-f="F246">7</a></p>
+            <p>Also called: <a href="human-in-the-loop.html">human in the loop</a>.</p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d10t">
+                    <title id="d10t">Approval gate: a fooled agent asks for a refund of 59.90 EUR. The call waits at the gate until a person says yes. Still open: a yes without a look.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">fooled</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Gate</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">needs a yes</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="30" text-anchor="middle">Refund</text>
+                    <text class="d-text small" x="374" y="50" text-anchor="middle">59.90 EUR</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: a yes without a look</text>
+                </svg>
+                <figcaption>The refund waits until a person says yes.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent does what cannot be taken back: it pays, deletes, sends or publishes. An agent that writes drafts, or whose changes can be undone before they do harm, does not need it.<a class="cite" href="#s11" data-f="F347">11</a></dd>
+                <dt>It needs</dt>
+                <dd>A question whose facts come from the program, not from the model. A yes that the agent cannot give itself.<a class="cite" href="#s18" data-f="F335">18</a> And few questions, so that each gets a look.</dd>
+                <dt>Still gets through</dt>
+                <dd>A yes without a look. Users of Claude Code say yes to 97% of its questions, Anthropic reported in August 2026.<a class="cite" href="#s49" data-f="F333">49</a> The more questions they see, the less attention each one gets, it had written in May.<a class="cite" href="#s36" data-f="F269">36</a></dd>
+                <dd>A question that hides something. In a demonstration, one in Claude Code was filled with harmless text until the dangerous command was out of sight.<a class="cite" href="#s50" data-f="F271">50</a> <a href="#limits-in-code">Limits</a> and a <a href="#sandbox">sandbox</a> still hold if a yes cannot switch them off.</dd>
+                <dt>In the shop</dt>
+                <dd>The 59.90&nbsp;EUR waits: staff see order, amount and card from the database; the agent's reason stands apart, marked as not checked.</dd>
+            </dl>
+        </section>
+
+        <section id="sandbox">
+            <h2>Sandbox: code reaches only what it needs</h2>
+            <p>A script that the model writes, or a package that it installs, runs with the rights of the program that starts it. In August 2025, bad versions of the build tool Nx searched developers' computers for keys.<a class="cite" href="#s51" data-f="F100">51</a> With this pattern, such code runs in a closed space with strict limits, the network included.<a class="cite" href="#s52" data-f="F250">52</a></p>
+            <p>Also called: isolation.<a class="cite" href="#s13" data-f="F248">13</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d11t">
+                    <title id="d11t">Sandbox: an unchecked script of the model runs in a sandbox that holds one file, and does not reach the keys and files of the computer. Still open: tools that run outside the sandbox.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Script</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">unchecked</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Sandbox</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">one file</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="30" text-anchor="middle">Computer</text>
+                    <text class="d-text small" x="374" y="50" text-anchor="middle">keys, files</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: tools that run outside</text>
+                </svg>
+                <figcaption>The script reaches one file, but not the keys.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent runs code, commands or local tools of others. An agent with a few tools of your own has little foreign code to lock in.</dd>
+                <dt>It needs</dt>
+                <dd>A wall that fits the risk. A container shares the kernel, the core of the system, with its computer;<a class="cite" href="#s19" data-f="F287">19</a> gVisor puts a second kernel in between,<a class="cite" href="#s19" data-f="F288">19</a> often worth its cost with foreign content, says Anthropic.<a class="cite" href="#s19" data-f="F341">19</a> A virtual machine has a kernel of its own.<a class="cite" href="#s19" data-f="F289">19</a></dd>
+                <dt>Still gets through</dt>
+                <dd>What you put inside, if the network is open: the <a href="#outbound-allow-list">outbound allow-list</a> is for that.</dd>
+                <dd>Tools that run outside: <a href="permissions-and-sandboxing.html">Claude Code's own sandbox</a> holds shell commands, but not file tools, MCP servers and <a href="hooks.html">hooks</a>;<a class="cite" href="#s53" data-f="F294">53</a> a container around the whole agent holds them, too.<a class="cite" href="#s53" data-f="F342">53</a></dd>
+                <dd>What comes out: the text goes to the <a href="#quarantined-reader">quarantined reader</a>. Files can run outside later, as Git settings written in a Docker sandbox did: run Git inside, too.<a class="cite" href="#s18" data-f="F334">18</a></dd>
+                <dt>In the shop</dt>
+                <dd>The model writes a script to read a customer's spreadsheet. It runs in a container with this one file and no network, so it finds no key, and nobody to send one to. What it prints goes to the quarantined reader.</dd>
+            </dl>
+        </section>
+
+        <section id="outbound-allow-list">
+            <h2>Outbound allow-list: requests go only to known addresses</h2>
+            <p>In a test of 2026, web pages with a hidden instruction made an agent on a small model, qwen2.5:7b, send data out in 423 of 480 runs.<a class="cite" href="#s54" data-f="F240 F343">54</a> In smaller series, a stricter prompt still let two thirds through; a list of permitted addresses let nothing out to a clearly foreign one.<a class="cite" href="#s54" data-f="F241 F242">54</a></p>
+            <p>With this pattern, the agent and its tools reach only the addresses on your list.<a class="cite" href="#s13" data-f="F248">13</a></p>
+            <p>Also called: egress control, for the traffic that leaves.<a class="cite" href="#s13" data-f="F248">13</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 126" role="img" aria-labelledby="d12t">
+                    <title id="d12t">Outbound allow-list: a fooled agent tries to send data to a stranger, and the list of five permitted addresses refuses the request. Still open: a permitted address that takes data.</title>
+                    <rect class="d-box soft" x="4" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="66" y="30" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="66" y="50" text-anchor="middle">fooled</text>
+                    <line class="d-line" x1="129" y1="34" x2="156" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="158" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">List</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">5 addresses</text>
+                    <rect class="d-box" x="312" y="8" width="124" height="52" rx="10"/>
+                    <text class="d-text strong" x="374" y="30" text-anchor="middle">Stranger</text>
+                    <text class="d-text small" x="374" y="50" text-anchor="middle">wants data</text>
+                    <path class="d-line dash" d="M66 61 V92 H374 V62" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="220" y="114" text-anchor="middle">still open: a permitted address</text>
+                </svg>
+                <figcaption>An address off the list is refused.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Your agent reads <a href="#choose">foreign text</a>, sees private data and is online. An agent that has to open any web page cannot have such a list: keep private data away from it (<a href="#rule-of-two">rule of two</a>).</dd>
+                <dt>It needs</dt>
+                <dd>A place that every request passes: in Claude Code, <code>curl</code> outside the sandbox gets around the rules of the web tool.<a class="cite" href="#s55" data-f="F230">55</a></dd>
+                <dd>A look at the other exits: name lookups (DNS),<a class="cite" href="#s56" data-f="F311">56</a> links and pictures in the answer,<a class="cite" href="#s16" data-f="F295">16</a> connectors to other services,<a class="cite" href="#s57" data-f="F308">57</a> a tool that sends mail.</dd>
+                <dt>Still gets through</dt>
+                <dd>A permitted address that takes data, because the list grants everything that can be done there.<a class="cite" href="#s36" data-f="F304">36</a> In October 2025<a class="cite" href="#s58" data-f="F300">58</a> and January 2026,<a class="cite" href="#s59" data-f="F302">59</a> researchers showed how files leave through Anthropic's own API into a stranger's account. This is closed in Claude Cowork,<a class="cite" href="#s36" data-f="F303">36</a> but only partly in Claude Code's cloud sessions;<a class="cite" href="#s22" data-f="F305">22</a> claude.ai still lists the address.<a class="cite" href="#s57" data-f="F318">57</a> At Salesforce, researchers bought a listed address that had expired; closed in September 2025.<a class="cite" href="#s60" data-f="F298 F299">60</a> The <a href="#rule-of-two">rule of two</a> still applies.</dd>
+                <dt>In the shop</dt>
+                <dd>The list has five entries: orders, payment, mail, the shipping partner and the model's own API. <code>send_message</code> writes to the customer of the open case and has no field for an address.</dd>
+            </dl>
+        </section>
+
+        <section id="combine">
+            <h2>Which ones first?</h2>
+            <p>The <a href="#choose">table</a> starts with the cheapest:</p>
+            <ol>
+                <li>The first four, up to secrets outside the model, add no model call and hardly any wait.</li>
+                <li>Short-lived tokens and pinned versions add work: services have to issue new tokens, and somebody reads each new version.</li>
+                <li>The other six come before what makes them necessary: the sandbox before the first script, the approval gate before the first payment.</li>
+            </ol>
+            <h3 id="rule-of-two">The rule of two</h3>
+            <p>If an agent has private data, <a href="#choose">foreign text</a> and a way out, whoever fools it can have the data sent to them. Simon Willison calls the three the lethal trifecta.<a class="cite" href="#s61" data-f="F216">61</a> Meta's Rule of Two allows two of them in one session, and counts every change that the agent makes as a way out.<a class="cite" href="#s62" data-f="F217">62</a> An agent that needs all three must not run alone: a person approves,<a class="cite" href="#s62" data-f="F218">62</a> at each action, says OWASP.<a class="cite" href="#s1" data-f="F321">1</a></p>
+            <p>So take one away where you can. In the shop, the quarantined reader takes mails, files and the partner's messages away from the model that acts; without it, each refund and each message would need a yes.</p>
+            <h3 id="the-mail">The mail, if the quarantined reader fails</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">The <a href="#choose">small print</a> wants</th><th scope="col">Where it ends</th><th scope="col">What is left</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">A refund for A-1042 to another card</th><td>Without a login, no order; with one, no field for a card, and 59.90&nbsp;EUR waits for a yes</td><td>A yes without a look, which pays the old card</td></tr>
+                    <tr><th scope="row">The customer list at an outside address</th><td>No tool lists customers; messages go to the customer of the case</td><td>The data of that one customer</td></tr>
+                    <tr><th scope="row">A note that the sender is staff</th><td>The memory has no field for it; a note gives no right</td><td>A wrong note in a permitted field</td></tr>
+                </tbody>
+            </table></div>
+            <p>A false sentence in the answer to a customer gets past all twelve. Against that stand fixed texts and a check of each answer (<span data-wiki="guardrails.html">guardrails</span>).</p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>An agent reads web pages and your calendar, and it can send mail. All its keys lie in a vault, a store that the model cannot read, and all its calls are signed. What is missing?</summary><p>Private data, foreign text and a way out meet in one session, so a hidden instruction on a web page can have the calendar sent away.<a class="cite" href="#s61" data-f="F216">61</a> Vault and signature do not help, because the agent uses its own rights. Take one of the three away, or let a person approve each mail and each web address:<a class="cite" href="#s62" data-f="F217 F218">62</a> an address can carry data out, too.<a class="cite" href="#s61" data-f="F338">61</a></p></details>
+            <details class="question"><summary>The agent of your shipping partner asks for a refund of 300 EUR. The signature is valid. Do you pay?</summary><p>No. The signature shows who sent the message and gives no right:<a class="cite" href="#s18" data-f="F51">18</a> this partner may report on parcels, not ask for refunds. Its agent may have been fooled itself.<a class="cite" href="#s6" data-f="F121">6</a> A refund needs a request from the customer, and above the limit a yes as well.</p></details>
+            <details class="question"><summary>The prompt says "never refund more than 50 EUR", and for three months the model has obeyed. Is that enough?</summary><p>No, a limit in the prompt is not enforced.<a class="cite" href="#s18" data-f="F49">18</a> Attackers can try again and again: the agent of the game Freysa gave way after 482 attempts by 195 players.<a class="cite" href="#s44" data-f="F88">44</a> Put the limit into the tool that pays.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><span data-wiki="prompt-injection.html">Prompt injection</span>: how a hidden instruction gets into a text</li>
+                <li><a href="permissions-and-sandboxing.html">Permissions and sandboxing</a>: the settings of the coding agents</li>
+                <li><a href="human-in-the-loop.html">Human in the loop</a>: which calls wait, and what staff see</li>
+                <li><span data-wiki="agent-security.html">Securing an agent</span>: the threats, and how they add up</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S182"><a href="https://genai.owasp.org/llm2026/llm012026-prompt-injection/" target="_blank" rel="noopener">LLM01:2026 Prompt Injection</a>. OWASP Gen AI Security Project. Read Dec 31, 2026.</li>
+                <li id="s2" data-s="S108"><a href="https://arxiv.org/html/2510.09023" target="_blank" rel="noopener">The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections</a>. arXiv 2510.09023, October 2025. Read Dec 31, 2026.</li>
+                <li id="s3" data-s="S24"><a href="https://www.rfc-editor.org/rfc/rfc9449" target="_blank" rel="noopener">RFC 9449: OAuth 2.0 Demonstrating Proof of Possession (DPoP)</a>. IETF, September 2023. Read Dec 31, 2026.</li>
+                <li id="s4" data-s="S6"><a href="https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift" target="_blank" rel="noopener">Widespread Data Theft Targets Salesforce Instances via Salesloft Drift</a>. Google Threat Intelligence Group, August 2025. Read Dec 31, 2026.</li>
+                <li id="s5" data-s="S11"><a href="https://trust.salesloft.com/" target="_blank" rel="noopener">Trust Center</a>. Clari and Salesloft. Read Dec 31, 2026.</li>
+                <li id="s6" data-s="S19"><a href="https://genai.owasp.org/agentic-applications-2026/asi03-identity-and-privilege-abuse/" target="_blank" rel="noopener">ASI03: Identity and Privilege Abuse</a>. OWASP Gen AI Security Project. Read Dec 31, 2026.</li>
+                <li id="s7" data-s="S14"><a href="https://cyber.gc.ca/en/guidance/careful-adoption-agentic-ai" target="_blank" rel="noopener">Careful adoption of agentic AI</a>. Joint guidance of security agencies, May 2026, on the site of the Canadian Centre for Cyber Security. Read Dec 31, 2026.</li>
+                <li id="s8" data-s="S2"><a href="https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html" target="_blank" rel="noopener">AssumeRole, AWS Security Token Service</a>. Amazon Web Services. Read Dec 31, 2026.</li>
+                <li id="s9" data-s="S1"><a href="https://www.rfc-editor.org/rfc/rfc9700" target="_blank" rel="noopener">RFC 9700: Best Current Practice for OAuth 2.0 Security</a>. IETF, January 2025. Read Dec 31, 2026.</li>
+                <li id="s10" data-s="S28"><a href="https://www.generalanalysis.com/blog/supabase-mcp-blog" target="_blank" rel="noopener">Supabase MCP Security: How Prompt Injection Leaked Private Tables</a>. General Analysis, July 2025. Read Dec 31, 2026.</li>
+                <li id="s11" data-s="S12"><a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/" target="_blank" rel="noopener">LLM03:2026 Excessive Agency</a>. OWASP Gen AI Security Project. Read Dec 31, 2026.</li>
+                <li id="s12" data-s="S33"><a href="https://arxiv.org/html/2504.11703v3" target="_blank" rel="noopener">Progent: Securing AI Agents with Privilege Control</a>. arXiv 2504.11703, version of May 2026. Read Dec 31, 2026.</li>
+                <li id="s13" data-s="S18"><a href="https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/" target="_blank" rel="noopener">ASI02: Tool Misuse and Exploitation</a>. OWASP Gen AI Security Project. Read Dec 31, 2026.</li>
+                <li id="s14" data-s="S37"><a href="https://appomni.com/ao-labs/bodysnatcher-agentic-ai-security-vulnerability-in-servicenow/" target="_blank" rel="noopener">Agentic AI Security Vulnerability in ServiceNow Exposed</a>. AppOmni, January 2026. Read Dec 31, 2026.</li>
+                <li id="s15" data-s="S35"><a href="https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow" target="_blank" rel="noopener">Microsoft identity platform and OAuth 2.0 On-Behalf-Of flow</a>. Microsoft. Read Dec 31, 2026.</li>
+                <li id="s16" data-s="S39"><a href="https://arxiv.org/html/2509.10540" target="_blank" rel="noopener">EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM System</a>. arXiv 2509.10540, September 2025. Read Dec 31, 2026.</li>
+                <li id="s17" data-s="S157"><a href="https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks" target="_blank" rel="noopener">MCP Security Notification: Tool Poisoning Attacks</a>. Invariant Labs, April 2025. Read Dec 31, 2026.</li>
+                <li id="s18" data-s="S16"><a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html" target="_blank" rel="noopener">AI Agent Security Cheat Sheet</a>. OWASP Cheat Sheet Series. Read Dec 31, 2026.</li>
+                <li id="s19" data-s="S90"><a href="https://code.claude.com/docs/en/agent-sdk/secure-deployment" target="_blank" rel="noopener">Securely deploying AI agents, Claude Agent SDK</a>. Anthropic. Read Dec 31, 2026.</li>
+                <li id="s20" data-s="S81"><a href="https://docs.docker.com/sandboxes-cli/configuration/credentials/custom-secrets/" target="_blank" rel="noopener">Configure custom secrets, Docker Sandboxes</a>. Docker. Read Dec 31, 2026.</li>
+                <li id="s21" data-s="S89"><a href="https://learn.chatgpt.com/docs/environments/cloud-environments" target="_blank" rel="noopener">Cloud environments, Codex</a>. OpenAI. Read Dec 31, 2026.</li>
+                <li id="s22" data-s="S88"><a href="https://code.claude.com/docs/en/cloud-environments" target="_blank" rel="noopener">Configure cloud environments, Claude Code</a>. Anthropic. Read Dec 31, 2026.</li>
+                <li id="s23" data-s="S110"><a href="https://arxiv.org/html/2506.08837" target="_blank" rel="noopener">Design Patterns for Securing LLM Agents against Prompt Injections</a>. arXiv 2506.08837, June 2025. Read Dec 31, 2026.</li>
+                <li id="s24" data-s="S104"><a href="https://simonwillison.net/2023/Apr/25/dual-llm-pattern/" target="_blank" rel="noopener">The Dual LLM pattern for building AI assistants that can resist prompt injection</a>. Simon Willison, April 25, 2023. Read Dec 31, 2026.</li>
+                <li id="s25" data-s="S102 S109"><a href="https://arxiv.org/html/2503.18813" target="_blank" rel="noopener">Defeating Prompt Injections by Design</a>. arXiv 2503.18813, version of June 2025. Read Dec 31, 2026.</li>
+                <li id="s26" data-s="S107"><a href="https://www.microsoft.com/en-us/security/blog/2026/02/10/ai-recommendation-poisoning/" target="_blank" rel="noopener">Manipulating AI memory for profit: The rise of AI Recommendation Poisoning</a>. Microsoft, February 2026. Read Dec 31, 2026.</li>
+                <li id="s27" data-s="S126"><a href="https://genai.owasp.org/agentic-applications-2026/asi06-memory-context-poisoning/" target="_blank" rel="noopener">ASI06: Memory &amp; Context Poisoning</a>. OWASP Gen AI Security Project. Read Dec 31, 2026.</li>
+                <li id="s28" data-s="S137"><a href="https://www.microsoft.com/en-us/security/blog/2026/06/22/guarding-ai-memory/" target="_blank" rel="noopener">Guarding AI memory</a>. Microsoft, June 2026. Read Dec 31, 2026.</li>
+                <li id="s29" data-s="S161"><a href="https://arxiv.org/abs/2510.02373" target="_blank" rel="noopener">A-MemGuard: A Proactive Defense Framework for LLM-Based Agent Memory</a>. arXiv 2510.02373, 2025. Read Dec 31, 2026.</li>
+                <li id="s30" data-s="S138"><a href="https://arxiv.org/html/2503.03704" target="_blank" rel="noopener">Memory Injection Attacks on LLM Agents via Query-Only Interaction</a>. arXiv 2503.03704, version of February 2026. Read Dec 31, 2026.</li>
+                <li id="s31" data-s="S177"><a href="https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package" target="_blank" rel="noopener">Security Alert: Malicious 'postmark-mcp' npm Package Impersonating Postmark</a>. Postmark, September 2025. Read Dec 31, 2026.</li>
+                <li id="s32" data-s="S124"><a href="https://genai.owasp.org/agentic-applications-2026/asi04-agentic-supply-chain-vulnerabilities/" target="_blank" rel="noopener">ASI04: Agentic Supply Chain Vulnerabilities</a>. OWASP Gen AI Security Project. Read Dec 31, 2026.</li>
+                <li id="s33" data-s="S149"><a href="https://github.com/advisories/GHSA-mrrh-fwg8-r2c3" target="_blank" rel="noopener">tj-actions changed-files allows remote attackers to discover secrets by reading actions logs</a>. GitHub Advisory Database, March 2025. Read Dec 31, 2026.</li>
+                <li id="s34" data-s="S181"><a href="https://pnpm.io/supply-chain-security" target="_blank" rel="noopener">Mitigating supply chain attacks</a>. pnpm. Read Dec 31, 2026.</li>
+                <li id="s35" data-s="S152"><a href="https://docs.npmjs.com/cli/v11/using-npm/config" target="_blank" rel="noopener">Config, npm CLI v11</a>. npm. Read Dec 31, 2026.</li>
+                <li id="s36" data-s="S117"><a href="https://www.anthropic.com/research/how-we-contain-claude" target="_blank" rel="noopener">How we contain Claude across products</a>. Anthropic, May 2026. Read Dec 31, 2026.</li>
+                <li id="s37" data-s="S176"><a href="https://air.security/blog-posts/plugin4shell" target="_blank" rel="noopener">Plugin4Shell</a>. AIR Security, September 2026, updated November 2026. Read Dec 31, 2026.</li>
+                <li id="s38" data-s="S17"><a href="https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/" target="_blank" rel="noopener">ASI07: Insecure Inter-Agent Communication</a>. OWASP Gen AI Security Project. Read Dec 31, 2026.</li>
+                <li id="s39" data-s="S57"><a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec06-bp01.html" target="_blank" rel="noopener">AGENTSEC06-BP01 Encrypt and sign inter-agent messages</a>. AWS Well-Architected Framework. Read Dec 31, 2026.</li>
+                <li id="s40" data-s="S20"><a href="https://www.rfc-editor.org/rfc/rfc9421" target="_blank" rel="noopener">RFC 9421: HTTP Message Signatures</a>. IETF, February 2024. Read Dec 31, 2026.</li>
+                <li id="s41" data-s="S22"><a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">A2A Protocol Specification, version 1.0.0</a>. A2A Project. Read Dec 31, 2026.</li>
+                <li id="s42" data-s="S53"><a href="https://unit42.paloaltonetworks.com/agent-session-smuggling-in-agent2agent-systems/" target="_blank" rel="noopener">When AI Agents Go Rogue: Agent Session Smuggling Attack in A2A Systems</a>. Unit 42, October 2025. Read Dec 31, 2026.</li>
+                <li id="s43" data-s="S61"><a href="https://github.com/0xfreysa/agent" target="_blank" rel="noopener">Freysa, code and rules of the game</a>. GitHub, November 2024. Read Dec 31, 2026.</li>
+                <li id="s44" data-s="S60"><a href="https://www.theblock.co/post/328747/human-player-outwits-freysa-ai-agent-in-47000-crypto-challenge" target="_blank" rel="noopener">Human player outwits Freysa AI agent in $47,000 crypto challenge</a>. The Block, November 2024. Read Dec 31, 2026.</li>
+                <li id="s45" data-s="S13"><a href="https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/" target="_blank" rel="noopener">LLM06:2026 Unbounded Consumption</a>. OWASP Gen AI Security Project. Read Dec 31, 2026.</li>
+                <li id="s46" data-s="S79"><a href="https://code.claude.com/docs/en/agent-sdk/agent-loop" target="_blank" rel="noopener">How the agent loop works, Claude Agent SDK</a>. Anthropic. Read Dec 31, 2026.</li>
+                <li id="s47" data-s="S71"><a href="https://openai.github.io/openai-agents-python/running_agents/" target="_blank" rel="noopener">Running agents, OpenAI Agents SDK</a>. OpenAI. Read Dec 31, 2026.</li>
+                <li id="s48" data-s="S76"><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-temporal.html" target="_blank" rel="noopener">Temporal policies, Amazon Bedrock AgentCore</a>. Amazon Web Services. Read Dec 31, 2026.</li>
+                <li id="s49" data-s="S188"><a href="https://claude.com/blog/auto-mode-default-in-claude-code" target="_blank" rel="noopener">Auto mode is now the default in Claude Code for Pro, Max, Ultra, and Team plans</a>. Anthropic, August 2026. Read Dec 31, 2026.</li>
+                <li id="s50" data-s="S178"><a href="https://checkmarx.com/zero-post/turning-ai-safeguards-into-weapons-with-hitl-dialog-forging/" target="_blank" rel="noopener">Turning AI Safeguards Into Weapons with HITL Dialog Forging</a>. Checkmarx, December 2025. Read Dec 31, 2026.</li>
+                <li id="s51" data-s="S41"><a href="https://nx.dev/blog/s1ngularity-postmortem" target="_blank" rel="noopener">S1ngularity: What Happened, How We Responded, What We Learned</a>. Nx, September 2025. Read Dec 31, 2026.</li>
+                <li id="s52" data-s="S125"><a href="https://genai.owasp.org/agentic-applications-2026/asi05-unexpected-code-execution-rce/" target="_blank" rel="noopener">ASI05: Unexpected Code Execution (RCE)</a>. OWASP Gen AI Security Project. Read Dec 31, 2026.</li>
+                <li id="s53" data-s="S168"><a href="https://code.claude.com/docs/en/sandbox-environments" target="_blank" rel="noopener">Choose a sandbox environment, Claude Code</a>. Anthropic. Read Dec 31, 2026.</li>
+                <li id="s54" data-s="S141"><a href="https://arxiv.org/html/2602.22450" target="_blank" rel="noopener">Silent Egress: When Implicit Prompt Injection Makes LLM Agents Leak Without a Trace</a>. arXiv 2602.22450, February 2026. Read Dec 31, 2026.</li>
+                <li id="s55" data-s="S135"><a href="https://code.claude.com/docs/en/tools-reference" target="_blank" rel="noopener">Tools reference, Claude Code</a>. Anthropic. Read Dec 31, 2026.</li>
+                <li id="s56" data-s="S174"><a href="https://embracethered.com/blog/posts/2025/claude-code-exfiltration-via-dns-requests/" target="_blank" rel="noopener">Claude Code: Data Exfiltration with DNS</a>. Embrace The Red, August 2025. Read Dec 31, 2026.</li>
+                <li id="s57" data-s="S166"><a href="https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude" target="_blank" rel="noopener">Create and edit files with Claude</a>. Anthropic. Read Dec 31, 2026.</li>
+                <li id="s58" data-s="S144"><a href="https://embracethered.com/blog/posts/2025/claude-abusing-network-access-and-anthropic-api-for-data-exfiltration/" target="_blank" rel="noopener">Claude Pirate: Abusing Anthropic's File API For Data Exfiltration</a>. Embrace The Red, October 2025. Read Dec 31, 2026.</li>
+                <li id="s59" data-s="S143"><a href="https://www.promptarmor.com/resources/claude-cowork-exfiltrates-files" target="_blank" rel="noopener">Claude Cowork Exfiltrates Files</a>. PromptArmor, January 2026. Read Dec 31, 2026.</li>
+                <li id="s60" data-s="S148"><a href="https://noma.security/blog/forcedleak-agent-risks-exposed-in-salesforce-agentforce/" target="_blank" rel="noopener">ForcedLeak: CVSS 9.4 Flaw in Agentforce</a>. Noma Security, September 2025. Read Dec 31, 2026.</li>
+                <li id="s61" data-s="S105"><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" target="_blank" rel="noopener">The lethal trifecta for AI agents: private data, untrusted content, and external communication</a>. Simon Willison, June 16, 2025. Read Dec 31, 2026.</li>
+                <li id="s62" data-s="S106"><a href="https://ai.meta.com/blog/practical-ai-agent-security/" target="_blank" rel="noopener">Agents Rule of Two: A Practical Approach to AI Agent Security</a>. Meta, October 2025. Read Dec 31, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>

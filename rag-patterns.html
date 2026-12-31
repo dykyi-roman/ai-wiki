@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG patterns - AI Wiki | Dykyi Roman</title>
+    <meta name="description" content="Ten RAG patterns, from naive to multi-agent: find where the right passage got lost, see which pattern repairs that place, what it costs, when to leave it out.">
+    <meta name="author" content="Dykyi Roman">
+    <meta property="og:title" content="RAG patterns - AI Wiki">
+    <meta property="og:description" content="Ten RAG patterns, from naive to multi-agent: find where the right passage got lost, see which pattern repairs that place, what it costs, when to leave it out.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://aiwi.pages.dev/rag-patterns">
+    <meta property="og:image" content="https://aiwi.pages.dev/assets/og.png">
+    <meta name="theme-color" content="#0b1220">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://aiwi.pages.dev/rag-patterns">
+    <link rel="stylesheet" href="/assets/wiki.css">
+    <script src="/assets/wiki.js"></script>
+    <script src="/assets/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top">
+    <a class="brand" href="/">AI Wiki</a>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/#patterns">Patterns</a><span aria-current="page">RAG patterns</span></nav>
+</header>
+<div class="layout">
+    <nav class="menu" id="wiki-menu" aria-label="Contents"><a href="/#pages">All pages</a></nav>
+
+    <main id="main-content" class="page">
+        <p class="facts"><span>Facts checked <time datetime="2026-12-31">Dec 31, 2026</time></span><span class="pill" data-level="advanced">Advanced</span></p>
+        <h1>RAG patterns</h1>
+        <p class="lead">In retrieval-augmented generation, RAG for short, a search picks passages from your documents for each question, and a <a href="ai-ml-llm.html">model</a> answers from them. Ten forms of it follow: the plain one, and nine that each repair one kind of bad answer, at a price in model calls, waiting or work beforehand.</p>
+
+        <aside class="before">
+            <p class="label">Before you read</p>
+            <p class="pill">22 min</p>
+            <p class="goal">What you will be able to do</p>
+            <ul>
+                <li>Find the place where the right passage got lost</li>
+                <li>Take the pattern that repairs it, and know its price</li>
+                <li>Tell when a pattern is not worth that price</li>
+                <li>Add patterns in a sensible order, and see what a hosted service already does</li>
+            </ul>
+        </aside>
+
+        <section id="choose">
+            <h2>Where did the right passage get lost?</h2>
+            <p>Take at least 20 questions whose right answers you know, and look closely at the failures: OpenAI's baseline for anything more advanced.<a class="cite" href="#s1" data-f="F116">1</a> The search looks in an index, built from your documents beforehand, and returns pieces of them: <strong>passages</strong>, often called chunks. For each bad answer, follow the passage with the right one:</p>
+            <ol class="flow">
+                <li data-icon="file-text"><strong>Where does the answer stand?</strong><p>In one passage, across the whole collection, in a picture, in another system, with another owner, or nowhere: look into the documents.</p></li>
+                <li data-icon="list-checks"><strong>Did the passage reach the model?</strong><p>Read the request itself: a passage can be found and still be dropped on the way.<a class="cite" href="#s2" data-f="F28">2</a></p></li>
+                <li data-icon="gauge"><strong>Was it among the first 50 hits?</strong><p>Let the search return 50 once, and note the place.</p></li>
+                <li data-icon="split"><strong>What kept it away?</strong><p>Is it in the index? If so, lay the question beside it: the same words, others, or a missing heading?</p></li>
+            </ol>
+            <p>Then read the table from the top: <strong>the first row that fits counts.</strong> Sums and complete lists ("How many lamps came back in May?") belong to <a href="#agentic">Agentic</a>: the model gets a database query as a <a href="tool-calling.html">tool</a>.</p>
+            <div class="table"><table>
+                <thead><tr><th scope="col">What you find</th><th scope="col">Take</th><th scope="col">What it costs</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">The answer stands nowhere, and the model made one up</th><td><a href="#corrective">Corrective</a></td><td>A judging call per question, often a second search<a class="cite" href="#s3" data-f="F212">3</a></td></tr>
+                    <tr><th scope="row">The answer stands in another owner's documents, and only the owner's program may read them</th><td><a href="#multi-agent">Multi-agent</a></td><td>At Anthropic about 15 times the <a href="tokens.html">tokens</a> of a chat<a class="cite" href="#s4" data-f="F289">4</a></td></tr>
+                    <tr><th scope="row">The answer stands in another system, or needs a second search built on the first</th><td><a href="#agentic">Agentic</a></td><td>In one test 3.3 times the input tokens of a fixed pipeline, 1.5 times the time<a class="cite" href="#s5" data-f="F277">5</a></td></tr>
+                    <tr><th scope="row">The answer stands in a picture, a chart or a scan</th><td><a href="#multimodal">Multimodal</a></td><td>A model reads every page beforehand, or a second index</td></tr>
+                    <tr><th scope="row">The passage itself is wrong, out of date, garbled or not in the index</th><td>No pattern: <a href="#age">repair the documents</a> or their import</td><td>Upkeep</td></tr>
+                    <tr><th scope="row">A limit cut the right passage off, or the model got it complete, but misread it or named no source</th><td>No pattern: <a href="context-engineering.html">the rest of the request</a>, or another model</td><td>Nothing, or the other model's price</td></tr>
+                    <tr><th scope="row">All documents together stay under about 500 pages<a class="cite" href="#s6" data-f="F31">6</a></th><td>No search: <a href="#naive">send them whole</a></td><td>Their tokens with every question, cheaper from a cache<a class="cite" href="#s7" data-f="F33 F341">7</a></td></tr>
+                    <tr><th scope="row">The question is about the whole collection: what comes up again and again?</th><td><a href="#graph">Graph</a></td><td>Beforehand, over 11 times a book's tokens with Microsoft's program; then far longer requests<a class="cite" href="#s8" data-f="F235 F336">8</a></td></tr>
+                    <tr><th scope="row">Read alone, the passage lacks what stood around it: a heading, the product, an exception; or it mixes many topics<a class="cite" href="#s9" data-f="F358">9</a></th><td><a href="#hierarchical">Hierarchical</a></td><td>Longer requests</td></tr>
+                    <tr><th scope="row">The passage is among the first 50 hits, but not among the few you send</th><td><a href="#reranked">Reranked</a></td><td>1 to 2 dollars per 1,000 questions at two providers<a class="cite" href="#s10" data-f="F71">10</a><a class="cite" href="#s11" data-f="F73">11</a></td></tr>
+                    <tr><th scope="row">A single, complete question shares words with the passage, such as a code or a name, but the hits are only similar</th><td><a href="#hybrid">Hybrid</a></td><td>A second index, a few milliseconds<a class="cite" href="#s12" data-f="F47">12</a></td></tr>
+                    <tr><th scope="row">The question uses other words, leans on the chat, or holds several questions</th><td><a href="#multi-query">Multi-query</a></td><td>A model call, about 1&nbsp;s in one test,<a class="cite" href="#s13" data-f="F107">13</a> and more searches</td></tr>
+                </tbody>
+            </table></div>
+            <aside class="key-idea"><p class="label">Key idea</p><p>Before you change anything, find where the right passage got lost: that place names the pattern.</p></aside>
+            <p>No search yet, and too much text to send whole? Begin with <a href="#naive">naive RAG</a>, the plain form. In the examples, the assistant of an online shop answers from product sheets, the return policy and customers' letters; one parcel, a lamp, got lost.</p>
+        </section>
+
+        <section id="naive">
+            <h2>Naive RAG: one search, one answer</h2>
+            <p>A model does not know your shop's return policy. So the documents are cut into passages beforehand, and an embedding model turns each into a vector: numbers that lie close to those of similar texts. The question becomes a vector too, and the model gets the question together with the nearest passages.<a class="cite" href="#s14" data-f="F35">14</a></p>
+            <p>In a comparison revised in November 2026, naive RAG beat <a href="#graph">GraphRAG</a> at single facts and lost narrowly where facts have to be joined.<a class="cite" href="#s15" data-f="F224 F225">15</a> It fails when the search misses the passage<a class="cite" href="#s14" data-f="F36">14</a> or one search is not enough.<a class="cite" href="#s14" data-f="F37">14</a></p>
+            <p>Also called: Retrieve-Read,<a class="cite" href="#s14" data-f="F35">14</a> standard RAG,<a class="cite" href="#s16" data-f="F285">16</a> 2-step RAG.<a class="cite" href="#s17" data-f="F303">17</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 152" role="img" aria-labelledby="d1t">
+                    <title id="d1t">Naive RAG: beforehand, the documents are cut into passages and stored in an index of vectors. A question goes to the search, which takes the nearest passages from the index once, and the model answers from them.</title>
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+                        </marker>
+                    </defs>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Question</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Search</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">once</text>
+                    <line class="d-line" x1="279" y1="34" x2="318" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="39" text-anchor="middle">Answer</text>
+                    <rect class="d-box soft" x="4" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="114" text-anchor="middle">Documents</text>
+                    <text class="d-text small" x="62" y="134" text-anchor="middle">cut up</text>
+                    <line class="d-line" x1="121" y1="118" x2="160" y2="118" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="114" text-anchor="middle">Index</text>
+                    <text class="d-text small" x="220" y="134" text-anchor="middle">vectors</text>
+                    <line class="d-line" x1="220" y1="91" x2="220" y2="62" marker-end="url(#arrow)"/>
+                </svg>
+                <figcaption>One search; the model answers from its hits.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>One passage answers most questions.</dd>
+                <dt>It needs</dt>
+                <dd>An <span data-wiki="embeddings.html">embedding model</span>; a way to cut the documents (<span data-wiki="chunking.html">chunking</span>); a store that finds the nearest vectors (<span data-wiki="vector-databases.html">vector database</span>).</dd>
+                <dt>Leave it when</dt>
+                <dd>Everything fits into one request; in 2024 Anthropic drew that line at 200,000 tokens, about 500 pages.<a class="cite" href="#s6" data-f="F31">6</a> But you pay for all of it with every question, even if Gemini 4's cache takes 95% off,<a class="cite" href="#s7" data-f="F33 F341">7</a> and OpenAI warns of less accurate answers.<a class="cite" href="#s1" data-f="F34">1</a> See <a href="llm-wiki.html#against-rag">Wiki, RAG or whole documents</a>.</dd>
+                <dt>In the shop</dt>
+                <dd>"How long can I send a lamp back?" finds the passage with the 30 days.</dd>
+            </dl>
+        </section>
+
+        <section id="hybrid">
+            <h2>Hybrid RAG: same words and same meaning</h2>
+            <p>"Is <code>L-208</code> dimmable?" <a href="#naive">Vector search</a> compares meaning and brings lamps of every kind: it copes with other words for the same thing<a class="cite" href="#s12" data-f="F42">12</a> but can miss an exact code.<a class="cite" href="#s6" data-f="F41">6</a> Keyword search looks for the words themselves, usually scored by a formula called BM25, and is strong with codes, technical terms, dates and names.<a class="cite" href="#s6" data-f="F40">6</a><a class="cite" href="#s18" data-f="F16">18</a> Hybrid RAG runs both and merges the lists, by place (Reciprocal Rank Fusion)<a class="cite" href="#s19" data-f="F43">19</a> or by score.<a class="cite" href="#s20" data-f="F57">20</a></p>
+            <p>The way of merging matters: in a study of October 2026 over seven data sets, with the embedding model BGE-small, merging by place beat vectors alone only on the two sets where both searches were about equally strong.<a class="cite" href="#s12" data-f="F330">12</a> Where the vectors clearly led, a sum of the two scores with a weight of 0.7 for the vectors did best.<a class="cite" href="#s12" data-f="F331">12</a> The best way beat vectors alone on average on every set, yet for 8 to 21% of the questions it put the right passages lower.<a class="cite" href="#s12" data-f="F45">12</a></p>
+            <p>Also called: <span data-wiki="hybrid-search.html">hybrid search</span>. "Hybrid RAG" can also mean vectors joined with a <a href="#graph">graph</a>,<a class="cite" href="#s21" data-f="F51">21</a> or fixed steps mixed with <a href="#agentic">agentic</a> ones.<a class="cite" href="#s17" data-f="F303">17</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 236" role="img" aria-labelledby="d2t">
+                    <title id="d2t">Hybrid RAG: the question goes to a keyword search and to a vector search at the same time. Both lists of hits are merged into one, and the model answers from its first passages.</title>
+                    <rect class="d-box soft" x="4" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="123" text-anchor="middle">Question</text>
+                    <path class="d-line" d="M121 118 H141 V34 H160" marker-end="url(#arrow)"/>
+                    <path class="d-line" d="M121 118 H141 V202 H160" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Keywords</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">same words</text>
+                    <line class="d-line" x1="220" y1="61" x2="220" y2="90" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="114" text-anchor="middle">Merge</text>
+                    <text class="d-text small" x="220" y="134" text-anchor="middle">one list</text>
+                    <rect class="d-box" x="162" y="176" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="198" text-anchor="middle">Vectors</text>
+                    <text class="d-text small" x="220" y="218" text-anchor="middle">meaning</text>
+                    <line class="d-line" x1="220" y1="175" x2="220" y2="146" marker-end="url(#arrow)"/>
+                    <line class="d-line" x1="279" y1="118" x2="318" y2="118" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="123" text-anchor="middle">Answer</text>
+                </svg>
+                <figcaption>Two searches run at once; their lists are merged.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Questions share words with the passages, above all codes, numbers or names, but the hits are only similar.</dd>
+                <dt>It needs</dt>
+                <dd>A full-text index beside the vectors. In PostgreSQL your own code joins the extension pgvector with the built-in full-text search,<a class="cite" href="#s22" data-f="F52">22</a> which, unlike BM25, ignores how rare a word is.<a class="cite" href="#s23" data-f="F53">23</a> To choose how to merge, compare both searches on 200 to 400 of your own questions, the study's authors advise.<a class="cite" href="#s12" data-f="F332">12</a></dd>
+                <dt>Leave it when</dt>
+                <dd>The right passages are among the hits, and a good <a href="#reranked">reranker</a> sorts them. In the same study, with one reranker over 30 hits, the second search then added almost nothing on average, except where both searches were about equally strong.<a class="cite" href="#s12" data-f="F46">12</a></dd>
+                <dt>In the shop</dt>
+                <dd>The keyword search finds the one product sheet with <code>L-208</code>.</dd>
+            </dl>
+        </section>
+
+        <section id="reranked">
+            <h2>Reranked RAG: a second look at the hits</h2>
+            <p>"May a lamp go back without its box?" All hits speak of returns, the passage about packaging stands at place 23, and only five passages reach the model. A reranker, a second model, reads the question and a passage together and scores the pair. That is more accurate than comparing two <a href="#naive">vectors</a> made separately,<a class="cite" href="#s24" data-f="F58">24</a> but too slow for a whole collection, so it sorts what a first search has found.<a class="cite" href="#s25" data-f="F59">25</a></p>
+            <p>In Anthropic's own test of 2024, the share of right passages missing among the first 20 fell from 2.9 to 1.9% when a reranker chose these 20 from 150 hits of a <a href="#hybrid">hybrid</a> search over passages with <a href="#hierarchical">added context</a>.<a class="cite" href="#s6" data-f="F63 F64">6</a> In another study of that year, rerankers helped on most data sets up to about 100 hits; far beyond, they were often worse than the search alone.<a class="cite" href="#s26" data-f="F66">26</a></p>
+            <p>Also called: retrieve and rerank,<a class="cite" href="#s27" data-f="F299">27</a> semantic ranking (Azure);<a class="cite" href="#s28" data-f="F19">28</a> the model: cross-encoder.<a class="cite" href="#s24" data-f="F58">24</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 152" role="img" aria-labelledby="d3t">
+                    <title id="d3t">Reranked RAG: the question goes to the search, which returns 50 hits. A reranker reads each hit together with the question and keeps the best five. The model answers from these.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Question</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="39" text-anchor="middle">Search</text>
+                    <line class="d-line" x1="220" y1="61" x2="220" y2="90" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="230" y="81">50 hits</text>
+                    <rect class="d-box hot" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="114" text-anchor="middle">Reranker</text>
+                    <text class="d-text small" x="220" y="134" text-anchor="middle">keeps 5</text>
+                    <line class="d-line" x1="279" y1="118" x2="318" y2="118" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="123" text-anchor="middle">Answer</text>
+                </svg>
+                <figcaption>The search brings many hits; a second model picks the best.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>The right passage is among the first 50 hits, but not among the few you send.</dd>
+                <dt>It needs</dt>
+                <dd>A reranking model. For 1,000 questions with up to 100 passages each, Google charges 1 dollar,<a class="cite" href="#s10" data-f="F71">10</a> Amazon Bedrock 2 dollars for Cohere's Rerank 3.5.<a class="cite" href="#s11" data-f="F73">11</a> On a consumer computer, one reranker took about 1.6&nbsp;s for 30 passages.<a class="cite" href="#s12" data-f="F47">12</a></dd>
+                <dt>Leave it when</dt>
+                <dd>The right passage is not among the hits: a reranker sorts, it does not search again.<a class="cite" href="#s28" data-f="F19">28</a> Or sending more is enough: in Anthropic's test, 20 passages did better than ten or five.<a class="cite" href="#s6" data-f="F346">6</a></dd>
+                <dt>In the shop</dt>
+                <dd>The reranker lifts the passage about packaging from place 23 into the first five.</dd>
+            </dl>
+        </section>
+
+        <section id="hierarchical">
+            <h2>Hierarchical RAG: find the small piece, send the large one</h2>
+            <p>The search finds "Not for lamps that have been installed", but not the heading above it, and the model has to guess what is excluded: the return or the guarantee. Hierarchical RAG searches small passages, the children, but hands the model the larger part they were cut from, the parent.<a class="cite" href="#s29" data-f="F12">29</a><a class="cite" href="#s9" data-f="F81">9</a></p>
+            <p>A missing heading can also keep a passage from being found. Contextual retrieval helps: before the index is built, a model writes 50 to 100 <a href="tokens.html">tokens</a> of context in front of each passage.<a class="cite" href="#s6" data-f="F93">6</a> In Anthropic's own test of 2024, the share of right passages missing among the first 20 fell from 5.7 to 3.7%.<a class="cite" href="#s6" data-f="F94">6</a></p>
+            <p>Also called: parent and child; auto-merging in the framework LlamaIndex.<a class="cite" href="#s30" data-f="F82">30</a> A relative is a tree of summaries (RAPTOR).<a class="cite" href="#s31" data-f="F86">31</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 152" role="img" aria-labelledby="d4t">
+                    <title id="d4t">Hierarchical RAG: the search finds a child, a small passage. The program replaces it with its parent, the larger part of the document it was cut from, and the model answers from the parent.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Question</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Child</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">is found</text>
+                    <line class="d-line" x1="220" y1="61" x2="220" y2="90" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="114" text-anchor="middle">Parent</text>
+                    <text class="d-text small" x="220" y="134" text-anchor="middle">is sent</text>
+                    <line class="d-line" x1="279" y1="118" x2="318" y2="118" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="123" text-anchor="middle">Answer</text>
+                </svg>
+                <figcaption>Small passages are searched; the larger part around the hit is sent.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Read alone, a passage lacks what stood around it: a heading, the product, an exception; or passages mix many topics.<a class="cite" href="#s9" data-f="F358">9</a></dd>
+                <dt>It needs</dt>
+                <dd>Documents with parts to cut along, and a store that knows each child's parent. For contextual retrieval, a model reads everything once beforehand.</dd>
+                <dt>Leave it when</dt>
+                <dd>Passages stand on their own, such as questions with their answers. Proof that it helps is thin: LlamaIndex's own example came out about even,<a class="cite" href="#s30" data-f="F83">30</a> and a study of 2025 found a clear gain only on its authors' own test, not on four public ones.<a class="cite" href="#s32" data-f="F359">32</a></dd>
+                <dt>In the shop</dt>
+                <dd>The model gets the whole section "Returns within 30 days", exception included.</dd>
+            </dl>
+        </section>
+
+        <section id="multi-query">
+            <h2>Multi-query RAG: change the question before the search</h2>
+            <p>"It never came and I am moving on Friday, what now?" No document of the shop has these words. The query, the text that is searched with, need not be the question: a model can change it first, in four ways:</p>
+            <ul>
+                <li><strong>A complete question.</strong> With the chat before it, "And for the lamp?" becomes a question that stands alone.<a class="cite" href="#s33" data-f="F101">33</a></li>
+                <li><strong>Other wordings.</strong> The model writes several queries, and the hits are joined;<a class="cite" href="#s34" data-f="F97">34</a> RAG-Fusion merges them by place.<a class="cite" href="#s35" data-f="F98">35</a></li>
+                <li><strong>Parts.</strong> A question that holds several is split (decomposition).<a class="cite" href="#s25" data-f="F99">25</a></li>
+                <li><strong>An invented answer.</strong> HyDE searches with an answer that the model made up: it may be false, but it only serves the search.<a class="cite" href="#s36" data-f="F103">36</a></li>
+            </ul>
+            <p>Behind a <a href="#reranked">reranker</a>, merging the hits of two queries by place brought no reliable gain in two studies of 2026, one of them with 115 made-up support questions.<a class="cite" href="#s13" data-f="F106">13</a><a class="cite" href="#s37" data-f="F108">37</a> In the other, HyDE plus a more general version of the question was worth 6.7 points of answer quality on 363 questions over mixed documents, but nothing reliable on single research papers.<a class="cite" href="#s37" data-f="F108 F109 F333">37</a></p>
+            <p>Also called: query rewriting,<a class="cite" href="#s38" data-f="F17">38</a> query expansion,<a class="cite" href="#s39" data-f="F110">39</a> query translation.<a class="cite" href="#s25" data-f="F105">25</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 152" role="img" aria-labelledby="d5t">
+                    <title id="d5t">Multi-query RAG: a model turns the question into several queries. The search runs once for each query, the hits are joined, and the model answers from them.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Question</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Queries</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">by a model</text>
+                    <line class="d-line" x1="220" y1="61" x2="220" y2="90" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="114" text-anchor="middle">Search</text>
+                    <text class="d-text small" x="220" y="134" text-anchor="middle">once each</text>
+                    <line class="d-line" x1="279" y1="118" x2="318" y2="118" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="123" text-anchor="middle">Answer</text>
+                </svg>
+                <figcaption>A model writes the queries; the search runs once for each.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Questions use other words than the documents, lean on the chat, or hold several questions.</dd>
+                <dt>It needs</dt>
+                <dd>A model that writes the queries, and the original question among them: Microsoft warns that a rewritten one may lose exact terms such as product codes.<a class="cite" href="#s38" data-f="F18">38</a></dd>
+                <dt>Leave it when</dt>
+                <dd>The search already finds the right passages. In a study of 2024 over 12 data sets, text that a model added to the question, as in HyDE, helped weak searches and generally harmed strong ones.<a class="cite" href="#s39" data-f="F110">39</a></dd>
+                <dt>In the shop</dt>
+                <dd>The message becomes two queries: "lost parcel, refund or new delivery" and "change the delivery address".</dd>
+            </dl>
+        </section>
+
+        <section id="corrective">
+            <h2>Corrective RAG: judge the hits before the answer</h2>
+            <p>"May the lamp hang in a bathroom?" The product sheet does not say; the search returns its nearest passages all the same, and the model may make up an answer from them. Corrective RAG puts a judge between search and answer: are these passages enough? The paper of 2024 that introduced it trains a small model as judge<a class="cite" href="#s40" data-f="F201 F207">40</a> and searches the web after a no, or when in doubt;<a class="cite" href="#s40" data-f="F202 F204">40</a> in a tutorial of the framework LangGraph a model call judges, and the question is reworded for another search.<a class="cite" href="#s3" data-f="F212">3</a></p>
+            <p>Why a judge: in a study of 2025, models of 2024 whose passages were not enough often made something up instead of declining, above all where facts have to be joined.<a class="cite" href="#s41" data-f="F213 F214">41</a> A false passage still gets through: the question is "enough?", not "true?".<a class="cite" href="#s42" data-f="F218">42</a> Pages from the web may be biased or unreliable,<a class="cite" href="#s40" data-f="F210">40</a> and they are <a href="#combine">foreign text</a>.</p>
+            <p>Also called: CRAG.<a class="cite" href="#s40" data-f="F201">40</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 236" role="img" aria-labelledby="d6t">
+                    <title id="d6t">Corrective RAG: the question goes to the search, and a judge checks whether the hits are enough. If yes, the model answers. If no, the program tries again, with other words or another source, or declines.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Question</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="39" text-anchor="middle">Search</text>
+                    <line class="d-line" x1="220" y1="61" x2="220" y2="90" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="114" text-anchor="middle">Judge</text>
+                    <text class="d-text small" x="220" y="134" text-anchor="middle">enough?</text>
+                    <line class="d-line" x1="279" y1="118" x2="318" y2="118" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="298" y="108" text-anchor="middle">yes</text>
+                    <rect class="d-box soft" x="320" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="123" text-anchor="middle">Answer</text>
+                    <line class="d-line" x1="220" y1="145" x2="220" y2="174" marker-end="url(#arrow)"/>
+                    <text class="d-text small" x="230" y="165">no</text>
+                    <rect class="d-box" x="162" y="176" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="198" text-anchor="middle">Try again</text>
+                    <text class="d-text small" x="220" y="218" text-anchor="middle">or decline</text>
+                </svg>
+                <figcaption>A judge decides whether the hits are enough.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>People ask what your documents do not answer, and a made-up answer costs more than none.</dd>
+                <dt>It needs</dt>
+                <dd>A judge: a model call was right in 93% of 115 cases in one test,<a class="cite" href="#s41" data-f="F216">41</a> in 58 to 65% in another.<a class="cite" href="#s40" data-f="F207">40</a> And a plan for its no: one more search, with other words or in another source, then "I do not know". When the passages fell short, five models of 2024 were right on only 8 to 23% of questions that depend on them.<a class="cite" href="#s41" data-f="F339">41</a></dd>
+                <dt>Leave it when</dt>
+                <dd>A sentence in the prompt does it: in 2026, three small models, told to abstain, did so when the evidence was missing,<a class="cite" href="#s42" data-f="F217">42</a> but also kept back some right answers.<a class="cite" href="#s42" data-f="F351">42</a></dd>
+                <dt>In the shop</dt>
+                <dd>The judge says no, and the assistant passes the question to staff instead of guessing.</dd>
+            </dl>
+        </section>
+
+        <section id="graph">
+            <h2>Graph RAG: follow the links between documents</h2>
+            <p>"What do customers complain about again and again, and with which carrier?" The answer is spread over thousands of letters. In graph RAG a model reads all of them beforehand and notes things and their relations, such as lamp, broken by, Carrier North: a graph, points joined by lines. Microsoft's program, GraphRAG, also writes a summary for each group of closely linked points.<a class="cite" href="#s43" data-f="F219">43</a> Its local search follows the lines from what the question names, its global one reads only the summaries.<a class="cite" href="#s15" data-f="F221">15</a></p>
+            <p>Much depends on the program: in a benchmark of 2026 with GPT-4o-mini, GraphRAG (local search) beat <a href="#reranked">reranked</a> RAG at complex reasoning on novels, 50.9 against 42.9 points, but lost on medical guidelines, 47.0 against 58.6, and at single facts on both.<a class="cite" href="#s8" data-f="F232 F233 F335">8</a> HippoRAG&nbsp;2, a lighter program, beat reranked RAG at complex reasoning on both, with 53.4 and 62.0, and was about even at single facts.<a class="cite" href="#s8" data-f="F337">8</a></p>
+            <p>Also called: GraphRAG, <span data-wiki="knowledge-graphs.html">knowledge graph</span> RAG.<a class="cite" href="#s21" data-f="F51">21</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 152" role="img" aria-labelledby="d7t">
+                    <title id="d7t">Graph RAG: beforehand, a model reads all documents and turns them into a graph with summaries. The question goes to the search, which follows the lines of the graph or reads its summaries, and the model answers.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Question</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="39" text-anchor="middle">Search</text>
+                    <line class="d-line" x1="279" y1="34" x2="318" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="39" text-anchor="middle">Answer</text>
+                    <rect class="d-box soft" x="4" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="114" text-anchor="middle">Documents</text>
+                    <text class="d-text small" x="62" y="134" text-anchor="middle">all read</text>
+                    <line class="d-line" x1="121" y1="118" x2="160" y2="118" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="114" text-anchor="middle">Graph</text>
+                    <text class="d-text small" x="220" y="134" text-anchor="middle">summaries</text>
+                    <line class="d-line" x1="220" y1="91" x2="220" y2="62" marker-end="url(#arrow)"/>
+                </svg>
+                <figcaption>Beforehand, a model turns all documents into a graph, here with summaries.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Questions are often about the whole collection: take Microsoft's kind, with summaries. In its makers' test its answers were fuller than plain RAG's,<a class="cite" href="#s43" data-f="F222">43</a> but hardly fuller than those of a model that read all texts in portions;<a class="cite" href="#s43" data-f="F354">43</a> for a rare question, such a reading is cheaper. Or most questions join facts from one document to the next: take a light program such as HippoRAG&nbsp;2; if only a few do, <a href="#agentic">agentic RAG</a> needs no graph.</dd>
+                <dt>It needs</dt>
+                <dd>Tokens beforehand: for a book of about 56,000, Microsoft's program used 654,673, HippoRAG&nbsp;2 half of that.<a class="cite" href="#s8" data-f="F235">8</a> And with every question: Microsoft's local search sent the model 38,707 on average, its global one more still, plain RAG 879.<a class="cite" href="#s8" data-f="F336">8</a> HippoRAG&nbsp;2, whose search asks a model itself, took 3.4 times the tokens of plain RAG per question in another study.<a class="cite" href="#s15" data-f="F353">15</a> Microsoft's program is largely in maintenance mode;<a class="cite" href="#s44" data-f="F238">44</a> HippoRAG&nbsp;2 can add and delete documents;<a class="cite" href="#s45" data-f="F352">45</a> Amazon Bedrock builds a graph, but its guide describes only a local search.<a class="cite" href="#s46" data-f="F244 F338">46</a></dd>
+                <dt>Leave it when</dt>
+                <dd>One passage answers, the relations already stand in a database, or the documents may not hold the answer: in one test with Llama 3.1 8B, global search noticed that in 19% of such questions, local search in 80%, HippoRAG&nbsp;2 in 86%, plain RAG in 96%.<a class="cite" href="#s15" data-f="F226 F345 F356">15</a></dd>
+                <dt>In the shop</dt>
+                <dd>One summary says that glass shades arrive broken and that several letters name Carrier North.</dd>
+            </dl>
+        </section>
+
+        <section id="multimodal">
+            <h2>Multimodal RAG: search pictures and scans too</h2>
+            <p>"Which screw goes into hole B?" The answer stands in the assembly drawing, and an index of text does not hold it. Multimodal RAG makes pictures findable in one of three ways:<a class="cite" href="#s47" data-f="F247">47</a></p>
+            <ul>
+                <li><strong>Pictures become text.</strong> A model describes each picture beforehand, or text recognition (OCR) reads the scan.</li>
+                <li><strong>One index for both.</strong> A multimodal embedding model turns text and pictures into <a href="#naive">vectors</a> that can be compared.</li>
+                <li><strong>The page stays a picture.</strong> The question is compared with pictures of whole pages, as the model ColPali does.<a class="cite" href="#s48" data-f="F254">48</a></li>
+            </ul>
+            <p>Begin with text; take pages as pictures where the layout carries the meaning and a strong model answers.<a class="cite" href="#s49" data-f="F329">49</a> In a study of 2026 over 3,230 pages of research papers, text and pictures found the right page about equally often: among the first five for 78 to 81% of 180 questions with open models, for 86 and 87% with closed ones, text and pictures together for 91%;<a class="cite" href="#s50" data-f="F348 F349 F357">50</a> yet answers from text were better.<a class="cite" href="#s50" data-f="F258">50</a></p>
+            <p>Also called, for the third way: OCR-free or visual retrieval.<a class="cite" href="#s49" data-f="F329">49</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 152" role="img" aria-labelledby="d8t">
+                    <title id="d8t">Multimodal RAG: beforehand, pictures and scans go into the index, as text or as pictures. The question goes to the search, which finds them in the index, and the model answers.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Question</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="39" text-anchor="middle">Search</text>
+                    <line class="d-line" x1="279" y1="34" x2="318" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="39" text-anchor="middle">Answer</text>
+                    <rect class="d-box hot" x="4" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="62" y="114" text-anchor="middle">Pictures</text>
+                    <text class="d-text small" x="62" y="134" text-anchor="middle">and scans</text>
+                    <line class="d-line" x1="121" y1="118" x2="160" y2="118" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="123" text-anchor="middle">Index</text>
+                    <line class="d-line" x1="220" y1="91" x2="220" y2="62" marker-end="url(#arrow)"/>
+                </svg>
+                <figcaption>Pictures and scans go into the index, as text or as pictures.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Answers stand in drawings, charts, scans or the layout of a page.</dd>
+                <dt>It needs</dt>
+                <dd>A model that can see, beforehand or when it answers. Amazon Bedrock offers the first two ways,<a class="cite" href="#s51" data-f="F248">51</a> but writes no answer from vectors of pictures alone.<a class="cite" href="#s51" data-f="F249">51</a></dd>
+                <dt>Leave it when</dt>
+                <dd>The pages are few enough to send whole, the text says the same as the picture, or the numbers of a chart exist as a table: in a study of 2026 over dense charts without printed values, five models got 19 to 40% of the points wrong; Gemini 2.5 Pro did far better.<a class="cite" href="#s52" data-f="F265 F340">52</a></dd>
+                <dt>In the shop</dt>
+                <dd>The search finds the description that a model wrote beforehand: "Hole B: screw M4x30."</dd>
+            </dl>
+        </section>
+
+        <section id="agentic">
+            <h2>Agentic RAG: the model decides when to search</h2>
+            <p>"Where is my parcel, and can I still return it?" needs the tool <code>track_parcel</code> first and then the return policy. In agentic RAG the model has the search as a <a href="tool-calling.html">tool</a>, often beside others, and decides whether to search, where, and whether again.<a class="cite" href="#s5" data-f="F266">5</a> The simplest form, a router, picks one of two or more sources.<a class="cite" href="#s53" data-f="F268">53</a></p>
+            <p>In a comparison of 2026, agentic RAG took on average 3.3 times the input tokens and 1.5 times the time of a fixed pipeline with rewriting and a <a href="#reranked">reranker</a>.<a class="cite" href="#s5" data-f="F277">5</a> With a single index, a well-tuned fixed pipeline can match its answers.<a class="cite" href="#s5" data-f="F279">5</a></p>
+            <p>Also called: Router RAG.<a class="cite" href="#s27" data-f="F301">27</a> Azure's agentic retrieval is closer to <a href="#multi-query">multi-query RAG</a>: a model can plan several searches, which run at once.<a class="cite" href="#s54" data-f="F270">54</a></p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 152" role="img" aria-labelledby="d9t">
+                    <title id="d9t">Agentic RAG: the question goes to the model. It can ask the search or another tool, look at the result and ask again, until it writes the answer.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Question</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Model</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">decides</text>
+                    <line class="d-line" x1="279" y1="34" x2="318" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="39" text-anchor="middle">Answer</text>
+                    <path class="d-line" d="M200 62 V118 H122" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <path class="d-line" d="M240 62 V118 H318" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="4" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="62" y="114" text-anchor="middle">Search</text>
+                    <text class="d-text small" x="62" y="134" text-anchor="middle">policy</text>
+                    <rect class="d-box" x="320" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="378" y="114" text-anchor="middle">Tool</text>
+                    <text class="d-text small" x="378" y="134" text-anchor="middle">parcel</text>
+                </svg>
+                <figcaption>The model decides which source to ask, and when it has enough.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>The right source changes with the question (sums need a database), or a search depends on what the last one found, as when one document leads to the next.</dd>
+                <dt>It needs</dt>
+                <dd>A clear description of each source, and a limit on the tool calls; Microsoft calls 5 to 10 per question typical.<a class="cite" href="#s16" data-f="F283">16</a></dd>
+                <dt>Leave it when</dt>
+                <dd>One search in one index answers,<a class="cite" href="#s16" data-f="F285">16</a> or most questions join facts: compare a light <a href="#graph">graph</a> program.</dd>
+                <dt>In the shop</dt>
+                <dd><code>track_parcel</code> says that the parcel is lost, so the model looks up the rule for lost parcels, not for returns.</dd>
+            </dl>
+        </section>
+
+        <section id="multi-agent">
+            <h2>Multi-agent RAG: one agent per source</h2>
+            <p>"What is my lost parcel insured for?" That stands in the documents of the shipping partner, which the shop's program may not read. In multi-agent RAG each source has an <a href="what-is-an-agent.html">agent</a>, a model with its own search. A lead agent sends the question to the right ones and writes the answer from their reports.</p>
+            <p>In Anthropic's own test of June 2025, a lead with helpers (Claude Opus 4 with Sonnet 4) beat a single Opus 4 by 90.2% at research, above all at broad questions with independent parts.<a class="cite" href="#s4" data-f="F288">4</a> A study of 2026 gave both sides the same number of thinking tokens, and the single agent was as good or better at questions that join facts.<a class="cite" href="#s55" data-f="F293">55</a></p>
+            <p>Also called, for any kind of task: <a href="agent-patterns.html#orchestrator-workers">orchestrator and workers</a>, one form of <a href="multi-agent-systems.html">multi-agent systems</a>.</p>
+            <figure class="diagram narrow">
+                <svg viewBox="0 0 440 152" role="img" aria-labelledby="d10t">
+                    <title id="d10t">Multi-agent RAG: the question goes to a lead agent. It asks two agents, one of the shop and one of the shipping partner. Each searches its own documents and reports back, and the lead writes the answer.</title>
+                    <rect class="d-box soft" x="4" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="62" y="39" text-anchor="middle">Question</text>
+                    <line class="d-line" x1="121" y1="34" x2="160" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box" x="162" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="220" y="30" text-anchor="middle">Lead</text>
+                    <text class="d-text small" x="220" y="50" text-anchor="middle">agent</text>
+                    <line class="d-line" x1="279" y1="34" x2="318" y2="34" marker-end="url(#arrow)"/>
+                    <rect class="d-box soft" x="320" y="8" width="116" height="52" rx="10"/>
+                    <text class="d-text" x="378" y="39" text-anchor="middle">Answer</text>
+                    <path class="d-line" d="M200 62 V118 H122" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <path class="d-line" d="M240 62 V118 H318" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <rect class="d-box hot" x="4" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="62" y="114" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="62" y="134" text-anchor="middle">shop</text>
+                    <rect class="d-box hot" x="320" y="92" width="116" height="52" rx="10"/>
+                    <text class="d-text strong" x="378" y="114" text-anchor="middle">Agent</text>
+                    <text class="d-text small" x="378" y="134" text-anchor="middle">partner</text>
+                </svg>
+                <figcaption>Each agent searches its own documents; the lead gets their reports.</figcaption>
+            </figure>
+            <dl>
+                <dt>Take it when</dt>
+                <dd>Sources belong to different owners or must stay apart,<a class="cite" href="#s56" data-f="F292">56</a> or a broad question has independent parts that each need many searches.</dd>
+                <dt>It needs</dt>
+                <dd>An agent for each source, a lead, and a task worth the price: at Anthropic, systems with several agents used about 15 times the tokens of a chat, one agent about 4 times.<a class="cite" href="#s4" data-f="F289">4</a> Between companies also a protocol, such as <a href="a2a.html">A2A</a>.</dd>
+                <dt>Leave it when</dt>
+                <dd>All agents would need the same context,<a class="cite" href="#s4" data-f="F290">4</a> or one agent may read everything and does the job.</dd>
+                <dt>In the shop</dt>
+                <dd>The partner's agent reads its own terms and answers "up to 100&nbsp;EUR". The shop gets the sentence, not the document.</dd>
+            </dl>
+        </section>
+
+        <section id="combine">
+            <h2>What to add first, and what comes built in</h2>
+            <p>Start naive and add one pattern at a time.<a class="cite" href="#s27" data-f="F299">27</a> When your bad answers name several patterns, begin with the cheapest:</p>
+            <ol>
+                <li><a href="#hybrid">Hybrid</a> and <a href="#reranked">reranked</a>: a second index, a second model; documents and prompts stay as they are.</li>
+                <li><a href="#hierarchical">Hierarchical</a>, <a href="#multi-query">multi-query</a>, <a href="#corrective">corrective</a>: new passages, or one more model call for each question.</li>
+                <li><a href="#multimodal">Multimodal</a> and <a href="#agentic">agentic</a>: a model reads every page once beforehand, or decides itself when to search.</li>
+                <li><a href="#graph">Graph</a> and <a href="#multi-agent">multi-agent</a>: only where nothing cheaper answers; both need many times the tokens, beforehand or per question.</li>
+            </ol>
+            <p>After each step, ask the same questions again; what shows no gain goes out. In a study of June 2026, behind a strong reranker, neither a tree of summaries,<a class="cite" href="#s37" data-f="F89">37</a> nor links between passages, such as neighboring or similar ones, nor a judge that searches again reliably brought more right answers.<a class="cite" href="#s37" data-f="F334 F360">37</a></p>
+            <h3>What all ten share</h3>
+            <ul>
+                <li><strong>Rights.</strong> The filter for what each person may see belongs inside the search, not after it:<a class="cite" href="#s57" data-f="F307">57</a> a late filter can lose good hits,<a class="cite" href="#s58" data-f="F314">58</a> and counts and scores can give away documents that nobody is shown.<a class="cite" href="#s57" data-f="F306">57</a> A graph's summaries mix documents: people with different rights need separate graphs. Who is asking has to come from your login: the filter of Amazon Bedrock's managed knowledge base does not check that.<a class="cite" href="#s59" data-f="F317">59</a> See <a href="agent-security-patterns.html#user-scoped-access">user-scoped access</a>.</li>
+                <li><strong>Foreign text.</strong> Whoever can write into the collection can steer the answers:<a class="cite" href="#s57" data-f="F308">57</a> in a test of 2024, five planted texts per question among 2.7 million brought the wanted wrong answer in 97% of the cases.<a class="cite" href="#s60" data-f="F309">60</a> A <a href="agent-security-patterns.html#quarantined-reader">quarantined reader</a> keeps instructions in such texts away from your tools, but not false facts out of the answer.</li>
+                <li id="age"><strong>Age.</strong> The index does not follow the documents by itself: Amazon Bedrock needs a sync that you start,<a class="cite" href="#s61" data-f="F312">61</a> Azure's indexer for blob storage sees changes, but deletions only after a setting made before the first run.<a class="cite" href="#s62" data-f="F313 F343">62</a> Set a deadline for deleting, and compare both sides regularly.<a class="cite" href="#s57" data-f="F311">57</a></li>
+            </ul>
+            <h3>What hosted services already do</h3>
+            <div class="table"><table>
+                <thead><tr><th scope="col">Service, December 2026</th><th scope="col">Hybrid</th><th scope="col">Reranked</th><th scope="col">Rewrites or splits the question</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">OpenAI file search</th><td>Yes, when the model searches; you can set the weights<a class="cite" href="#s63" data-f="F1 F2">63</a><a class="cite" href="#s64" data-f="F355">64</a></td><td>On by default when your code searches the store itself<a class="cite" href="#s64" data-f="F4">64</a></td><td>In such a search, if you switch it on<a class="cite" href="#s64" data-f="F3">64</a></td></tr>
+                    <tr><th scope="row">Gemini API File Search</th><td>Not named<a class="cite" href="#s65" data-f="F6">65</a></td><td>Not named<a class="cite" href="#s65" data-f="F6">65</a></td><td>Not named</td></tr>
+                    <tr><th scope="row">Amazon Bedrock Managed Knowledge Base</th><td>Always<a class="cite" href="#s66" data-f="F7">66</a></td><td>On by default with managed embedding<a class="cite" href="#s66" data-f="F8">66</a></td><td>With agentic retrieval<a class="cite" href="#s67" data-f="F272">67</a></td></tr>
+                    <tr><th scope="row">Amazon Bedrock with your own vector store</th><td>With Amazon RDS, OpenSearch Serverless or MongoDB and a filterable text field<a class="cite" href="#s68" data-f="F9">68</a></td><td>If you choose one of two models<a class="cite" href="#s69" data-f="F75">69</a></td><td>If you switch it on and Bedrock writes the answer<a class="cite" href="#s68" data-f="F11 F347">68</a></td></tr>
+                    <tr><th scope="row">Foundry IQ (Azure AI Search)</th><td>You write it into the request; merged by place<a class="cite" href="#s18" data-f="F15">18</a></td><td>The first 50 hits, if you ask for it<a class="cite" href="#s28" data-f="F19 F20">28</a></td><td>Rewriting, in preview;<a class="cite" href="#s38" data-f="F17">38</a> splitting, with agentic retrieval<a class="cite" href="#s54" data-f="F270 F342">54</a></td></tr>
+                </tbody>
+            </table></div>
+            <p>"Not named" is not "no": test it with an exact code.</p>
+        </section>
+
+        <section id="self-check">
+            <h2>Check yourself</h2>
+            <details class="question"><summary>The right passage stands at place 31, and your program sends ten. Which pattern?</summary><p>First read the passage alone. If its heading or its product is missing, or it mixes many topics, hierarchical: the row stands higher in the table, and such a flaw may be the reason for the low place. If it says all it needs to, reranked: the search has found it, and a second model that reads it together with the question can lift it.<a class="cite" href="#s24" data-f="F58">24</a></p></details>
+            <details class="question"><summary>The passage with the 30 days was in the request, and the answer still says 14. What do you change?</summary><p>Not the search, it has done its job.<a class="cite" href="#s1" data-f="F21">1</a> Look at the rest of the request: typical reasons are too much noise and passages that contradict each other.<a class="cite" href="#s2" data-f="F27">2</a> Send fewer passages and remove the contradiction from the documents; after that, try the prompt and another model.</p></details>
+            <details class="question"><summary>The return policy was replaced in May, but answers still quote the old one. A colleague proposes a reranker. What do you say?</summary><p>That both versions are in the index, or only the old one, and a reranker scores how well a passage fits, not whether it is still valid. An index follows its documents only when somebody makes it: some services wait for a sync,<a class="cite" href="#s61" data-f="F312">61</a> others do not notice deletions by themselves.<a class="cite" href="#s62" data-f="F313">62</a> Delete the old passages and check that they are gone.</p></details>
+        </section>
+
+        <section id="see-also">
+            <h2>See also</h2>
+            <ul>
+                <li><span data-wiki="rag.html">RAG</span>: the plain form step by step</li>
+                <li><a href="llm-wiki.html#against-rag">LLM Wiki</a>: notes kept by a model, against RAG and whole documents</li>
+                <li><span data-wiki="rag-evaluation.html">Evaluating RAG</span>: was the right passage found, and does the answer follow from it?</li>
+                <li><a href="agent-security-patterns.html">Agent security patterns</a>: defenses against planted texts and excessive rights</li>
+            </ul>
+        </section>
+
+        <section id="sources">
+            <h2>Sources</h2>
+            <ol class="sources">
+                <li id="s1" data-s="S17"><a href="https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy" target="_blank" rel="noopener">Optimizing LLM accuracy</a>. OpenAI. Read Dec 31, 2026.</li>
+                <li id="s2" data-s="S5"><a href="https://arxiv.org/html/2401.05856v1" target="_blank" rel="noopener">Seven Failure Points When Engineering a Retrieval Augmented Generation System</a>. Barnett and others, arXiv, 2024. Read Dec 31, 2026.</li>
+                <li id="s3" data-s="S133"><a href="https://docs.langchain.com/oss/python/langgraph/agentic-rag" target="_blank" rel="noopener">Build a custom RAG agent with LangGraph</a>. LangChain. Read Dec 31, 2026.</li>
+                <li id="s4" data-s="S165"><a href="https://www.anthropic.com/engineering/built-multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a>. Anthropic, June 2025. Read Dec 31, 2026.</li>
+                <li id="s5" data-s="S123 S110"><a href="https://arxiv.org/html/2601.07711v2" target="_blank" rel="noopener">Is Agentic RAG worth it? An experimental comparison of RAG approaches</a>. Ferrazzi and others, arXiv, version of April 2026. Read Dec 31, 2026.</li>
+                <li id="s6" data-s="S7"><a href="https://www.anthropic.com/engineering/contextual-retrieval" target="_blank" rel="noopener">Contextual retrieval in AI systems</a>. Anthropic, September 2024. Read Dec 31, 2026.</li>
+                <li id="s7" data-s="S27"><a href="https://ai.google.dev/gemini-api/docs/long-context" target="_blank" rel="noopener">Long context</a>, Gemini API. Google. Read Dec 31, 2026.</li>
+                <li id="s8" data-s="S121"><a href="https://arxiv.org/html/2506.05690v3" target="_blank" rel="noopener">When to use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation</a>. Xiang and others, arXiv, ICLR 2026. Read Dec 31, 2026.</li>
+                <li id="s9" data-s="S83"><a href="https://reference.langchain.com/python/langchain-classic/retrievers/parent_document_retriever/ParentDocumentRetriever" target="_blank" rel="noopener">ParentDocumentRetriever</a>. LangChain. Read Dec 31, 2026.</li>
+                <li id="s10" data-s="S68"><a href="https://cloud.google.com/generative-ai-app-builder/pricing" target="_blank" rel="noopener">Agent Search pricing</a>. Google Cloud. Read Dec 31, 2026.</li>
+                <li id="s11" data-s="S69"><a href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener">Amazon Bedrock pricing</a>. Amazon. Read Dec 31, 2026.</li>
+                <li id="s12" data-s="S42"><a href="https://arxiv.org/html/2610.30612" target="_blank" rel="noopener">The Fusion Tax: A Diagnostic Analysis of When Hybrid Retrieval Hurts</a>. Chauhan and Agarwal, arXiv, October 2026. Read Dec 31, 2026.</li>
+                <li id="s13" data-s="S52"><a href="https://arxiv.org/html/2603.02153" target="_blank" rel="noopener">Scaling Retrieval Augmented Generation with RAG Fusion: Lessons from an Industry Deployment</a>. Medrano and others, arXiv, March 2026. Read Dec 31, 2026.</li>
+                <li id="s14" data-s="S2 S198"><a href="https://arxiv.org/html/2312.10997v5" target="_blank" rel="noopener">Retrieval-Augmented Generation for Large Language Models: A Survey</a>. Gao and others, arXiv, 2023, version of March 2024. Read Dec 31, 2026.</li>
+                <li id="s15" data-s="S120"><a href="https://arxiv.org/html/2502.11371v4" target="_blank" rel="noopener">RAG vs. GraphRAG: A Systematic Evaluation and Key Insights</a>. Han and others, arXiv, version of November 2026. Read Dec 31, 2026.</li>
+                <li id="s16" data-s="S174"><a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-agentic" target="_blank" rel="noopener">Develop an agentic RAG solution on Azure</a>, Azure Architecture Center. Microsoft, December 2026. Read Dec 31, 2026.</li>
+                <li id="s17" data-s="S194"><a href="https://docs.langchain.com/oss/python/langchain/retrieval" target="_blank" rel="noopener">Retrieval</a>. LangChain. Read Dec 31, 2026.</li>
+                <li id="s18" data-s="S26"><a href="https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview" target="_blank" rel="noopener">Hybrid search overview</a>, Azure AI Search. Microsoft. Read Dec 31, 2026.</li>
+                <li id="s19" data-s="S33"><a href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf" target="_blank" rel="noopener">Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods</a>, PDF. Cormack, Clarke and Büttcher, SIGIR 2009. Read Dec 31, 2026.</li>
+                <li id="s20" data-s="S35"><a href="https://docs.weaviate.io/weaviate/search/hybrid" target="_blank" rel="noopener">Hybrid search</a>. Weaviate. Read Dec 31, 2026.</li>
+                <li id="s21" data-s="S32"><a href="https://arxiv.org/html/2408.04948v1" target="_blank" rel="noopener">HybridRAG: Integrating Knowledge Graphs and Vector Retrieval Augmented Generation for Efficient Information Extraction</a>. Sarmah and others, arXiv, 2024. Read Dec 31, 2026.</li>
+                <li id="s22" data-s="S37"><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener">pgvector</a>, repository on GitHub. Read Dec 31, 2026.</li>
+                <li id="s23" data-s="S47"><a href="https://www.postgresql.org/docs/current/textsearch-controls.html" target="_blank" rel="noopener">Controlling text search</a>, PostgreSQL 19 documentation. Read Dec 31, 2026.</li>
+                <li id="s24" data-s="S61"><a href="https://docs.voyageai.com/docs/reranker" target="_blank" rel="noopener">Rerankers</a>. Voyage AI. Read Dec 31, 2026.</li>
+                <li id="s25" data-s="S20"><a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval" target="_blank" rel="noopener">Information-retrieval phase</a>, Azure Architecture Center. Microsoft. Read Dec 31, 2026.</li>
+                <li id="s26" data-s="S64"><a href="https://arxiv.org/html/2411.11767v1" target="_blank" rel="noopener">Drowning in Documents: Consequences of Scaling Reranker Inference</a>. Jacob and others, arXiv, November 2024. Read Dec 31, 2026.</li>
+                <li id="s27" data-s="S197"><a href="https://builder.aws.com/content/3IoFjAkGd6r6GMif95vd7yhgyZq/how-to-build-7-rag-design-patterns-on-aws-in-2026" target="_blank" rel="noopener">How to Build 7 RAG Design Patterns on AWS in 2026</a>. Ramitha, AWS Builder Center, September 2026. Read Dec 31, 2026.</li>
+                <li id="s28" data-s="S14"><a href="https://learn.microsoft.com/en-us/azure/search/semantic-search-overview" target="_blank" rel="noopener">Semantic ranking overview</a>, Azure AI Search. Microsoft. Read Dec 31, 2026.</li>
+                <li id="s29" data-s="S24"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html" target="_blank" rel="noopener">How content chunking works for knowledge bases</a>, Amazon Bedrock. Amazon. Read Dec 31, 2026.</li>
+                <li id="s30" data-s="S82"><a href="https://developers.llamaindex.ai/python/examples/retrievers/auto_merging_retriever/" target="_blank" rel="noopener">Auto Merging Retriever</a>. LlamaIndex. Read Dec 31, 2026.</li>
+                <li id="s31" data-s="S79"><a href="https://arxiv.org/html/2401.18059v1" target="_blank" rel="noopener">RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval</a>. Sarthi and others, arXiv, 2024. Read Dec 31, 2026.</li>
+                <li id="s32" data-s="S80"><a href="https://arxiv.org/html/2509.11552" target="_blank" rel="noopener">HiChunk: Evaluating and Enhancing Retrieval-Augmented Generation with Hierarchical Chunking</a>. Lu and others, arXiv, version of October 2025. Read Dec 31, 2026.</li>
+                <li id="s33" data-s="S92"><a href="https://reference.langchain.com/python/langchain-classic/chains/history_aware_retriever/create_history_aware_retriever" target="_blank" rel="noopener">create_history_aware_retriever</a>. LangChain. Read Dec 31, 2026.</li>
+                <li id="s34" data-s="S91"><a href="https://reference.langchain.com/python/langchain-classic/retrievers/multi_query/MultiQueryRetriever" target="_blank" rel="noopener">MultiQueryRetriever</a>. LangChain. Read Dec 31, 2026.</li>
+                <li id="s35" data-s="S88"><a href="https://arxiv.org/abs/2402.03367" target="_blank" rel="noopener">RAG-Fusion: a New Take on Retrieval-Augmented Generation</a>. Rackauckas, arXiv, 2024. Read Dec 31, 2026.</li>
+                <li id="s36" data-s="S86"><a href="https://arxiv.org/abs/2212.10496" target="_blank" rel="noopener">Precise Zero-Shot Dense Retrieval without Relevance Labels</a>. Gao and others, arXiv, 2022. Read Dec 31, 2026.</li>
+                <li id="s37" data-s="S50"><a href="https://arxiv.org/html/2606.28367" target="_blank" rel="noopener">Beyond the Reranker: Do RAG Retrieval Enhancements Help Once a Strong Reranker Is Present?</a>. Singh and others, arXiv, June 2026. Read Dec 31, 2026.</li>
+                <li id="s38" data-s="S16"><a href="https://learn.microsoft.com/en-us/azure/search/semantic-how-to-query-rewrite" target="_blank" rel="noopener">Rewrite queries with semantic ranker</a>, Azure AI Search. Microsoft. Read Dec 31, 2026.</li>
+                <li id="s39" data-s="S96"><a href="https://arxiv.org/abs/2309.08541" target="_blank" rel="noopener">When do Generative Query and Document Expansions Fail? A Comprehensive Study Across Methods, Retrievers, and Datasets</a>. Weller and others, arXiv, EACL 2024. Read Dec 31, 2026.</li>
+                <li id="s40" data-s="S117"><a href="https://arxiv.org/html/2401.15884v3" target="_blank" rel="noopener">Corrective Retrieval Augmented Generation</a>. Yan and others, arXiv, 2024. Read Dec 31, 2026.</li>
+                <li id="s41" data-s="S118"><a href="https://arxiv.org/html/2411.06037v3" target="_blank" rel="noopener">Sufficient Context: A New Lens on Retrieval Augmented Generation Systems</a>. Joren and others, arXiv, version of April 2025. Read Dec 31, 2026.</li>
+                <li id="s42" data-s="S135 S136"><a href="https://arxiv.org/html/2608.22228" target="_blank" rel="noopener">Prompt-Based Abstention Fails Under Misleading Context: A Controlled Study of Small Frozen RAG Models</a>. Setiawan, arXiv, 2026. Read Dec 31, 2026.</li>
+                <li id="s43" data-s="S119"><a href="https://arxiv.org/html/2404.16130v2" target="_blank" rel="noopener">From Local to Global: A GraphRAG Approach to Query-Focused Summarization</a>. Edge and others, arXiv, 2024. Read Dec 31, 2026.</li>
+                <li id="s44" data-s="S142"><a href="https://github.com/microsoft/graphrag" target="_blank" rel="noopener">GraphRAG</a>, repository on GitHub. Microsoft. Read Dec 31, 2026.</li>
+                <li id="s45" data-s="S146"><a href="https://github.com/OSU-NLP-Group/HippoRAG" target="_blank" rel="noopener">HippoRAG</a>, repository on GitHub. Read Dec 31, 2026.</li>
+                <li id="s46" data-s="S147"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-build-graphs.html" target="_blank" rel="noopener">Build a knowledge base with Amazon Neptune Analytics graphs</a>, Amazon Bedrock. Amazon. Read Dec 31, 2026.</li>
+                <li id="s47" data-s="S162"><a href="https://arxiv.org/abs/2601.03262" target="_blank" rel="noopener">Roles of MLLMs in Visually Rich Document Retrieval for RAG: A Survey</a>. Zhang, arXiv, 2026. Read Dec 31, 2026.</li>
+                <li id="s48" data-s="S128"><a href="https://arxiv.org/html/2407.01449v6" target="_blank" rel="noopener">ColPali: Efficient Document Retrieval with Vision Language Models</a>. Faysse and others, arXiv, 2024. Read Dec 31, 2026.</li>
+                <li id="s49" data-s="S114"><a href="https://arxiv.org/abs/2512.16802" target="_blank" rel="noopener">Exploration of Augmentation Strategies in Multi-modal Retrieval-Augmented Generation for the Biomedical Domain</a>. Kocbek and others, arXiv, December 2025. Read Dec 31, 2026.</li>
+                <li id="s50" data-s="S161 S215"><a href="https://arxiv.org/html/2602.17687" target="_blank" rel="noopener">IRPAPERS: A Visual Document Benchmark for Scientific Retrieval and Question Answering</a>. Shorten and others, arXiv, February 2026. Read Dec 31, 2026.</li>
+                <li id="s51" data-s="S160"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-multimodal.html" target="_blank" rel="noopener">Build a knowledge base for multimodal content</a>, Amazon Bedrock. Amazon. Read Dec 31, 2026.</li>
+                <li id="s52" data-s="S164"><a href="https://arxiv.org/html/2605.27298" target="_blank" rel="noopener">Self-Ensembling Vision-Language Models for Chart Data Extraction</a>. Berkane and others, arXiv, May 2026. Read Dec 31, 2026.</li>
+                <li id="s53" data-s="S171"><a href="https://weaviate.io/blog/what-is-agentic-rag" target="_blank" rel="noopener">What is agentic RAG? From LLM RAG to AI agents</a>. Weaviate, November 2024. Read Dec 31, 2026.</li>
+                <li id="s54" data-s="S138"><a href="https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview" target="_blank" rel="noopener">Agentic retrieval overview</a>, Azure AI Search. Microsoft. Read Dec 31, 2026.</li>
+                <li id="s55" data-s="S188"><a href="https://arxiv.org/html/2604.02460v2" target="_blank" rel="noopener">Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets</a>. Tran and Kiela, arXiv, April 2026. Read Dec 31, 2026.</li>
+                <li id="s56" data-s="S169"><a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns" target="_blank" rel="noopener">AI agent orchestration patterns</a>, Azure Architecture Center. Microsoft. Read Dec 31, 2026.</li>
+                <li id="s57" data-s="S132"><a href="https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/" target="_blank" rel="noopener">LLM09:2026 Vector and Embedding Weaknesses</a>. OWASP Gen AI Security Project. Read Dec 31, 2026.</li>
+                <li id="s58" data-s="S201"><a href="https://learn.microsoft.com/en-us/azure/search/vector-search-filters" target="_blank" rel="noopener">Vector query filters</a>, Azure AI Search. Microsoft. Read Dec 31, 2026.</li>
+                <li id="s59" data-s="S204"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-acl.html" target="_blank" rel="noopener">Access control list awareness for data governance</a>, Amazon Bedrock. Amazon. Read Dec 31, 2026.</li>
+                <li id="s60" data-s="S129"><a href="https://arxiv.org/html/2402.07867v3" target="_blank" rel="noopener">PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models</a>. Zou and others, arXiv, 2024. Read Dec 31, 2026.</li>
+                <li id="s61" data-s="S202"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html" target="_blank" rel="noopener">Sync your data with your Amazon Bedrock knowledge base</a>. Amazon. Read Dec 31, 2026.</li>
+                <li id="s62" data-s="S203"><a href="https://learn.microsoft.com/en-us/azure/search/search-howto-index-changed-deleted-blobs" target="_blank" rel="noopener">Changed and deleted blobs</a>, Azure AI Search. Microsoft. Read Dec 31, 2026.</li>
+                <li id="s63" data-s="S9"><a href="https://developers.openai.com/api/docs/guides/tools-file-search" target="_blank" rel="noopener">File search</a>. OpenAI. Read Dec 31, 2026.</li>
+                <li id="s64" data-s="S10"><a href="https://developers.openai.com/api/docs/guides/retrieval" target="_blank" rel="noopener">Retrieval</a>. OpenAI. Read Dec 31, 2026.</li>
+                <li id="s65" data-s="S11"><a href="https://ai.google.dev/gemini-api/docs/file-search" target="_blank" rel="noopener">File search</a>, Gemini API. Google. Read Dec 31, 2026.</li>
+                <li id="s66" data-s="S12"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-retrieve.html" target="_blank" rel="noopener">Query a knowledge base and retrieve data</a>, Amazon Bedrock. Amazon. Read Dec 31, 2026.</li>
+                <li id="s67" data-s="S182"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-agentic-retrieve.html" target="_blank" rel="noopener">Use agentic retrieval to query a knowledge base</a>, Amazon Bedrock. Amazon. Read Dec 31, 2026.</li>
+                <li id="s68" data-s="S13"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html" target="_blank" rel="noopener">Configure and customize queries and response generation</a>, Amazon Bedrock. Amazon. Read Dec 31, 2026.</li>
+                <li id="s69" data-s="S70"><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-supported.html" target="_blank" rel="noopener">Supported Regions and models for reranking</a>, Amazon Bedrock. Amazon. Read Dec 31, 2026.</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="foot">
+    <p>&copy; 2010-<span class="current-year">2026</span> Dykyi Roman</p>
+    <nav aria-label="Author">
+        <a href="https://github.com/dykyi-roman" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/roman-dykyi-43428543/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:mr.dukuy@gmail.com">Email</a>
+    </nav>
+</footer>
+</body>
+</html>
